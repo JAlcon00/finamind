@@ -1,0 +1,153 @@
+/**
+ * Modelo del dominio de FinaMind.
+ * - Fechas: 'YYYY-MM-DD' (fecha local, sin zona horaria).
+ * - Montos: centavos enteros (R-04). Nunca se guardan decimales.
+ * Este módulo no importa React, Expo ni SQLite (RNF-09).
+ */
+
+export type ISODate = string;
+/** Monto en centavos enteros de MXN. */
+export type Cents = number;
+
+/** Periodo de presupuesto que el usuario elige en el onboarding (RF-02). */
+export type BudgetPeriod = 'weekly' | 'semimonthly' | 'monthly';
+
+/** 0 = domingo … 6 = sábado. */
+export type Weekday = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+
+export interface PeriodSettings {
+  period: BudgetPeriod;
+  /** Solo periodo semanal: día en que empieza la semana. */
+  weekStartsOn: Weekday;
+}
+
+export interface DateRange {
+  start: ISODate;
+  end: ISODate; // inclusivo
+}
+
+/** Frecuencia de un ingreso fijo (RF-11). Catorcenal = 'biweekly'. */
+export type IncomeFrequency = 'weekly' | 'biweekly' | 'semimonthly' | 'monthly' | 'annual' | 'once';
+
+export interface Income {
+  id: string;
+  name: string;
+  amountCents: Cents; // monto de cada pago
+  frequency: IncomeFrequency;
+  /** Primer pago: ancla para semanal, catorcenal, mensual, anual y único. */
+  startDate: ISODate;
+  /** Solo quincenal: días del mes en que pagan. 31 = último día del mes. */
+  payDays?: number[];
+  active: boolean;
+}
+
+export type CategoryKind = 'fixed' | 'variable';
+
+export interface Category {
+  id: string;
+  name: string;
+  /** fixed → cubeta Fijos; variable → cubeta Libre. */
+  kind: CategoryKind;
+  color: string;
+  /** Nombre de SF Symbol. */
+  icon: string;
+  hidden?: boolean;
+}
+
+/** Frecuencia de un gasto fijo (RF-23). */
+export type FixedFrequency = 'monthly' | 'bimonthly' | 'quarterly' | 'semiannual' | 'annual';
+
+export interface FixedExpense {
+  id: string;
+  name: string;
+  amountCents: Cents; // monto de cada pago real
+  categoryId: string;
+  frequency: FixedFrequency;
+  /** Fecha de un pago real; los siguientes se calculan desde aquí. */
+  anchorDate: ISODate;
+  /** Tarjeta con la que se paga (si aplica). */
+  cardId?: string;
+  /** Último pago (p. ej. MSI vigente). Sin valor = indefinido. */
+  endDate?: ISODate;
+}
+
+export type AccountType = 'cash' | 'debit' | 'bank' | 'other';
+
+export interface Account {
+  id: string;
+  name: string;
+  type: AccountType;
+  initialBalanceCents: Cents;
+}
+
+export interface CreditCard {
+  id: string;
+  name: string;
+  last4?: string;
+  cutoffDay: number;
+  paymentDay: number;
+  creditLimitCents: Cents;
+  /** Saldo del último estado de cuenta (lo registra el usuario). */
+  statementBalanceCents: Cents;
+  minPaymentCents?: Cents;
+}
+
+export type TxType = 'expense' | 'income' | 'saving' | 'goal_withdrawal' | 'card_payment';
+
+export interface Transaction {
+  id: string;
+  date: ISODate;
+  type: TxType;
+  /** Siempre positivo; el signo lo dan `type` e `isRefund`. */
+  amountCents: Cents;
+  description?: string;
+  categoryId?: string;
+  accountId?: string;
+  /** expense: cargo con esta tarjeta. card_payment: tarjeta que se paga. */
+  cardId?: string;
+  /** income ligado a un ingreso fijo. Sin valor = ingreso variable (RN-03). */
+  incomeId?: string;
+  goalId?: string;
+  /** Devolución o reembolso: resta al gasto de su categoría (RN-14). */
+  isRefund?: boolean;
+}
+
+export interface Goal {
+  id: string;
+  name: string;
+  targetCents: Cents;
+  /** Monto que ya tenía ahorrado al crear la meta (RF-50). */
+  initialCents: Cents;
+  deadline?: ISODate;
+  color: string;
+}
+
+export type BucketKey = 'fixed' | 'savings' | (string & {});
+
+export interface BucketConfig {
+  key: BucketKey;
+  label: string;
+  pct: number; // 0-100
+  /** 1 = se atiende primero. */
+  priority: number;
+  enabled: boolean;
+}
+
+export interface BudgetSettings {
+  /** Cubetas con %; Libre no aparece porque siempre es el residual (RF-31). */
+  buckets: BucketConfig[];
+  /** RN-05: si los compromisos superan el % de Fijos, Fijos toma el monto real. */
+  fixedCoversCommitments: boolean;
+}
+
+export interface FinanceState {
+  settings: PeriodSettings;
+  incomes: Income[];
+  categories: Category[];
+  fixedExpenses: FixedExpense[];
+  accounts: Account[];
+  cards: CreditCard[];
+  transactions: Transaction[];
+  goals: Goal[];
+  budget: BudgetSettings;
+}
