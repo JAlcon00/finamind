@@ -1,0 +1,54 @@
+import { useState } from 'react';
+
+import { Chips, DateField, Field, FormScreen, MoneyField, PrimaryButton, TextField, moneyValue } from '@/components/form';
+import { formatMXN, todayISO, type IncomeFrequency } from '@/domain';
+import { useFinance } from '@/state/finance-store';
+
+import { AddedList, StepIntro, SubForm, type StepProps } from './shared';
+
+export const INCOME_FREQS: { value: IncomeFrequency; label: string }[] = [
+  { value: 'weekly', label: 'Semanal' },
+  { value: 'biweekly', label: 'Catorcenal' },
+  { value: 'semimonthly', label: 'Quincenal' },
+  { value: 'monthly', label: 'Mensual' },
+  { value: 'annual', label: 'Anual' },
+];
+
+const FREQ_LABEL = Object.fromEntries(INCOME_FREQS.map((f) => [f.value, f.label.toLowerCase()]));
+
+/** RF-03: ingresos fijos con monto, frecuencia y primer pago. */
+export function IncomesStep({ next }: StepProps) {
+  const incomes = useFinance((f) => f.state.incomes);
+  const mutate = useFinance((f) => f.mutate);
+  const [name, setName] = useState('Sueldo');
+  const [amount, setAmount] = useState('');
+  const [frequency, setFrequency] = useState<IncomeFrequency>('weekly');
+  const [startDate, setStartDate] = useState(todayISO());
+  const cents = moneyValue(amount);
+
+  const add = async () => {
+    if (!cents || !name.trim()) return;
+    await mutate((r) => r.addIncome({ name: name.trim(), amountCents: cents, frequency, startDate, payDays: frequency === 'semimonthly' ? [15, 31] : undefined, active: true }));
+    setName('');
+    setAmount('');
+  };
+
+  return (
+    <FormScreen footer={<PrimaryButton label="Continuar" onPress={next} disabled={incomes.length === 0} />}>
+      <StepIntro title="Tus ingresos fijos" detail="Sueldo y otros pagos que llegan siempre. Aguinaldo, PTU y extras los registras cuando lleguen." />
+      <AddedList
+        items={incomes.map((i) => ({ id: i.id, title: i.name, detail: `${formatMXN(i.amountCents)} ${FREQ_LABEL[i.frequency] ?? ''}` }))}
+        onRemove={(id) => mutate((r) => r.deleteIncome(id))}
+      />
+      <SubForm title="Agregar ingreso">
+        <TextField value={name} onChangeText={setName} placeholder="Sueldo" />
+        <MoneyField value={amount} onChange={setAmount} accessibilityLabel="Monto de cada pago" />
+        <Chips options={INCOME_FREQS} value={frequency} onChange={setFrequency} />
+        <Field label={frequency === 'semimonthly' ? 'Primer pago (paga el 15 y el último día)' : 'Primer pago'}>
+          <DateField value={startDate} onChange={setStartDate} />
+        </Field>
+        <PrimaryButton label="Agregar ingreso" tone="plain" onPress={add} disabled={!cents || !name.trim()} />
+      </SubForm>
+    </FormScreen>
+  );
+}

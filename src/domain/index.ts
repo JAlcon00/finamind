@@ -2,6 +2,7 @@
 export * from './accounts';
 export * from './budget';
 export * from './cards';
+export * from './dashboard';
 export * from './dates';
 export * from './defaults';
 export * from './fixed-expenses';

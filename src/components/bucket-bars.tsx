@@ -1,12 +1,18 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { Text, View } from 'react-native';
 
 import { formatMXN, type BudgetResult } from '@/domain';
 
 import { Card, CardTitle } from './screen';
 
-const COLORS: Record<string, string> = { fixed: '#6366f1', savings: '#22c55e', free: '#f59e0b' };
+const GRADIENTS: Record<string, [string, string]> = {
+  fixed: ['#818cf8', '#4f46e5'],
+  savings: ['#4ade80', '#16a34a'],
+  free: ['#fcd34d', '#f59e0b'],
+};
+const OVER: [string, string] = ['#f87171', '#dc2626'];
 
-/** Reparto por cubeta: asignado vs usado (RF-62; el degradado llega con FM-13). */
+/** RF-62: barras con degradado por cubeta (asignado vs usado). */
 export function BucketBars({ budget }: { budget: BudgetResult }) {
   const rows = [...budget.buckets, budget.free];
   return (
@@ -14,17 +20,20 @@ export function BucketBars({ budget }: { budget: BudgetResult }) {
       <CardTitle>Reparto del periodo · {formatMXN(budget.incomeCents)}</CardTitle>
       <View className="gap-3">
         {rows.map((b) => {
-          const used = b.allocatedCents > 0 ? Math.min(1, b.spentCents / b.allocatedCents) : 0;
+          const ratio = b.allocatedCents > 0 ? b.spentCents / b.allocatedCents : b.spentCents > 0 ? 1 : 0;
+          const colors = ratio > 1 ? OVER : (GRADIENTS[b.key] ?? ['#94a3b8', '#475569']);
           return (
             <View key={b.key} accessible accessibilityLabel={`${b.label}: usado ${formatMXN(b.spentCents)} de ${formatMXN(b.allocatedCents)}`}>
               <View className="mb-1 flex-row justify-between">
-                <Text className="text-sm font-medium text-slate-900 dark:text-slate-50">{b.label}</Text>
+                <Text className="text-sm font-medium text-slate-900 dark:text-slate-50">
+                  {b.label} <Text className="text-xs text-slate-500">{Math.round(b.pct)}%</Text>
+                </Text>
                 <Text className="text-sm text-slate-500 dark:text-slate-400">
                   {formatMXN(b.spentCents)} / {formatMXN(b.allocatedCents)}
                 </Text>
               </View>
-              <View className="h-2 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
-                <View className="h-2 rounded-full" style={{ width: `${used * 100}%`, backgroundColor: COLORS[b.key] ?? '#64748b' }} />
+              <View className="h-2.5 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
+                <LinearGradient colors={colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ height: '100%', width: `${Math.min(1, ratio) * 100}%`, borderRadius: 999 }} />
               </View>
             </View>
           );

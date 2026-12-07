@@ -1,0 +1,50 @@
+import { Pressable, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { AccountsStep } from '@/features/onboarding/accounts-step';
+import { BucketsStep } from '@/features/onboarding/buckets-step';
+import { CardsStep } from '@/features/onboarding/cards-step';
+import { FixedStep } from '@/features/onboarding/fixed-step';
+import { GoalsStep } from '@/features/onboarding/goals-step';
+import { IncomesStep } from '@/features/onboarding/incomes-step';
+import { PeriodStep } from '@/features/onboarding/period-step';
+import type { StepProps } from '@/features/onboarding/shared';
+import { useFinance } from '@/state/finance-store';
+
+const STEPS: ((p: StepProps) => React.JSX.Element)[] = [PeriodStep, IncomesStep, FixedStep, AccountsStep, BucketsStep, CardsStep];
+const TOTAL = STEPS.length + 1;
+
+/**
+ * FM-08: onboarding obligatorio (RF-01 a RF-08).
+ * Cada paso se guarda en SQLite, así que si cierras la app continúas donde te quedaste.
+ */
+export default function OnboardingScreen() {
+  const step = useFinance((f) => Math.min(f.onboarding.step, TOTAL - 1));
+  const mutate = useFinance((f) => f.mutate);
+  const go = (n: number) => mutate((r) => r.setOnboarding({ done: false, step: n }));
+  const finish = () => mutate((r) => r.setOnboarding({ done: true, step: TOTAL }));
+  const Step = STEPS[step];
+
+  return (
+    <SafeAreaView edges={['top']} className="flex-1 bg-[#f2f2f7] dark:bg-black">
+      <View className="gap-2 px-4 pb-2 pt-2">
+        <View className="flex-row items-center justify-between">
+          {step > 0 ? (
+            <Pressable onPress={() => go(step - 1)} accessibilityRole="button" hitSlop={8}>
+              <Text className="text-base text-brand">‹ Atrás</Text>
+            </Pressable>
+          ) : (
+            <View />
+          )}
+          <Text className="text-sm text-slate-500 dark:text-slate-400">
+            Paso {step + 1} de {TOTAL}
+          </Text>
+        </View>
+        <View className="h-1.5 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+          <View className="h-1.5 rounded-full bg-brand" style={{ width: `${((step + 1) / TOTAL) * 100}%` }} />
+        </View>
+      </View>
+      {Step ? <Step next={() => go(step + 1)} /> : <GoalsStep finish={finish} />}
+    </SafeAreaView>
+  );
+}
