@@ -1,8 +1,7 @@
 import '@/global.css';
 
 import { useMigrations } from 'drizzle-orm/expo-sqlite/migrator';
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
-import { NativeTabs } from 'expo-router/native-tabs';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useColorScheme } from 'nativewind';
@@ -12,18 +11,20 @@ import { Text, View } from 'react-native';
 import { db } from '@/data/db';
 import { seedDatabase } from '@/data/seed';
 import { useFinance } from '@/state/finance-store';
-import { usePalette, useThemeSync } from '@/theme/use-theme-sync';
+import { useThemeSync } from '@/theme/use-theme-sync';
 import migrations from '../../drizzle/migrations';
 
 SplashScreen.preventAutoHideAsync();
 
+const modal = { presentation: 'modal', headerShown: true } as const;
+
 export default function RootLayout() {
   useThemeSync();
   const { colorScheme } = useColorScheme();
-  const colors = usePalette();
   const { success, error } = useMigrations(db, migrations);
   const reload = useFinance((f) => f.reload);
   const loaded = useFinance((f) => f.loaded);
+  const onboardingDone = useFinance((f) => f.onboarding.done);
 
   useEffect(() => {
     if (!success) return;
@@ -48,24 +49,15 @@ export default function RootLayout() {
   return (
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
       <StatusBar style="auto" />
-      <NativeTabs tintColor={colors.tint}>
-        <NativeTabs.Trigger name="index">
-          <NativeTabs.Trigger.Label>Inicio</NativeTabs.Trigger.Label>
-          <NativeTabs.Trigger.Icon sf={{ default: 'house', selected: 'house.fill' }} />
-        </NativeTabs.Trigger>
-        <NativeTabs.Trigger name="movimientos">
-          <NativeTabs.Trigger.Label>Movimientos</NativeTabs.Trigger.Label>
-          <NativeTabs.Trigger.Icon sf="list.bullet.rectangle" />
-        </NativeTabs.Trigger>
-        <NativeTabs.Trigger name="metas">
-          <NativeTabs.Trigger.Label>Metas</NativeTabs.Trigger.Label>
-          <NativeTabs.Trigger.Icon sf={{ default: 'flag', selected: 'flag.fill' }} />
-        </NativeTabs.Trigger>
-        <NativeTabs.Trigger name="ajustes">
-          <NativeTabs.Trigger.Label>Ajustes</NativeTabs.Trigger.Label>
-          <NativeTabs.Trigger.Icon sf={{ default: 'gearshape', selected: 'gearshape.fill' }} />
-        </NativeTabs.Trigger>
-      </NativeTabs>
+      <Stack screenOptions={{ headerShown: false, headerBackTitle: 'Atrás' }}>
+        <Stack.Protected guard={onboardingDone || true}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="movimiento" options={{ ...modal, title: 'Movimiento' }} />
+          <Stack.Screen name="meta-nueva" options={{ ...modal, title: 'Nueva meta' }} />
+          <Stack.Screen name="meta/[id]" options={{ ...modal, title: 'Meta' }} />
+          <Stack.Screen name="cuenta-nueva" options={{ ...modal, title: 'Nueva cuenta' }} />
+        </Stack.Protected>
+      </Stack>
     </ThemeProvider>
   );
 }

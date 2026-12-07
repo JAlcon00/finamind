@@ -1,13 +1,19 @@
 import { and, desc, eq, isNull } from 'drizzle-orm';
 import { randomUUID } from 'expo-crypto';
 
-import type { FinanceState, Transaction } from '@/domain';
+import type { Account, BucketConfig, BudgetPeriod, CreditCard, FinanceState, FixedExpense, Goal, Income, Transaction, Weekday } from '@/domain';
 
 import type { DB } from '../db';
 import { toAccount, toBucket, toCard, toCategory, toFixedExpense, toGoal, toIncome, toPeriodSettings, toTransaction } from '../mappers';
 import * as s from '../schema';
 
 const now = () => new Date().toISOString();
+const softDelete = () => ({ deletedAt: now(), updatedAt: now() });
+
+export interface OnboardingStatus {
+  done: boolean;
+  step: number;
+}
 
 /**
  * Repositorio: la única puerta entre la app y SQLite (RNF-09).
@@ -20,12 +26,12 @@ export function createFinanceRepository(db: DB) {
       const [cfg] = await db.select().from(s.settings).where(eq(s.settings.id, 1));
       const [cats, accs, incs, crds, fixed, gls, txs, bkts] = await Promise.all([
         db.select().from(s.categories).where(isNull(s.categories.deletedAt)).orderBy(s.categories.sortOrder),
-        db.select().from(s.accounts).where(isNull(s.accounts.deletedAt)),
+        db.select().from(s.accounts).where(isNull(s.accounts.deletedAt)).orderBy(s.accounts.createdAt),
         db.select().from(s.incomes).where(isNull(s.incomes.deletedAt)),
         db.select().from(s.cards).where(isNull(s.cards.deletedAt)),
         db.select().from(s.fixedExpenses).where(isNull(s.fixedExpenses.deletedAt)),
-        db.select().from(s.goals).where(isNull(s.goals.deletedAt)),
-        db.select().from(s.transactions).where(isNull(s.transactions.deletedAt)).orderBy(desc(s.transactions.date)),
+        db.select().from(s.goals).where(isNull(s.goals.deletedAt)).orderBy(s.goals.createdAt),
+        db.select().from(s.transactions).where(isNull(s.transactions.deletedAt)).orderBy(desc(s.transactions.date), desc(s.transactions.createdAt)),
         db.select().from(s.buckets),
       ]);
       return {
@@ -41,27 +47,128 @@ export function createFinanceRepository(db: DB) {
       };
     },
 
+    // ---------- Movimientos ----------
+
     async addTransaction(tx: Omit<Transaction, 'id'>): Promise<string> {
       const id = randomUUID();
       await db.insert(s.transactions).values({ ...tx, id, isRefund: tx.isRefund ?? false });
       return id;
     },
 
-    async updateTransaction(id: string, patch: Partial<Omit<Transaction, 'id'>>): Promise<void> {
-      await db.update(s.transactions).set({ ...patch, updatedAt: now() }).where(eq(s.transactions.id, id));
+    /** Reemplaza los campos del movimiento (los opcionales ausentes quedan en null). */
+    async updateTransaction(id: string, tx: Omit<Transaction, 'id'>): Promise<void> {
+      await db
+        .update(s.transactions)
+        .set({
+          date: tx.date,
+          type: tx.type,
+          amountCents: tx.amountCents,
+          description: tx.description ?? null,
+          categoryId: tx.categoryId ?? null,
+          accountId: tx.accountId ?? null,
+          cardId: tx.cardId ?? null,
+          incomeId: tx.incomeId ?? null,
+          goalId: tx.goalId ?? null,
+          isRefund: tx.isRefund ?? false,
+          updatedAt: now(),
+        })
+        .where(eq(s.transactions.id, id));
     },
 
     /** Borrado suave: el movimiento deja de contar pero se conserva (RNF-08). */
     async deleteTransaction(id: string): Promise<void> {
-      await db
-        .update(s.transactions)
-        .set({ deletedAt: now(), updatedAt: now() })
-        .where(and(eq(s.transactions.id, id), isNull(s.transactions.deletedAt)));
+      await db.update(s.transactions).set(softDelete()).where(and(eq(s.transactions.id, id), isNull(s.transactions.deletedAt)));
     },
 
-    async getOnboarding() {
+    // ---------- Metas ----------
+
+    async addGoal(goal: Omit<Goal, 'id'>): Promise<string> {
+      const id = randomUUID();
+      await db.insert(s.goals).values({ ...goal, id, deadline: goal.deadline ?? null });
+      return id;
+    },
+
+    async deleteGoal(id: string): Promise<void> {
+      await db.update(s.goals).set(softDelete()).where(eq(s.goals.id, id));
+    },
+
+    // ---------- Cuentas ----------
+
+    async addAccount(account: Omit<Account, 'id'>): Promise<string> {
+      const id = randomUUID();
+      await db.transaction(async (t) => {
+        if (account.isDefault) await t.update(s.accounts).set({ isDefault: false });
+        await t.insert(s.accounts).values({ ...account, id, isDefault: account.isDefault ?? false });
+      });
+      return id;
+    },
+
+    async setDefaultAccount(id: string): Promise<void> {
+      await db.transaction(async (t) => {
+        await t.update(s.accounts).set({ isDefault: false });
+        await t.update(s.accounts).set({ isDefault: true, updatedAt: now() }).where(eq(s.accounts.id, id));
+      });
+    },
+
+    async deleteAccount(id: string): Promise<void> {
+      await db.update(s.accounts).set({ ...softDelete(), isDefault: false }).where(eq(s.accounts.id, id));
+    },
+
+    // ---------- Ingresos, gastos fijos y tarjetas ----------
+
+    async addIncome(income: Omit<Income, 'id'>): Promise<string> {
+      const id = randomUUID();
+      await db.insert(s.incomes).values({ ...income, id, payDays: income.payDays ?? null });
+      return id;
+    },
+
+    async deleteIncome(id: string): Promise<void> {
+      await db.update(s.incomes).set(softDelete()).where(eq(s.incomes.id, id));
+    },
+
+    async addFixedExpense(fe: Omit<FixedExpense, 'id'>): Promise<string> {
+      const id = randomUUID();
+      await db.insert(s.fixedExpenses).values({ ...fe, id, cardId: fe.cardId ?? null, endDate: fe.endDate ?? null });
+      return id;
+    },
+
+    async deleteFixedExpense(id: string): Promise<void> {
+      await db.update(s.fixedExpenses).set(softDelete()).where(eq(s.fixedExpenses.id, id));
+    },
+
+    async addCard(card: Omit<CreditCard, 'id'>): Promise<string> {
+      const id = randomUUID();
+      await db.insert(s.cards).values({ ...card, id, last4: card.last4 ?? null, minPaymentCents: card.minPaymentCents ?? null });
+      return id;
+    },
+
+    async deleteCard(id: string): Promise<void> {
+      await db.update(s.cards).set(softDelete()).where(eq(s.cards.id, id));
+    },
+
+    // ---------- Cubetas y ajustes ----------
+
+    async saveBuckets(buckets: BucketConfig[], fixedCoversCommitments: boolean): Promise<void> {
+      await db.transaction(async (t) => {
+        for (const b of buckets) {
+          await t.insert(s.buckets).values(b).onConflictDoUpdate({ target: s.buckets.key, set: { label: b.label, pct: b.pct, priority: b.priority, enabled: b.enabled } });
+        }
+        await t.update(s.settings).set({ fixedCoversCommitments }).where(eq(s.settings.id, 1));
+      });
+    },
+
+    async setPeriod(period: BudgetPeriod, weekStartsOn: Weekday): Promise<void> {
+      await db.update(s.settings).set({ budgetPeriod: period, weekStartsOn }).where(eq(s.settings.id, 1));
+    },
+
+    async getOnboarding(): Promise<OnboardingStatus> {
       const [cfg] = await db.select({ done: s.settings.onboardingDone, step: s.settings.onboardingStep }).from(s.settings).where(eq(s.settings.id, 1));
       return cfg ?? { done: false, step: 0 };
+    },
+
+    /** Guarda el paso para retomar el onboarding si la app se cierra (RF-01). */
+    async setOnboarding(status: OnboardingStatus): Promise<void> {
+      await db.update(s.settings).set({ onboardingDone: status.done, onboardingStep: status.step }).where(eq(s.settings.id, 1));
     },
   };
 }

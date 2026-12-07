@@ -1,25 +1,35 @@
 import { create } from 'zustand';
 
 import { db } from '@/data/db';
-import { createFinanceRepository } from '@/data/repositories/finance-repository';
+import { createFinanceRepository, type FinanceRepository, type OnboardingStatus } from '@/data/repositories/finance-repository';
 import { emptyState, type FinanceState } from '@/domain';
 
 const repo = createFinanceRepository(db);
 
 interface FinanceStore {
   state: FinanceState;
+  onboarding: OnboardingStatus;
   loaded: boolean;
   reload: () => Promise<void>;
+  /** Ejecuta una escritura en el repositorio y recarga el estado. */
+  mutate: <T>(fn: (repo: FinanceRepository) => Promise<T>) => Promise<T>;
 }
 
 /**
  * Estado en memoria leído de SQLite. La UI lee de aquí y le pasa `state` al motor;
- * después de cada escritura en el repositorio se llama `reload()`.
+ * toda escritura pasa por `mutate`, que recarga al terminar.
  */
-export const useFinance = create<FinanceStore>()((set) => ({
+export const useFinance = create<FinanceStore>()((set, get) => ({
   state: emptyState(),
+  onboarding: { done: false, step: 0 },
   loaded: false,
-  reload: async () => set({ state: await repo.loadState(), loaded: true }),
+  reload: async () => {
+    const [state, onboarding] = await Promise.all([repo.loadState(), repo.getOnboarding()]);
+    set({ state, onboarding, loaded: true });
+  },
+  mutate: async (fn) => {
+    const result = await fn(repo);
+    await get().reload();
+    return result;
+  },
 }));
-
-export { repo as financeRepository };
