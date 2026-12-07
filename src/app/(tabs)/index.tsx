@@ -1,6 +1,8 @@
 import { useMemo } from 'react';
 import { Text } from 'react-native';
 
+import { AccountsCard } from '@/components/accounts-card';
+import { AddMovementButton } from '@/components/add-button';
 import { BucketBars } from '@/components/bucket-bars';
 import { HealthCard } from '@/components/health-card';
 import { Card, CardTitle, Screen } from '@/components/screen';
@@ -29,9 +31,10 @@ export default function HomeScreen() {
   }, [isDemo, real, today]);
 
   return (
-    <Screen title="FinaMind" subtitle={`Periodo ${formatDate(view.range.start)} al ${formatDate(view.range.end)}${isDemo ? ' · datos de ejemplo' : ''}`}>
+    <Screen title="FinaMind" subtitle={`Periodo ${formatDate(view.range.start)} al ${formatDate(view.range.end)}${isDemo ? ' · datos de ejemplo' : ''}`} action={<AddMovementButton />}>
       <HealthCard health={view.health} />
       <BucketBars budget={view.budget} />
+      <AccountsCard state={view.state} />
       {view.goals.map((g) => (
         <Card key={g.goal.id}>
           <CardTitle>Meta · {g.goal.name}</CardTitle>
