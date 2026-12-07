@@ -1,0 +1,141 @@
+/**
+ * Esquema SQLite (Drizzle). Montos en centavos enteros (R-04), UUID como id y
+ * borrado suave con `deleted_at` (RNF-08). Fechas de negocio: 'YYYY-MM-DD'.
+ * Para cambiarlo: edita este archivo y corre `npm run db:generate`.
+ */
+import { sql } from 'drizzle-orm';
+import { index, integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+
+const timestamps = {
+  createdAt: text('created_at').notNull().default(sql`(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))`),
+  updatedAt: text('updated_at').notNull().default(sql`(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))`),
+  deletedAt: text('deleted_at'),
+};
+
+/** Una sola fila (id = 1) con la configuración general. */
+export const settings = sqliteTable('settings', {
+  id: integer('id').primaryKey(),
+  budgetPeriod: text('budget_period', { enum: ['weekly', 'semimonthly', 'monthly'] }).notNull().default('monthly'),
+  weekStartsOn: integer('week_starts_on').notNull().default(1),
+  fixedCoversCommitments: integer('fixed_covers_commitments', { mode: 'boolean' }).notNull().default(true),
+  onboardingDone: integer('onboarding_done', { mode: 'boolean' }).notNull().default(false),
+  /** Paso donde se quedó el onboarding, para retomarlo (RF-01). */
+  onboardingStep: integer('onboarding_step').notNull().default(0),
+});
+
+export const categories = sqliteTable('categories', {
+  id: text('id').primaryKey(),
+  name: text('name').notNull(),
+  kind: text('kind', { enum: ['fixed', 'variable'] }).notNull(),
+  color: text('color').notNull(),
+  icon: text('icon').notNull(),
+  hidden: integer('hidden', { mode: 'boolean' }).notNull().default(false),
+  sortOrder: integer('sort_order').notNull().default(0),
+  ...timestamps,
+});
+
+export const accounts = sqliteTable('accounts', {
+  id: text('id').primaryKey(),
+  name: text('name').notNull(),
+  type: text('type', { enum: ['cash', 'debit', 'bank', 'other'] }).notNull(),
+  initialBalanceCents: integer('initial_balance_cents').notNull().default(0),
+  icon: text('icon'),
+  color: text('color'),
+  isDefault: integer('is_default', { mode: 'boolean' }).notNull().default(false),
+  ...timestamps,
+});
+
+export const incomes = sqliteTable('incomes', {
+  id: text('id').primaryKey(),
+  name: text('name').notNull(),
+  amountCents: integer('amount_cents').notNull(),
+  frequency: text('frequency', { enum: ['weekly', 'biweekly', 'semimonthly', 'monthly', 'annual', 'once'] }).notNull(),
+  startDate: text('start_date').notNull(),
+  /** JSON con los días de pago quincenal, p. ej. [15,31]. */
+  payDays: text('pay_days', { mode: 'json' }).$type<number[]>(),
+  active: integer('active', { mode: 'boolean' }).notNull().default(true),
+  ...timestamps,
+});
+
+export const cards = sqliteTable('cards', {
+  id: text('id').primaryKey(),
+  name: text('name').notNull(),
+  last4: text('last4'),
+  cutoffDay: integer('cutoff_day').notNull(),
+  paymentDay: integer('payment_day').notNull(),
+  creditLimitCents: integer('credit_limit_cents').notNull().default(0),
+  statementBalanceCents: integer('statement_balance_cents').notNull().default(0),
+  minPaymentCents: integer('min_payment_cents'),
+  ...timestamps,
+});
+
+export const fixedExpenses = sqliteTable('fixed_expenses', {
+  id: text('id').primaryKey(),
+  name: text('name').notNull(),
+  amountCents: integer('amount_cents').notNull(),
+  categoryId: text('category_id').notNull().references(() => categories.id),
+  frequency: text('frequency', { enum: ['monthly', 'bimonthly', 'quarterly', 'semiannual', 'annual'] }).notNull(),
+  anchorDate: text('anchor_date').notNull(),
+  cardId: text('card_id').references(() => cards.id),
+  endDate: text('end_date'),
+  ...timestamps,
+});
+
+export const goals = sqliteTable('goals', {
+  id: text('id').primaryKey(),
+  name: text('name').notNull(),
+  targetCents: integer('target_cents').notNull(),
+  initialCents: integer('initial_cents').notNull().default(0),
+  deadline: text('deadline'),
+  color: text('color').notNull(),
+  ...timestamps,
+});
+
+export const transactions = sqliteTable(
+  'transactions',
+  {
+    id: text('id').primaryKey(),
+    date: text('date').notNull(),
+    type: text('type', { enum: ['expense', 'income', 'saving', 'goal_withdrawal', 'card_payment'] }).notNull(),
+    amountCents: integer('amount_cents').notNull(),
+    description: text('description'),
+    categoryId: text('category_id').references(() => categories.id),
+    accountId: text('account_id').references(() => accounts.id),
+    cardId: text('card_id').references(() => cards.id),
+    incomeId: text('income_id').references(() => incomes.id),
+    goalId: text('goal_id').references(() => goals.id),
+    isRefund: integer('is_refund', { mode: 'boolean' }).notNull().default(false),
+    ...timestamps,
+  },
+  (t) => [index('transactions_date_idx').on(t.date), index('transactions_card_idx').on(t.cardId)],
+);
+
+/** Cubetas con % y prioridad. Libre no se guarda: siempre es el residual. */
+export const buckets = sqliteTable('buckets', {
+  key: text('key').primaryKey(),
+  label: text('label').notNull(),
+  pct: integer('pct').notNull(),
+  priority: integer('priority').notNull(),
+  enabled: integer('enabled', { mode: 'boolean' }).notNull().default(true),
+});
+
+/** Cierre de periodo: a dónde fue el sobrante de Libre (RN-12). */
+export const periodCloses = sqliteTable('period_closes', {
+  id: text('id').primaryKey(),
+  periodStart: text('period_start').notNull(),
+  periodEnd: text('period_end').notNull(),
+  leftoverCents: integer('leftover_cents').notNull(),
+  destination: text('destination', { enum: ['savings', 'free'] }).notNull(),
+  goalId: text('goal_id').references(() => goals.id),
+  ...timestamps,
+});
+
+/** Plan "pagar todo lo que debo" (RN-09). */
+export const payoffPlans = sqliteTable('payoff_plans', {
+  id: text('id').primaryKey(),
+  cardId: text('card_id').notNull().references(() => cards.id),
+  totalCents: integer('total_cents').notNull(),
+  installments: text('installments_json', { mode: 'json' }).$type<{ date: string; amountCents: number }[]>().notNull(),
+  status: text('status', { enum: ['proposed', 'accepted', 'done', 'cancelled'] }).notNull().default('proposed'),
+  ...timestamps,
+});

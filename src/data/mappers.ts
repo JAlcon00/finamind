@@ -1,0 +1,98 @@
+/**
+ * Conversión entre filas de SQLite y tipos del dominio.
+ * Funciones puras: se prueban sin base de datos.
+ */
+import type { Account, BucketConfig, Category, CreditCard, FixedExpense, Goal, Income, PeriodSettings, Transaction, Weekday } from '@/domain';
+
+import type * as s from './schema';
+
+type Row<T extends { $inferSelect: unknown }> = T['$inferSelect'];
+
+/** Quita null para respetar los campos opcionales del dominio. */
+function opt<T>(v: T | null | undefined): T | undefined {
+  return v ?? undefined;
+}
+
+export const toCategory = (r: Row<typeof s.categories>): Category => ({
+  id: r.id,
+  name: r.name,
+  kind: r.kind,
+  color: r.color,
+  icon: r.icon,
+  hidden: r.hidden,
+});
+
+export const toAccount = (r: Row<typeof s.accounts>): Account => ({
+  id: r.id,
+  name: r.name,
+  type: r.type,
+  initialBalanceCents: r.initialBalanceCents,
+});
+
+export const toIncome = (r: Row<typeof s.incomes>): Income => ({
+  id: r.id,
+  name: r.name,
+  amountCents: r.amountCents,
+  frequency: r.frequency,
+  startDate: r.startDate,
+  payDays: opt(r.payDays),
+  active: r.active,
+});
+
+export const toCard = (r: Row<typeof s.cards>): CreditCard => ({
+  id: r.id,
+  name: r.name,
+  last4: opt(r.last4),
+  cutoffDay: r.cutoffDay,
+  paymentDay: r.paymentDay,
+  creditLimitCents: r.creditLimitCents,
+  statementBalanceCents: r.statementBalanceCents,
+  minPaymentCents: opt(r.minPaymentCents),
+});
+
+export const toFixedExpense = (r: Row<typeof s.fixedExpenses>): FixedExpense => ({
+  id: r.id,
+  name: r.name,
+  amountCents: r.amountCents,
+  categoryId: r.categoryId,
+  frequency: r.frequency,
+  anchorDate: r.anchorDate,
+  cardId: opt(r.cardId),
+  endDate: opt(r.endDate),
+});
+
+export const toGoal = (r: Row<typeof s.goals>): Goal => ({
+  id: r.id,
+  name: r.name,
+  targetCents: r.targetCents,
+  initialCents: r.initialCents,
+  deadline: opt(r.deadline),
+  color: r.color,
+});
+
+export const toTransaction = (r: Row<typeof s.transactions>): Transaction => ({
+  id: r.id,
+  date: r.date,
+  type: r.type,
+  amountCents: r.amountCents,
+  description: opt(r.description),
+  categoryId: opt(r.categoryId),
+  accountId: opt(r.accountId),
+  cardId: opt(r.cardId),
+  incomeId: opt(r.incomeId),
+  goalId: opt(r.goalId),
+  isRefund: r.isRefund,
+});
+
+export const toBucket = (r: Row<typeof s.buckets>): BucketConfig => ({
+  key: r.key,
+  label: r.label,
+  pct: r.pct,
+  priority: r.priority,
+  enabled: r.enabled,
+});
+
+export const toPeriodSettings = (r: Row<typeof s.settings>): PeriodSettings => ({
+  period: r.budgetPeriod,
+  weekStartsOn: (r.weekStartsOn % 7) as Weekday,
+});

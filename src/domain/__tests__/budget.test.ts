@@ -1,0 +1,104 @@
+import { cardPaymentsDue, computeBudget, fixedCommitments } from '../budget';
+import { periodOf } from '../period';
+import type { FinanceState } from '../types';
+import { MONTHLY, inc, stateWith } from './helpers';
+
+const MARCH = periodOf('2026-03-01', MONTHLY);
+
+function base(amountCents = 3000000): FinanceState {
+  return stateWith({ incomes: [inc({ amountCents })] });
+}
+
+describe('FM-05 reparto por prioridades (RN-05)', () => {
+  it('Libre es el residual', () => {
+    const b = computeBudget(base(1000000), MARCH, '2026-03-05');
+    expect(b.buckets.map((x) => x.allocatedCents)).toEqual([500000, 200000]);
+    expect(b.free.allocatedCents).toBe(300000);
+    expect(b.free.pct).toBe(30);
+    expect(b.warnings).toEqual([]);
+  });
+  it('$30,000 con compromisos de $18,000: Fijos $18,000, Ahorro $6,000, Libre $6,000 y aviso de recorte', () => {
+    const s = base();
+    s.fixedExpenses = [{ id: 'f', name: 'Renta', amountCents: 1800000, categoryId: 'vivienda', frequency: 'monthly', anchorDate: '2026-01-01' }];
+    const b = computeBudget(s, MARCH, '2026-03-05');
+    expect(b.fixedCommitmentsCents).toBe(1800000);
+    expect(b.buckets.map((x) => [x.key, x.allocatedCents])).toEqual([
+      ['fixed', 1800000],
+      ['savings', 600000],
+    ]);
+    expect(b.free.allocatedCents).toBe(600000);
+    expect(b.warnings).toHaveLength(1);
+    expect(b.warnings[0]).toContain('Se recortó de: Libre');
+  });
+  it('si fijos se comen todo, Ahorro queda corto y se avisa', () => {
+    const s = base(1000000);
+    s.fixedExpenses = [{ id: 'f', name: 'Renta', amountCents: 900000, categoryId: 'vivienda', frequency: 'monthly', anchorDate: '2026-01-01' }];
+    const b = computeBudget(s, MARCH, '2026-03-05');
+    expect(b.buckets[1]).toMatchObject({ key: 'savings', allocatedCents: 100000, shortfallCents: 100000 });
+    expect(b.free.allocatedCents).toBe(0);
+    expect(b.warnings[0]).toContain('Se recortó de: Ahorro');
+    expect(b.warnings[1]).toContain('A "Ahorro" le faltan $1,000.00');
+  });
+  it('con Ahorro en prioridad 1, el ahorro se protege', () => {
+    const s = base(1000000);
+    s.budget.buckets = s.budget.buckets.map((b) => ({ ...b, priority: b.key === 'savings' ? 1 : 2 }));
+    s.fixedExpenses = [{ id: 'f', name: 'Renta', amountCents: 900000, categoryId: 'vivienda', frequency: 'monthly', anchorDate: '2026-01-01' }];
+    const b = computeBudget(s, MARCH, '2026-03-05');
+    expect(b.buckets[0]).toMatchObject({ key: 'savings', allocatedCents: 200000 });
+    expect(b.buckets[1]).toMatchObject({ key: 'fixed', allocatedCents: 800000, shortfallCents: 100000 });
+  });
+  it('si Fijos no cubre compromisos, se queda en su % y lo avisa', () => {
+    const s = base(1000000);
+    s.budget.fixedCoversCommitments = false;
+    s.fixedExpenses = [{ id: 'f', name: 'Renta', amountCents: 600000, categoryId: 'vivienda', frequency: 'monthly', anchorDate: '2026-01-01' }];
+    const b = computeBudget(s, MARCH, '2026-03-05');
+    expect(b.buckets[0].allocatedCents).toBe(500000);
+    expect(b.warnings[0]).toContain('Fijos no alcanza');
+  });
+  it('al desactivar Ahorro, su % pasa a Libre', () => {
+    const s = base(1000000);
+    s.budget.buckets = s.budget.buckets.map((b) => (b.key === 'savings' ? { ...b, enabled: false } : b));
+    const b = computeBudget(s, MARCH, '2026-03-05');
+    expect(b.buckets.map((x) => x.key)).toEqual(['fixed']);
+    expect(b.free.allocatedCents).toBe(500000);
+  });
+  it('avisa si los porcentajes suman más de 100% y soporta cubetas extra', () => {
+    const s = base(1000000);
+    s.budget.buckets.push({ key: 'deudas', label: 'Deudas', pct: 40, priority: 3, enabled: true });
+    const b = computeBudget(s, MARCH, '2026-03-05');
+    expect(b.warnings[0]).toContain('más de 100%');
+    expect(b.buckets[2]).toMatchObject({ key: 'deudas', allocatedCents: 300000, shortfallCents: 100000, spentCents: 0 });
+  });
+  it('sin cubeta de Fijos no hay aviso de compromisos', () => {
+    const s = base(1000000);
+    s.budget.buckets = s.budget.buckets.filter((b) => b.key !== 'fixed');
+    s.fixedExpenses = [{ id: 'f', name: 'Renta', amountCents: 900000, categoryId: 'vivienda', frequency: 'monthly', anchorDate: '2026-01-01' }];
+    expect(computeBudget(s, MARCH, '2026-03-05').warnings).toEqual([]);
+  });
+  it('sin ingreso no hay Libre', () => {
+    const b = computeBudget(stateWith(), MARCH, '2026-03-05');
+    expect(b.free).toMatchObject({ allocatedCents: 0, pct: 0 });
+  });
+  it('RN-06: compras con tarjeta no consumen cubeta; el pago de tarjeta va a Fijos', () => {
+    const s = base(1000000);
+    s.transactions = [
+      { id: '1', date: '2026-03-02', type: 'expense', amountCents: 70000, categoryId: 'comida', cardId: 'c' },
+      { id: '2', date: '2026-03-03', type: 'expense', amountCents: 30000, categoryId: 'comida' },
+      { id: '3', date: '2026-03-04', type: 'card_payment', amountCents: 100000, cardId: 'c' },
+      { id: '4', date: '2026-03-04', type: 'expense', amountCents: 350000, categoryId: 'vivienda' },
+      { id: '5', date: '2026-03-04', type: 'saving', amountCents: 50000, goalId: 'g' },
+    ];
+    const b = computeBudget(s, MARCH, '2026-03-05');
+    expect(b.free.spentCents).toBe(30000);
+    expect(b.buckets[0].spentCents).toBe(450000);
+    expect(b.buckets[1].spentCents).toBe(50000);
+  });
+  it('compromisos incluyen el saldo de tarjetas que vencen en el periodo', () => {
+    const s = base(1000000);
+    s.cards = [{ id: 'c', name: 'TDC', cutoffDay: 20, paymentDay: 10, creditLimitCents: 1000000, statementBalanceCents: 250000 }];
+    const dec = periodOf('2026-12-01', MONTHLY);
+    expect(cardPaymentsDue(s, dec, '2026-12-01')).toBe(250000);
+    expect(cardPaymentsDue(s, MARCH, '2026-12-01')).toBe(0);
+    expect(fixedCommitments(s, dec, '2026-12-01')).toBe(250000);
+  });
+});
