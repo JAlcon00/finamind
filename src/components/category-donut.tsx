@@ -1,0 +1,56 @@
+import { Text, View } from 'react-native';
+import { PieChart } from 'react-native-gifted-charts';
+
+import { formatMXN, type CategorySpending } from '@/domain';
+import { usePalette } from '@/theme/use-theme-sync';
+
+import { Card, CardTitle } from './screen';
+
+/** RF-61: dona de gasto por categoría y top 5. */
+export function CategoryDonut({ byCategory, top5 }: { byCategory: CategorySpending[]; top5: CategorySpending[] }) {
+  const colors = usePalette();
+  const total = byCategory.reduce((a, c) => a + c.amountCents, 0);
+  if (total <= 0) {
+    return (
+      <Card>
+        <CardTitle>¿En qué gastas?</CardTitle>
+        <Text className="text-sm text-slate-500 dark:text-slate-400">Aún no hay gastos en este periodo.</Text>
+      </Card>
+    );
+  }
+  return (
+    <Card>
+      <CardTitle>¿En qué gastas?</CardTitle>
+      <View className="items-center py-2" accessible accessibilityLabel={`Gasto total ${formatMXN(total)}`}>
+        <PieChart
+          data={byCategory.map((c) => ({ value: c.amountCents / 100, color: c.color }))}
+          donut
+          radius={90}
+          innerRadius={62}
+          innerCircleColor={colors.card}
+          centerLabelComponent={() => (
+            <View className="items-center">
+              <Text className="text-xs text-slate-500 dark:text-slate-400">Gastado</Text>
+              <Text className="text-base font-bold text-slate-900 dark:text-slate-50">{formatMXN(total)}</Text>
+            </View>
+          )}
+        />
+      </View>
+      <View className="mt-2 gap-2">
+        {top5.map((c, i) => (
+          <View key={c.categoryId} className="flex-row items-center justify-between" accessible accessibilityLabel={`${i + 1}. ${c.name}: ${formatMXN(c.amountCents)}`}>
+            <View className="flex-row items-center gap-2">
+              <View className="h-3 w-3 rounded-full" style={{ backgroundColor: c.color }} />
+              <Text className="text-sm text-slate-900 dark:text-slate-50">
+                {i + 1}. {c.name}
+              </Text>
+            </View>
+            <Text className="text-sm font-medium text-slate-900 dark:text-slate-50">
+              {formatMXN(c.amountCents)} · {Math.round((c.amountCents / total) * 100)}%
+            </Text>
+          </View>
+        ))}
+      </View>
+    </Card>
+  );
+}
