@@ -50,7 +50,11 @@ export default function RootLayout() {
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
       <StatusBar style="auto" />
       <Stack screenOptions={{ headerShown: false, headerBackTitle: 'Atrás' }}>
-        <Stack.Protected guard={onboardingDone || true}>
+        {/* RF-01: sin terminar el onboarding no se puede entrar al resto de la app. */}
+        <Stack.Protected guard={!onboardingDone}>
+          <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />
+        </Stack.Protected>
+        <Stack.Protected guard={onboardingDone}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="movimiento" options={{ ...modal, title: 'Movimiento' }} />
           <Stack.Screen name="meta-nueva" options={{ ...modal, title: 'Nueva meta' }} />

@@ -1,3 +1,4 @@
+import { addMonths, dateOf, dayOf, ymOf } from './dates';
 import { sum } from './money';
 import { perPeriod } from './period';
 import { everyNMonths } from './schedule';
@@ -47,4 +48,14 @@ export function fixedExpenseSchedule(list: FixedExpense[], range: DateRange): Du
   return list
     .flatMap((fe) => dueDatesInRange(fe, range).map((date) => ({ date, fixedExpenseId: fe.id, name: fe.name, amountCents: fe.amountCents })))
     .sort((a, b) => a.date.localeCompare(b.date));
+}
+
+/**
+ * RF-07: un MSI vigente capturado en el onboarding se registra como gasto fijo mensual de la tarjeta.
+ * Primer pago en `firstDue` y último después de `remainingMonths` mensualidades.
+ */
+export function msiAsFixedExpense(name: string, monthlyCents: number, remainingMonths: number, firstDue: ISODate, categoryId: string, cardId: string): Omit<FixedExpense, 'id'> {
+  const months = Math.max(1, Math.floor(remainingMonths));
+  const last = addMonths(ymOf(firstDue), months - 1);
+  return { name, amountCents: monthlyCents, categoryId, frequency: 'monthly', anchorDate: firstDue, cardId, endDate: dateOf(last.year, last.month, dayOf(firstDue)) };
 }

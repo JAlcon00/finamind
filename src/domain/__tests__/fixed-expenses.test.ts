@@ -1,4 +1,4 @@
-import { dueDatesInRange, fixedExpenseSchedule, fixedReserveForPeriod, reservePerPeriod } from '../fixed-expenses';
+import { dueDatesInRange, fixedExpenseSchedule, msiAsFixedExpense, fixedReserveForPeriod, reservePerPeriod } from '../fixed-expenses';
 import { periodOf } from '../period';
 import type { FixedExpense } from '../types';
 import { MONTHLY, SEMI, WEEKLY } from './helpers';
@@ -28,5 +28,14 @@ describe('FM-07 gastos fijos por frecuencia (RN-04)', () => {
   it('calendario de pagos ordenado', () => {
     const s = fixedExpenseSchedule([fe({ id: 'a', anchorDate: '2026-01-20' }), fe({ id: 'b', anchorDate: '2026-01-02' })], periodOf('2026-02-01', MONTHLY));
     expect(s.map((x) => x.date)).toEqual(['2026-02-02', '2026-02-20']);
+  });
+});
+
+describe('MSI vigentes del onboarding (RF-07)', () => {
+  it('6 meses restantes desde el 10 de enero terminan el 10 de junio', () => {
+    const fe = msiAsFixedExpense('Laptop', 150000, 6, '2027-01-10', 'otros', 'c');
+    expect(fe).toMatchObject({ frequency: 'monthly', anchorDate: '2027-01-10', endDate: '2027-06-10', cardId: 'c' });
+    expect(dueDatesInRange({ ...fe, id: 'x' }, { start: '2027-01-01', end: '2027-12-31' })).toHaveLength(6);
+    expect(msiAsFixedExpense('x', 1, 0, '2027-01-31', 'otros', 'c').endDate).toBe('2027-01-31');
   });
 });
