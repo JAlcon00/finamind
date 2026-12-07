@@ -27,6 +27,7 @@ export const toAccount = (r: Row<typeof s.accounts>): Account => ({
   name: r.name,
   type: r.type,
   initialBalanceCents: r.initialBalanceCents,
+  isDefault: r.isDefault,
 });
 
 export const toIncome = (r: Row<typeof s.incomes>): Income => ({

@@ -2,13 +2,16 @@ import type { ReactNode } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-export function Screen({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) {
+export function Screen({ title, subtitle, action, children }: { title: string; subtitle?: string; action?: ReactNode; children: ReactNode }) {
   return (
     <SafeAreaView edges={['top']} className="flex-1 bg-[#f2f2f7] dark:bg-black">
       <ScrollView contentContainerClassName="px-4 pb-32 gap-4" contentInsetAdjustmentBehavior="automatic">
-        <View className="pt-2">
-          <Text className="text-3xl font-bold text-slate-900 dark:text-slate-50">{title}</Text>
-          {subtitle ? <Text className="mt-1 text-sm text-slate-500 dark:text-slate-400">{subtitle}</Text> : null}
+        <View className="flex-row items-start justify-between pt-2">
+          <View className="flex-1">
+            <Text className="text-3xl font-bold text-slate-900 dark:text-slate-50">{title}</Text>
+            {subtitle ? <Text className="mt-1 text-sm text-slate-500 dark:text-slate-400">{subtitle}</Text> : null}
+          </View>
+          {action}
         </View>
         {children}
       </ScrollView>

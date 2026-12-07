@@ -78,6 +78,8 @@ export interface Account {
   name: string;
   type: AccountType;
   initialBalanceCents: Cents;
+  /** Cuenta que se propone al capturar un movimiento (RF-20). */
+  isDefault?: boolean;
 }
 
 export interface CreditCard {
