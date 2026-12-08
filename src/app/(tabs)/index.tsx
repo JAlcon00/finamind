@@ -58,6 +58,10 @@ export default function HomeScreen() {
 
   return (
     <Screen
+      // Tocar fuera de los widgets sale del modo edición, como en el iPhone. Siempre se pasa para no rearmar la pantalla.
+      onPressBackground={() => {
+        if (editing) toggleEditing();
+      }}
       title={editing ? 'Personalizar' : 'FinaMind'}
       subtitle={editing ? 'Mueve, estira y elige tus widgets' : `Periodo ${formatDate(d.range.start)} al ${formatDate(d.range.end)}`}
       action={

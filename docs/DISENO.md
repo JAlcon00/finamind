@@ -49,10 +49,15 @@ Otros grupos en `tokens.json`: `buckets` (Fijos petróleo, Ahorro esmeralda, Lib
 - **Widgets de Inicio** (FM-28, `src/features/dashboard/widget-grid.tsx`): cuadrícula de 2 columnas con tamaños pequeño 1×1, mediano 2×1 y grande 2×2; cada widget ocupa el primer hueco donde cabe (como Lego, sin huecos). La lógica es del dominio (`src/domain/widgets.ts`) y corre en el hilo de UI.
   - Mantén presionado un widget 0.35 s (o toca el botón de ajustes): entra a editar, los widgets tiemblan (menos los grandes) y el que tienes se levanta; arrástralo y los demás se apartan con resorte.
   - En edición, la esquina inferior derecha cambia el tamaño: tócala para pasar por pequeño → mediano → grande, o arrástrala para estirar/encoger. El "−" lo quita; abajo aparece en "Agregar widgets".
+  - Al llevar un widget al borde de arriba o de abajo, la pantalla se desplaza con él (más rápido mientras más cerca del borde). Tocar fuera de los widgets sale del modo edición.
   - Contenido por tamaño (`widget-views.tsx`): pequeño = el dato clave, mediano = el dato y su contexto, grande = la tarjeta completa.
   - Se guarda en SQLite (preferencias en `expo-sqlite/kv-store`); los acomodos anteriores sin tamaños toman los tamaños por defecto.
   - VoiceOver: en edición cada widget es un elemento con acciones Mover antes/después, Hacer pequeño/mediano/grande y Quitar. Con "Reducir movimiento" no tiemblan y cambian de lugar sin animación.
 - **Borrar movimiento**: desliza a la izquierda y toca Borrar (no hay barrido completo para evitar borrados accidentales). Aparece "Movimiento borrado · Deshacer" durante 5 s.
+
+## Campos de monto
+
+`MoneyField` (`src/components/form.tsx`) funciona como en Nu o Mercado Pago: teclado numérico, cada dígito entra por la derecha como centavo (1 → 0.01, 1234 → 12.34, 123456 → 1,234.56) y las comas y el punto se acomodan solos; borrar recorre al revés. Lógica en `typeCents` (`src/domain/money.ts`).
 
 ## Iconografía (`src/theme/icons.ts` y `src/components/icon.tsx`)
 
