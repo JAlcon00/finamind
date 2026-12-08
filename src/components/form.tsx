@@ -6,9 +6,11 @@ import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-na
 
 import { formatDate, parseISO, parseMXN, toISO, type ISODate } from '@/domain';
 import { haptic } from '@/services/haptics';
+import { type IconName } from '@/theme/icons';
 import { spring } from '@/theme/motion';
 import { usePalette } from '@/theme/use-theme-sync';
 
+import { Icon } from './icon';
 import { PressableScale } from './pressable-scale';
 import { ScrollLockProvider } from './scroll-lock';
 
@@ -100,6 +102,8 @@ export function moneyText(cents: number): string {
 export interface Option<T extends string> {
   value: T;
   label: string;
+  /** Ícono del set estándar que acompaña la etiqueta (solo en Chips). */
+  icon?: IconName;
 }
 
 /** Control segmentado para pocas opciones: el fondo del seleccionado se desliza como en iOS. */
@@ -158,6 +162,7 @@ export function Chips<T extends string>({
   onChange: (v: T) => void;
   colors?: Partial<Record<T, string>>;
 }) {
+  const palette = usePalette();
   return (
     <View className="flex-row flex-wrap gap-2">
       {options.map((o) => {
@@ -175,6 +180,7 @@ export function Chips<T extends string>({
             accessibilityState={{ selected }}
             className={`min-h-11 flex-row items-center gap-1.5 rounded-full px-3.5 py-2 ${selected ? 'bg-brand dark:bg-brand-dark' : 'bg-card dark:bg-card-dark'}`}>
             {color ? <View className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: color }} /> : null}
+            {o.icon ? <Icon name={o.icon} size={14} color={selected ? palette.onBrand : palette.muted} /> : null}
             <Text className={`text-sm ${selected ? 'font-semibold text-on-brand dark:text-on-brand-dark' : 'text-ink dark:text-ink-dark'}`}>{o.label}</Text>
           </PressableScale>
         );

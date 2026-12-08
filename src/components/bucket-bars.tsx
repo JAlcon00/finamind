@@ -1,4 +1,4 @@
-import { SymbolView } from 'expo-symbols';
+import { Icon } from '@/components/icon';
 import { Text, View } from 'react-native';
 
 import { formatMXN, type BudgetResult } from '@/domain';
@@ -27,7 +27,7 @@ export function BucketBars({ budget }: { budget: BudgetResult }) {
                   {b.label} <Text className="text-xs text-ink2 dark:text-ink2-dark">{Math.round(b.pct)}%</Text>
                 </Text>
                 <View className="flex-row items-center gap-1">
-                  {over ? <SymbolView name="exclamationmark.triangle.fill" tintColor={colors.danger} size={12} /> : null}
+                  {over ? <Icon name="exclamationmark.triangle.fill" color={colors.danger} size={12} /> : null}
                   <Text className={`text-sm tabular-nums ${over ? 'font-semibold text-danger dark:text-danger-dark' : 'text-ink2 dark:text-ink2-dark'}`}>
                     {formatMXN(b.spentCents)} / {formatMXN(b.allocatedCents)}
                   </Text>

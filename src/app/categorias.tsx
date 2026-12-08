@@ -1,4 +1,5 @@
-import { SymbolView, type SFSymbol } from 'expo-symbols';
+import { Icon } from '@/components/icon';
+import { toIconName } from '@/theme/icons';
 import { useState } from 'react';
 import { Alert, Pressable, Switch, Text, View } from 'react-native';
 
@@ -134,7 +135,7 @@ function NewCategory() {
             accessibilityState={{ selected: i === icon }}
             accessibilityLabel={`Ícono ${i.split('.')[0]}`}
             className={`h-10 w-10 items-center justify-center rounded-full ${i === icon ? 'bg-brand dark:bg-brand-dark' : 'bg-fill dark:bg-fill-dark'}`}>
-            <SymbolView name={i as SFSymbol} tintColor={i === icon ? colors.onBrand : colors.text} size={18} />
+            <Icon name={toIconName(i)} color={i === icon ? colors.onBrand : colors.text} size={18} />
           </Pressable>
         ))}
       </View>
@@ -195,13 +196,13 @@ export default function CategoriesScreen() {
               accessibilityLabel={`${c.name}${c.hidden ? ', oculta' : ''}`}
               className={`min-h-12 flex-row items-center gap-3 bg-card py-1.5 dark:bg-card-dark ${c.hidden ? 'opacity-40' : ''}`}>
               <View className="h-8 w-8 items-center justify-center rounded-full" style={{ backgroundColor: c.color }}>
-                <SymbolView name={c.icon as SFSymbol} tintColor="#fff" size={16} fallback={<Text className="text-xs text-white">•</Text>} />
+                <Icon name={toIconName(c.icon)} color="#fff" size={16} />
               </View>
               <Text className="flex-1 text-base text-ink dark:text-ink-dark">{c.name}</Text>
               <Text className="text-xs text-ink2 dark:text-ink2-dark">
                 {c.hidden ? 'Oculta' : (buckets.find((b) => b.key === c.bucketKey)?.label ?? (c.kind === 'fixed' ? 'Fijos' : 'Libre'))}
               </Text>
-              <SymbolView name="chevron.right" tintColor={colors.muted} size={12} />
+              <Icon name="chevron.right" color={colors.muted} size={12} />
             </Pressable>
           )}
         />

@@ -1,14 +1,16 @@
 import * as Haptics from 'expo-haptics';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Text } from 'react-native';
+import { Alert, Text, View } from 'react-native';
 
 import { Chips, Field, FormScreen, LinkButton, MoneyField, PrimaryButton, Segmented, moneyValue } from '@/components/form';
 import { GoalBar } from '@/components/goal-bar';
+import { Icon } from '@/components/icon';
 import { Card } from '@/components/screen';
 import { crossedLevel, formatDate, formatMXN, goalProgress, maxWithdrawal, todayISO, withdrawalImpact, WITHDRAWAL_WARNING, type FinanceState, type Goal } from '@/domain';
 import { announce } from '@/services/a11y';
 import { useFinance } from '@/state/finance-store';
+import { usePalette } from '@/theme/use-theme-sync';
 
 /** RF-52: aportar manualmente; al cruzar 25/50/75/100% la barra sube de nivel con vibración. */
 export default function GoalScreen() {
@@ -149,6 +151,7 @@ function askWithdrawal(state: FinanceState, goal: Goal, cents: number, today: st
 }
 
 function GoalSummary({ goal, p, celebrate }: { goal: Goal; p: ReturnType<typeof goalProgress>; celebrate: number | null }) {
+  const colors = usePalette();
   return (
     <Card className="gap-3">
       <GoalBar pct={p.pct} level={p.level} color={goal.color} />
@@ -158,7 +161,10 @@ function GoalSummary({ goal, p, celebrate }: { goal: Goal; p: ReturnType<typeof 
       {goal.deadline ? <Text className="text-sm text-ink2 dark:text-ink2-dark">Fecha límite: {formatDate(goal.deadline)}</Text> : null}
       {p.suggestedPerPeriodCents ? <Text className="text-sm text-ink2 dark:text-ink2-dark">Sugerido: {formatMXN(p.suggestedPerPeriodCents)} por periodo.</Text> : null}
       {celebrate ? (
-        <Text className="text-base font-semibold text-positive dark:text-positive-dark">{celebrate === 4 ? '🎉 ¡Cumpliste tu meta!' : `🎉 ¡Subiste al nivel ${celebrate}!`}</Text>
+        <View className="flex-row items-center gap-2">
+          <Icon name="party.popper.fill" size={18} color={colors.positive} />
+          <Text className="flex-1 text-base font-semibold text-positive dark:text-positive-dark">{celebrate === 4 ? '¡Cumpliste tu meta!' : `¡Subiste al nivel ${celebrate}!`}</Text>
+        </View>
       ) : null}
     </Card>
   );

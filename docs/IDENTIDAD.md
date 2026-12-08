@@ -28,7 +28,7 @@ Tokens en `tailwind.config.js` (clases) y `src/theme/colors.ts` (valores para í
 
 - Los gastos presupuestados van en neutral; el rojo solo para lo que requiere atención.
 - Cada cubeta tiene un color fijo en todas las pantallas: Fijos petróleo, Ahorro esmeralda, Libre dorado.
-- El color nunca es el único indicador: positivo lleva "+", excedido lleva "⚠︎".
+- El color nunca es el único indicador: positivo lleva "+", excedido lleva el ícono de advertencia (`exclamationmark.triangle.fill`).
 - Sobre el fondo mineral el texto secundario es slate-600 (slate-500 queda en 4.4:1).
 - Tipografía: SF Pro del sistema (respeta Texto más grande); montos con `tabular-nums`.
 - Ícono de la app: pendiente (hoy es el de la plantilla de Expo).

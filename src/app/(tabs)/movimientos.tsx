@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
-import { SymbolView, type SFSymbol } from 'expo-symbols';
+import { Icon } from '@/components/icon';
+import { toIconName, type IconName } from '@/theme/icons';
 import { useMemo, useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import Swipeable, { type SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
@@ -67,17 +68,17 @@ function openMovement(t: Transaction) {
   else router.push({ pathname: '/movimiento', params: { id: t.id } });
 }
 
-const KIND_ICON: Record<Exclude<Transaction['type'], 'expense'>, { icon: SFSymbol; tone: 'income' | 'positive' | 'brand' | 'expense' }> = {
+const KIND_ICON: Record<Exclude<Transaction['type'], 'expense'>, { icon: IconName; tone: 'income' | 'positive' | 'brand' | 'expense' }> = {
   income: { icon: 'arrow.down.circle.fill', tone: 'income' },
   saving: { icon: 'leaf.fill', tone: 'positive' },
   goal_withdrawal: { icon: 'arrow.uturn.backward.circle.fill', tone: 'brand' },
   card_payment: { icon: 'creditcard.fill', tone: 'expense' },
 };
 
-function iconOf(t: Transaction, s: FinanceState, colors: Palette): { icon: SFSymbol; color: string } {
+function iconOf(t: Transaction, s: FinanceState, colors: Palette): { icon: IconName; color: string } {
   if (t.type === 'expense') {
     const c = s.categories.find((x) => x.id === t.categoryId);
-    return { icon: (c?.icon ?? 'ellipsis.circle.fill') as SFSymbol, color: c?.color ?? colors.muted };
+    return { icon: toIconName(c?.icon), color: c?.color ?? colors.muted };
   }
   const k = KIND_ICON[t.type];
   return { icon: k.icon, color: colors[k.tone] };
@@ -86,7 +87,7 @@ function iconOf(t: Transaction, s: FinanceState, colors: Palette): { icon: SFSym
 function DeleteAction({ onPress }: { onPress: () => void }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel="Borrar movimiento" className="w-24 items-center justify-center gap-1 bg-danger">
-      <SymbolView name="trash.fill" tintColor="#FFFFFF" size={18} />
+      <Icon name="trash.fill" color="#FFFFFF" size={18} />
       <Text className="text-xs font-semibold text-white">Borrar</Text>
     </Pressable>
   );
@@ -124,7 +125,7 @@ function MovementRow({ t, state, onDelete, last }: { t: Transaction; state: Fina
           onAccessibilityAction={(e) => e.nativeEvent.actionName === 'delete' && onDelete(t)}
           className="flex-row items-center gap-3 bg-card pl-4 active:bg-fill dark:bg-card-dark dark:active:bg-fill-dark">
           <View className="h-9 w-9 items-center justify-center rounded-full" style={{ backgroundColor: ic.color }}>
-            <SymbolView name={ic.icon} tintColor="#FFFFFF" size={16} />
+            <Icon name={ic.icon} color="#FFFFFF" size={16} />
           </View>
           <View className={`min-h-[56px] flex-1 flex-row items-center py-2.5 pr-4 ${last ? '' : 'border-b border-line dark:border-line-dark'}`}>
             <View className="flex-1 pr-2">
@@ -180,7 +181,7 @@ export default function MovementsScreen() {
 
       {groups.length === 0 ? (
         <Reveal>
-          <EmptyState icon={<SymbolView name="tray" tintColor={colors.brand} size={28} />} title="Sin movimientos" detail="Toca + para registrar un gasto o un ingreso." />
+          <EmptyState icon={<Icon name="tray" color={colors.brand} size={28} />} title="Sin movimientos" detail="Toca + para registrar un gasto o un ingreso." />
         </Reveal>
       ) : null}
 

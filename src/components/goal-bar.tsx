@@ -3,6 +3,9 @@ import { Text, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 
 import { GOAL_LEVELS } from '@/domain';
+import { usePalette } from '@/theme/use-theme-sync';
+
+import { Icon } from './icon';
 
 const LEVEL_NAMES = ['Arrancando', 'Nivel 1', 'Nivel 2', 'Nivel 3', '¡Meta cumplida!'];
 
@@ -11,6 +14,7 @@ const LEVEL_NAMES = ['Arrancando', 'Nivel 1', 'Nivel 2', 'Nivel 3', '¡Meta cump
  * Al subir de nivel la insignia rebota; la vibración la dispara quien aporta.
  */
 export function GoalBar({ pct, level, color }: { pct: number; level: number; color: string }) {
+  const colors = usePalette();
   const width = useSharedValue(0);
   const scale = useSharedValue(1);
 
@@ -36,9 +40,7 @@ export function GoalBar({ pct, level, color }: { pct: number; level: number; col
       <View className="flex-row items-center justify-between">
         <Animated.View style={badge} className="flex-row gap-1">
           {Array.from({ length: GOAL_LEVELS }, (_, i) => (
-            <Text key={i} className="text-base">
-              {i < level ? '⭐️' : '☆'}
-            </Text>
+            <Icon key={i} name={i < level ? 'star.fill' : 'star'} size={16} color={i < level ? colors.goldText : colors.muted} />
           ))}
         </Animated.View>
         <Text className="text-sm font-semibold text-ink2 dark:text-ink2-dark">

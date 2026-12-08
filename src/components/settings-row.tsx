@@ -1,4 +1,5 @@
-import { SymbolView, type SFSymbol } from 'expo-symbols';
+import { Icon } from '@/components/icon';
+import type { IconName } from '@/theme/icons';
 import type { ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
@@ -14,7 +15,7 @@ export function SettingsRow({
   accessory,
   last,
 }: {
-  icon: SFSymbol;
+  icon: IconName;
   tint: string;
   label: string;
   detail?: string;
@@ -30,14 +31,14 @@ export function SettingsRow({
       accessibilityRole={onPress ? 'button' : undefined}
       className="min-h-[52px] flex-row items-center gap-3 pl-4 active:bg-fill dark:active:bg-fill-dark">
       <View className="h-8 w-8 items-center justify-center rounded-[9px]" style={{ backgroundColor: tint }}>
-        <SymbolView name={icon} tintColor="#FFFFFF" size={17} weight="semibold" />
+        <Icon name={icon} color="#FFFFFF" size={17} weight="semibold" />
       </View>
       <View className={`min-h-[52px] flex-1 flex-row items-center gap-2 py-3 pr-4 ${last ? '' : 'border-b border-line dark:border-line-dark'}`}>
         <View className="flex-1">
           <Text className="text-[17px] text-ink dark:text-ink-dark">{label}</Text>
           {detail ? <Text className="mt-0.5 text-[13px] text-ink2 dark:text-ink2-dark">{detail}</Text> : null}
         </View>
-        {accessory ?? (onPress ? <SymbolView name="chevron.right" tintColor={colors.muted} size={13} weight="semibold" /> : null)}
+        {accessory ?? (onPress ? <Icon name="chevron.right" color={colors.muted} size={13} weight="semibold" /> : null)}
       </View>
     </Pressable>
   );

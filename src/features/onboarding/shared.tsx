@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
+import { Icon } from '@/components/icon';
 import { Card } from '@/components/screen';
+import { usePalette } from '@/theme/use-theme-sync';
 
 export interface StepProps {
   next: () => void;
@@ -67,6 +69,7 @@ export function Stepper({
   suffix?: string;
   label?: string;
 }) {
+  const colors = usePalette();
   const btn = 'h-10 w-10 items-center justify-center rounded-full bg-fill dark:bg-fill-dark';
   const dec = () => onChange(Math.max(min, value - step));
   const inc = () => onChange(Math.min(max, value + step));
@@ -81,14 +84,14 @@ export function Stepper({
       accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
       onAccessibilityAction={(e) => (e.nativeEvent.actionName === 'increment' ? inc() : dec())}>
       <Pressable className={btn} onPress={dec} accessibilityLabel="Menos">
-        <Text className="text-xl text-ink dark:text-ink-dark">−</Text>
+        <Icon name="minus" size={16} color={colors.text} weight="semibold" />
       </Pressable>
       <Text className="min-w-14 text-center text-lg font-semibold text-ink dark:text-ink-dark">
         {value}
         {suffix}
       </Text>
       <Pressable className={btn} onPress={inc} accessibilityLabel="Más">
-        <Text className="text-xl text-ink dark:text-ink-dark">+</Text>
+        <Icon name="plus" size={16} color={colors.text} weight="semibold" />
       </Pressable>
     </View>
   );

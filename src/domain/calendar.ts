@@ -49,10 +49,10 @@ export interface Reminder {
 }
 
 const REMINDER_TEXT: Record<EventKind, (e: CalendarEvent, money: (c: number) => string) => { title: string; body: string; daysBefore: number }> = {
-  income: (e, m) => ({ title: '💰 Día de pago', body: `Hoy llega ${e.title}${e.amountCents ? ` (${m(e.amountCents)})` : ''}. Regístralo y reparte.`, daysBefore: 0 }),
-  fixed: (e, m) => ({ title: '📌 Gasto fijo hoy', body: `${e.title}${e.amountCents ? `: ${m(e.amountCents)}` : ''}.`, daysBefore: 0 }),
-  card_cutoff: (e) => ({ title: '✂️ Mañana es el corte', body: `${e.title.replace('Corte ', '')} corta mañana. Lo que compres después entra al siguiente estado de cuenta.`, daysBefore: 1 }),
-  card_due: (e, m) => ({ title: '⏰ Hoy es la fecha límite', body: `Paga ${e.title.replace('Fecha límite ', '')}${e.amountCents ? `: ${m(e.amountCents)}` : ''}.`, daysBefore: 0 }),
+  income: (e, m) => ({ title: 'Día de pago', body: `Hoy llega ${e.title}${e.amountCents ? ` (${m(e.amountCents)})` : ''}. Regístralo y reparte.`, daysBefore: 0 }),
+  fixed: (e, m) => ({ title: 'Gasto fijo hoy', body: `${e.title}${e.amountCents ? `: ${m(e.amountCents)}` : ''}.`, daysBefore: 0 }),
+  card_cutoff: (e) => ({ title: 'Mañana es el corte', body: `${e.title.replace('Corte ', '')} corta mañana. Lo que compres después entra al siguiente estado de cuenta.`, daysBefore: 1 }),
+  card_due: (e, m) => ({ title: 'Hoy es la fecha límite', body: `Paga ${e.title.replace('Fecha límite ', '')}${e.amountCents ? `: ${m(e.amountCents)}` : ''}.`, daysBefore: 0 }),
 };
 
 /** FM-18: recordatorios locales (corte un día antes, lo demás el mismo día). Solo fechas desde hoy. */

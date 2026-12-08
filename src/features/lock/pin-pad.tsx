@@ -1,18 +1,25 @@
 import * as Haptics from 'expo-haptics';
 import { Pressable, Text, View } from 'react-native';
 
+import { Icon } from '@/components/icon';
 import { PIN_LENGTH } from '@/domain';
+import { usePalette } from '@/theme/use-theme-sync';
 
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'bio', '0', 'del'] as const;
 
 function Key({ k, onPress, bioLabel }: { k: (typeof KEYS)[number]; onPress: () => void; bioLabel?: string | null }) {
+  const colors = usePalette();
   if (k === 'bio' && !bioLabel) return <View className="h-20 w-20" />;
-  const label = k === 'del' ? '⌫' : k === 'bio' ? bioLabel! : k;
+  const label = k === 'bio' ? bioLabel! : k;
   const a11y = k === 'del' ? 'Borrar' : k === 'bio' ? `Usar ${bioLabel}` : k;
   const digit = k !== 'del' && k !== 'bio';
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={a11y} className={`h-20 w-20 items-center justify-center rounded-full ${digit ? 'bg-card active:bg-fill dark:bg-card-dark dark:active:bg-fill-dark' : ''}`}>
-      <Text className={digit ? 'text-3xl text-ink dark:text-ink-dark' : 'text-sm font-medium text-brand dark:text-brand-dark'}>{label}</Text>
+      {k === 'del' ? (
+        <Icon name="delete.left" size={26} color={colors.brand} />
+      ) : (
+        <Text className={digit ? 'text-3xl text-ink dark:text-ink-dark' : 'text-sm font-medium text-brand dark:text-brand-dark'}>{label}</Text>
+      )}
     </Pressable>
   );
 }

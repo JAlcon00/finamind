@@ -48,3 +48,14 @@ Otros grupos en `tokens.json`: `buckets` (Fijos petróleo, Ahorro esmeralda, Lib
 - **Reordenar** (`SortableList`): mantén presionada una fila 0.2 s, se levanta (escala y sombra) y la arrastras; las demás se apartan con resorte. Se usa en el dashboard (modo Personalizar), cubetas y categorías. Equivalente accesible: control ajustable con Subir/Bajar.
 - **Personalizar Inicio**: mantén presionada cualquier tarjeta o toca el botón de ajustes junto al +.
 - **Borrar movimiento**: desliza a la izquierda y toca Borrar (no hay barrido completo para evitar borrados accidentales). Aparece "Movimiento borrado · Deshacer" durante 5 s.
+
+## Iconografía (`src/theme/icons.ts` y `src/components/icon.tsx`)
+
+Un solo set en toda la app: **SF Symbols** en iOS y su equivalente en **Material Symbols** en Android y web, los dos vía `expo-symbols` (ya viene en Expo Go). No se usan emojis, glifos de texto (‹, ⌫, ☆, −) ni íconos generados.
+
+- Siempre `<Icon name="…" />`; nunca `SymbolView` directo. `name` es el nombre del SF Symbol y TypeScript solo acepta los que están en `ICONS`.
+- Para agregar un ícono: añade la pareja SF Symbol → Material Symbol en `ICONS` (el tipo valida que ambos nombres existan).
+- Los nombres guardados en la base (categorías, semáforo) pasan por `toIconName()`; si alguno ya no está en el set se muestra `ellipsis.circle.fill`, así que no hace falta migrar datos.
+- Estilo: relleno (`.fill`) dentro de cuadros o círculos de color; contorno para estados inactivos. Tamaños usuales 13–18 en filas y 26–28 en estados vacíos y teclados.
+- Accesibilidad: el ícono es decorativo y VoiceOver lo ignora porque el texto de al lado ya lo dice. Si va solo y comunica algo, pasa `label`. El color nunca va solo: el ícono o el texto también cambian.
+- Las notificaciones solo llevan texto.

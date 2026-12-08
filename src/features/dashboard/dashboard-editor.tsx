@@ -1,4 +1,5 @@
-import { SymbolView, type SFSymbol } from 'expo-symbols';
+import { Icon } from '@/components/icon';
+import type { IconName } from '@/theme/icons';
 import { Pressable, Text, View } from 'react-native';
 
 import { SortableList } from '@/components/sortable-list';
@@ -7,8 +8,8 @@ import { haptic } from '@/services/haptics';
 import { usePreferences } from '@/state/preferences-store';
 import { usePalette } from '@/theme/use-theme-sync';
 
-export const CARD_META: Record<DashboardCardKey, { label: string; icon: SFSymbol }> = {
-  kpis: { label: 'Indicadores', icon: 'sparkles' },
+export const CARD_META: Record<DashboardCardKey, { label: string; icon: IconName }> = {
+  kpis: { label: 'Indicadores', icon: 'chart.line.uptrend.xyaxis' },
   health: { label: 'Salud financiera', icon: 'heart.text.square.fill' },
   buckets: { label: 'Cubetas', icon: 'tray.2.fill' },
   trend: { label: 'Últimos 6 meses', icon: 'chart.bar.fill' },
@@ -30,10 +31,10 @@ function Row({ k, visible, onToggle }: { k: DashboardCardKey; visible: boolean; 
         accessibilityState={{ checked: visible }}
         accessibilityLabel={`Mostrar ${meta.label}`}
         className="h-11 w-11 items-center justify-center">
-        <SymbolView name={visible ? 'eye.fill' : 'eye.slash'} tintColor={visible ? colors.brand : colors.muted} size={20} />
+        <Icon name={visible ? 'eye.fill' : 'eye.slash'} color={visible ? colors.brand : colors.muted} size={20} />
       </Pressable>
       <View className={`h-9 w-9 items-center justify-center rounded-xl ${visible ? 'bg-brand-soft dark:bg-brand-soft-dark' : 'bg-fill dark:bg-fill-dark'}`}>
-        <SymbolView name={meta.icon} tintColor={visible ? colors.brand : colors.muted} size={17} />
+        <Icon name={meta.icon} color={visible ? colors.brand : colors.muted} size={17} />
       </View>
       <Text className={`flex-1 text-[17px] ${visible ? 'text-ink dark:text-ink-dark' : 'text-ink2 line-through dark:text-ink2-dark'}`}>{meta.label}</Text>
     </View>
