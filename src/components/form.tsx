@@ -4,7 +4,7 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput,
 
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 
-import { formatDate, parseISO, parseMXN, toISO, type ISODate } from '@/domain';
+import { formatCentsInput, formatDate, parseISO, parseMXN, toISO, typeCents, type ISODate } from '@/domain';
 import { haptic } from '@/services/haptics';
 import { type IconName } from '@/theme/icons';
 import { spring } from '@/theme/motion';
@@ -57,7 +57,11 @@ export function TextField({ label, ...props }: TextInputProps & { label: string 
   );
 }
 
-/** Campo de monto: guarda el texto tal cual y el padre lo convierte con `parseMXN`. */
+/**
+ * Campo de monto al estilo Nu o Mercado Pago: los dígitos entran por la derecha como centavos y
+ * las comas y el punto se acomodan solos (`typeCents`). El padre recibe el texto formateado
+ * ("1,234.56") y lo convierte con `parseMXN` o `moneyValue`.
+ */
 export function MoneyField({
   value,
   onChange,
@@ -79,8 +83,10 @@ export function MoneyField({
       </Text>
       <TextInput
         value={value}
-        onChangeText={(t) => onChange(t.replace(/[^0-9.,]/g, ''))}
-        keyboardType="decimal-pad"
+        onChangeText={(t) => onChange(typeCents(t))}
+        // El cursor siempre al final: se escribe y se borra desde la derecha, como en las apps de bancos.
+        selection={{ start: value.length, end: value.length }}
+        keyboardType="number-pad"
         placeholder="0.00"
         placeholderTextColor={colors.muted}
         autoFocus={autoFocus}
@@ -97,8 +103,9 @@ export function moneyValue(text: string): number | null {
   return c !== null && c > 0 ? c : null;
 }
 
+/** Texto para precargar el campo de monto (vacío si es cero). */
 export function moneyText(cents: number): string {
-  return (cents / 100).toFixed(2);
+  return cents ? formatCentsInput(cents) : '';
 }
 
 export interface Option<T extends string> {

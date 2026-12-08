@@ -2,7 +2,10 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Pressable, View, type LayoutChangeEvent } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, {
+  measure,
+  scrollTo,
   useAnimatedStyle,
+  useFrameCallback,
   useReducedMotion,
   useSharedValue,
   withDelay,
@@ -17,7 +20,7 @@ import Animated, {
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { Icon } from '@/components/icon';
-import { useScrollLock } from '@/components/scroll-lock';
+import { useScrollHost, useScrollLock, type ScrollHost } from '@/components/scroll-lock';
 import {
   dragOrder,
   moveCard,
@@ -45,6 +48,10 @@ const GAP = 12;
 const LIFT_DELAY_MS = 350;
 /** Cuánto gira cada widget al temblar: los grandes menos, como en iOS. */
 const WIGGLE_DEG: Record<WidgetSize, number> = { s: 1.6, m: 0.9, l: 0.6 };
+/** Zona junto al borde de la pantalla donde un widget arrastrado empieza a desplazarla. */
+const EDGE = 90;
+/** Puntos por cuadro al desplazar con el dedo pegado al borde (≈ 840 pt/s a 60 Hz). */
+const MAX_SCROLL_STEP = 14;
 
 type Update = (fn: (layout: DashboardLayout) => DashboardLayout) => void;
 
@@ -57,6 +64,39 @@ interface Shared {
   editing: SharedValue<boolean>;
   start: SharedValue<{ left: number; top: number; cx: number; cy: number; order: string[] }>;
   offset: SharedValue<{ x: number; y: number }>;
+  /** Dedo en coordenadas de la ventana, para saber si está junto al borde. */
+  fingerY: SharedValue<number>;
+  /** Desplazamiento de la pantalla al levantar el widget. */
+  scrollStart: SharedValue<number>;
+  host: ScrollHost | null;
+}
+
+/** Cuánto se ha desplazado la pantalla desde que levantaste el widget. */
+function scrolledSince(shared: Shared): number {
+  'worklet';
+  return shared.host ? shared.host.offset.value - shared.scrollStart.value : 0;
+}
+
+/** Mueve los demás widgets según dónde quedó el arrastrado (dedo + lo que se desplazó la pantalla). */
+function followDrag(shared: Shared, id: string): boolean {
+  'worklet';
+  const u = shared.unit.value || 1;
+  const s = shared.start.value;
+  const dy = shared.offset.value.y + scrolledSince(shared);
+  const next = dragOrder(shared.order.value, shared.sizes.value, id, s.cx + shared.offset.value.x / u, s.cy + dy / u);
+  if (next.join('|') === shared.order.value.join('|')) return false;
+  shared.order.set(next);
+  return true;
+}
+
+/** Velocidad de desplazamiento: crece mientras más cerca del borde esté el dedo (negativa = hacia arriba). */
+function edgeSpeed(fingerY: number, top: number, height: number): number {
+  'worklet';
+  const fromTop = fingerY - top;
+  const fromBottom = top + height - fingerY;
+  if (fromTop < EDGE) return -MAX_SCROLL_STEP * Math.min(1, (EDGE - fromTop) / EDGE);
+  if (fromBottom < EDGE) return MAX_SCROLL_STEP * Math.min(1, (EDGE - fromBottom) / EDGE);
+  return 0;
 }
 
 function frameOf(id: string, order: string[], sizes: Record<string, WidgetSize>, unit: number) {
@@ -199,6 +239,7 @@ function GridItem({ id, size, label, index, count, editing, shared, update, onEn
       if (!f) return;
       shared.start.set({ left: f.left, top: f.top, cx: f.p.col + f.p.w / 2, cy: f.p.row + f.p.h / 2, order: shared.order.value });
       shared.offset.set({ x: 0, y: 0 });
+      shared.scrollStart.set(shared.host ? shared.host.offset.value : 0);
       shared.active.set(id);
       lifted.set(withSpring(1, spring.snappy));
       scheduleOnRN(lockScroll, true);
@@ -209,13 +250,8 @@ function GridItem({ id, size, label, index, count, editing, shared, update, onEn
       'worklet';
       if (shared.active.value !== id) return;
       shared.offset.set({ x: e.translationX, y: e.translationY });
-      const u = shared.unit.value || 1;
-      const s = shared.start.value;
-      const next = dragOrder(shared.order.value, shared.sizes.value, id, s.cx + e.translationX / u, s.cy + e.translationY / u);
-      if (next.join('|') !== shared.order.value.join('|')) {
-        shared.order.set(next);
-        scheduleOnRN(haptic.select);
-      }
+      shared.fingerY.set(e.absoluteY);
+      if (followDrag(shared, id)) scheduleOnRN(haptic.select);
     },
     onDeactivate: () => {
       'worklet';
@@ -239,7 +275,7 @@ function GridItem({ id, size, label, index, count, editing, shared, update, onEn
     return {
       opacity: 1,
       left: isActive ? shared.start.value.left + shared.offset.value.x : animate(f.left),
-      top: isActive ? shared.start.value.top + shared.offset.value.y : animate(f.top),
+      top: isActive ? shared.start.value.top + shared.offset.value.y + scrolledSince(shared) : animate(f.top),
       width: animate(f.width),
       height: animate(f.height),
       zIndex: isActive ? 10 : 0,
@@ -279,6 +315,8 @@ function GridItem({ id, size, label, index, count, editing, shared, update, onEn
           accessibilityHint={editing ? 'Mantén presionado y arrastra para moverlo, o usa las acciones para mover, cambiar tamaño o quitar.' : undefined}
           accessibilityActions={editing ? actions : undefined}
           onAccessibilityAction={(e) => onAction(e.nativeEvent.actionName)}
+          // En edición, tocar un widget no sale del modo (solo tocar fuera de ellos).
+          onStartShouldSetResponder={() => editing}
           className="flex-1 overflow-hidden rounded-3xl">
           <View pointerEvents={editing ? 'none' : 'auto'} className="flex-1">
             {children}
@@ -324,7 +362,29 @@ export function WidgetGrid({
     editing: useSharedValue(editing),
     start: useSharedValue({ left: 0, top: 0, cx: 0, cy: 0, order: [] as string[] }),
     offset: useSharedValue({ x: 0, y: 0 }),
+    fingerY: useSharedValue(0),
+    scrollStart: useSharedValue(0),
+    host: useScrollHost(),
   };
+
+  // Al llevar un widget al borde de arriba o de abajo, la pantalla se desplaza con él.
+  useFrameCallback(() => {
+    const id = shared.active.value;
+    const host = shared.host;
+    if (id === null || !host) return;
+    const view = measure(host.ref);
+    if (!view) return;
+    const speed = edgeSpeed(shared.fingerY.value, view.pageY, view.height);
+    if (speed === 0) return;
+    const max = Math.max(0, host.contentHeight.value - view.height);
+    const from = host.offset.value;
+    const to = Math.min(max, Math.max(0, from + speed));
+    if (to === from) return;
+    scrollTo(host.ref, 0, to, false);
+    // El offset se actualiza con el evento de scroll; lo adelantamos para que el widget no se quede atrás.
+    host.offset.set(to);
+    if (followDrag(shared, id)) scheduleOnRN(haptic.select);
+  });
 
   // Lo guardado manda cuando no se está arrastrando (restablecer, quitar, agregar, VoiceOver).
   useEffect(() => {

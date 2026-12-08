@@ -34,3 +34,25 @@ export function sum(xs: number[]): number {
 export function clamp01(x: number): number {
   return Math.min(1, Math.max(0, x));
 }
+
+/** Tope del campo de monto: $999,999,999.99. */
+export const MAX_INPUT_DIGITS = 11;
+
+/** Centavos como se ven en el campo de monto: "1,234.56" (sin signo de pesos). */
+export function formatCentsInput(cents: Cents): string {
+  const abs = Math.abs(Math.trunc(cents));
+  const whole = Math.floor(abs / 100)
+    .toString()
+    .replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return `${whole}.${String(abs % 100).padStart(2, '0')}`;
+}
+
+/**
+ * Campo de monto al estilo Nu o Mercado Pago: cada dígito entra por la derecha como centavo
+ * (1 → 0.01, 12 → 0.12, 1234 → 12.34, 123456 → 1,234.56) y borrar recorre al revés.
+ * Sin dígitos (o solo ceros) regresa "" para que se vea el 0.00 de ejemplo.
+ */
+export function typeCents(text: string): string {
+  const digits = text.replace(/\D/g, '').replace(/^0+/, '').slice(0, MAX_INPUT_DIGITS);
+  return digits ? formatCentsInput(Number(digits)) : '';
+}
