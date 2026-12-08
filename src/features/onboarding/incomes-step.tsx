@@ -22,7 +22,8 @@ const FREQ_LABEL = Object.fromEntries(INCOME_FREQS.map((f) => [f.value, f.label.
 export function IncomesStep({ next }: StepProps) {
   const incomes = useFinance((f) => f.state.incomes);
   const accounts = useFinance((f) => f.state.accounts);
-  const [accountId, setAccountId] = useState<string | undefined>();
+  // Se propone la cuenta por defecto; la persona puede elegir otra o "Después".
+  const [accountId, setAccountId] = useState<string | undefined>(() => accounts.find((a) => a.isDefault)?.id ?? accounts[0]?.id);
   const mutate = useFinance((f) => f.mutate);
   const [name, setName] = useState('Sueldo');
   const [amount, setAmount] = useState('');

@@ -13,11 +13,13 @@ import type { StepProps } from '@/features/onboarding/shared';
 import { useFinance } from '@/state/finance-store';
 import { usePalette } from '@/theme/use-theme-sync';
 
-const STEPS: ((p: StepProps) => React.JSX.Element)[] = [PeriodStep, IncomesStep, FixedStep, AccountsStep, BucketsStep, CardsStep];
+const STEPS: ((p: StepProps) => React.JSX.Element)[] = [PeriodStep, AccountsStep, CardsStep, IncomesStep, FixedStep, BucketsStep];
 const TOTAL = STEPS.length + 1;
 
 /**
  * FM-08: onboarding obligatorio (RF-01 a RF-08).
+ * Orden (FM-32): primero dónde está tu dinero (cuentas y tarjetas), luego ingresos y gastos fijos
+ * para ligarlos a esa cuenta o tarjeta, y al final el reparto con los compromisos ya completos.
  * Cada paso se guarda en SQLite, así que si cierras la app continúas donde te quedaste.
  */
 export default function OnboardingScreen() {

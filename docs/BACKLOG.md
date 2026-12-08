@@ -273,6 +273,7 @@ Formato Dado / Cuando / Entonces. Cada historia también cumple la Definición d
 - Cada ingreso fijo puede ligarse a una cuenta de efectivo, débito o banco (onboarding y Ajustes › Ingresos). Al registrar su pago se propone esa cuenta y su saldo sube.
 - Cada tarjeta de crédito es un compromiso de Fijos: en su detalle elijo cuánto apartar (sin intereses, mínimo u otro monto, nunca más que el saldo) y desde qué cuenta la pago; el pago se propone con ese monto y esa cuenta.
 - Gastos fijos que pago con la tarjeta (gym, recargas) se ligan desde el detalle de la tarjeta: se apartan en su categoría y su cargo mensual se resta del pago de la tarjeta en Fijos, para no contarlos dos veces. Igual con MSI y planes para pagar todo.
+- Onboarding reordenado: periodo, cuentas, tarjetas (con MSI), ingresos (¿dónde te lo depositan?), gastos fijos (¿cómo lo pagas?: débito/efectivo o una tarjeta), reparto y metas. Así cada ingreso y gasto fijo se liga al capturarlo y el reparto ya ve todos los compromisos.
 - Sin doble conteo: una compra con tarjeta cuenta una vez en su categoría; pagar la tarjeta es transferencia (baja la cuenta y la deuda, no es gasto en categorías ni en el estado del mes). El saldo capturado ya incluye lo anterior a su corte; si pasa otro corte sin actualizarlo, se arrastra con las compras y pagos posteriores.
 
 ## 6. Definición de Listo (para empezar una historia)
