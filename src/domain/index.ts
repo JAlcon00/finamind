@@ -28,3 +28,4 @@ export * from './trend';
 export * from './reorder';
 export * from './widgets';
 export * from './statement';
+export * from './paycheck';

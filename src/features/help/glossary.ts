@@ -17,6 +17,12 @@ export const GLOSSARY: GlossaryEntry[] = [
     example: 'Ganas $10,000: $5,000 para pagos fijos, $2,000 para ahorro y $3,000 para gastar.',
   },
   {
+    term: 'De tu pago',
+    meaning:
+      'Cada vez que te pagan te digo cuánto separar para pagos fijos, ahorro y para gastar. Si antes de tu siguiente pago vence la renta o la tarjeta y no has juntado lo suficiente, aparto más para pagos fijos y te aviso de dónde lo tomé.',
+    example: 'Te pagan $2,000 el viernes: $1,000 para pagos fijos, $400 para ahorro y $600 para gastar.',
+  },
+  {
     term: 'Pagos fijos',
     meaning: 'Lo que pagas siempre, aunque no quieras: renta, luz, internet, celular, seguros, colegiaturas.',
   },

@@ -320,6 +320,15 @@ Formato Dado / Cuando / Entonces. Cada historia también cumple la Definición d
 - Día de corte, pago mínimo, estado de cuenta y tasa de interés se quedan (vienen en los papeles del banco) pero siempre con su explicación al lado.
 - Ajustes › Ayuda › "¿Qué significa?" explica 18 palabras con ejemplos en pesos.
 
+**FM-38 Reparto de cada pago** (RF-31, RN-05; pedido del 8/12/2026)
+
+- Dado que cobro $2,092.80 cada viernes con 50% pagos fijos y 20% ahorro, cuando abro Inicio, entonces el widget "De tu pago" dice: pagos fijos $1,046.40, ahorro $418.56 y para gastar $627.84 (suman el pago exacto).
+- Si el presupuesto es mensual y cobro semanal (o quincenal), cada pago lleva su parte del mes en la misma proporción.
+- Muestra lo que vence desde el día del pago hasta el día antes del siguiente: gastos fijos, cargos a tarjeta (gym, meses sin intereses), pagos del plan para dejar de deber y lo que debías de la tarjeta antes de usar la app.
+- Si lo que ya juntaste para pagos fijos más lo de este pago no alcanza para lo que vence, sube pagos fijos tomando primero de "Para gastar" y luego de los demás apartados (el último en prioridad primero), y lo explica. Si aun así no alcanza, dice cuánto falta.
+- La pantalla "De tu pago" deja ver el pago anterior y el siguiente. El widget llega hasta arriba de Inicio también a quien ya lo tenía acomodado.
+- Usa el mismo cálculo que Tus apartados (computeBudget); no hay una segunda regla.
+
 ## 6. Definición de Listo (para empezar una historia)
 
 - Tiene RF y RN enlazados, criterios de aceptación y CC estimada.

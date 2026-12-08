@@ -31,6 +31,7 @@ tiene que entenderlo alguien que nunca ha leído un estado de cuenta con calma.
 | Ingreso / Gasto (KPI) | Te entra / Gastaste / Ahorraste | Inicio |
 | Ingresos variables / Variable | Dinero extra / Extra | Movimiento, estado del mes |
 | Compromisos fijos | Pagos fijos | Avisos |
+| Reparto por quincena / nómina | De tu pago / Apártalo así | Inicio, pantalla del pago |
 | Recortar de | Lo tomé de | Avisos |
 | Periodo | semana / quincena / mes | Todo |
 | Cierre de periodo / Sobrante | Te sobró dinero | Pantalla de cierre |
