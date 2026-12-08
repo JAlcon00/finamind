@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 
-import { cardStatus, formatDate, formatMXN, type CardState, type FinanceState, type ISODate } from '@/domain';
+import { type CardState, cardStatusIn, type FinanceState, formatDate, formatMXN, type ISODate } from '@/domain';
 
 import { PaymentCardThumb } from './payment-card';
 import { Card, CardTitle } from './screen';
@@ -21,7 +21,7 @@ export function CardsCard({ state, today, limit }: { state: FinanceState; today:
       <CardTitle>Tarjetas</CardTitle>
       <View className="gap-3">
         {state.cards.slice(0, limit).map((c) => {
-          const s = cardStatus(c, state.transactions, today);
+          const s = cardStatusIn(c, state, today);
           const st = STATE_TEXT[s.state];
           return (
             <Pressable

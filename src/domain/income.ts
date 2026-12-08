@@ -62,8 +62,12 @@ export function incomePerPeriod(inc: Income, s: PeriodSettings): number {
  */
 export function periodIncome(incomes: Income[], txs: Transaction[], range: DateRange, s: PeriodSettings) {
   const active = incomes.filter((i) => i.active);
-  const projected = sum(active.filter((i) => i.frequency !== 'once').map((i) => incomePerPeriod(i, s)));
+  // Un ingreso cuyo primer pago es posterior al periodo todavía no cuenta.
+  const projected = sum(active.filter((i) => i.frequency !== 'once' && i.startDate <= range.end).map((i) => incomePerPeriod(i, s)));
   const once = sum(active.filter((i) => i.frequency === 'once' && inRange(i.startDate, range.start, range.end)).map((i) => i.amountCents));
-  const variable = sum(txs.filter((t) => t.type === 'income' && !t.incomeId && inRange(t.date, range.start, range.end)).map((t) => t.amountCents));
+  // Un cobro ligado a un ingreso borrado o pausado ya no se proyecta: cuenta como variable para no perderlo.
+  const projectedIds = new Set(active.map((i) => i.id));
+  const isVariable = (t: Transaction) => !t.incomeId || !projectedIds.has(t.incomeId);
+  const variable = sum(txs.filter((t) => t.type === 'income' && isVariable(t) && inRange(t.date, range.start, range.end)).map((t) => t.amountCents));
   return { projected: projected + once, variable, total: projected + once + variable };
 }

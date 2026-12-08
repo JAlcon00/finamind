@@ -1,5 +1,5 @@
 import { computeBudget, type BudgetResult } from './budget';
-import { cardStatus, type CardStatus } from './cards';
+import { cardStatusIn, type CardStatus } from './cards';
 import { clamp01, formatMXN } from './money';
 import { elapsedFraction } from './period';
 import { periodTotals } from './spending';
@@ -111,7 +111,7 @@ export function flowScore(expenseCents: number, incomeCents: number): [number, s
 export function healthScore(state: FinanceState, range: DateRange, today: ISODate): HealthResult {
   const b = computeBudget(state, range, today);
   const elapsed = elapsedFraction(range, today);
-  const statuses = state.cards.map((c) => cardStatus(c, state.transactions, today));
+  const statuses = state.cards.map((c) => cardStatusIn(c, state, today));
   const totals = periodTotals(state.transactions, range);
   const income = Math.max(totals.incomeCents, b.incomeCents);
   // Si Fijos se capturó en pesos, su meta es el % equivalente sobre el ingreso del periodo.

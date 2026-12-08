@@ -1,6 +1,8 @@
+import { lastCutoffOn, paymentDueAfter } from './card-cycle';
 import { addMonths, daysBetween, dateOf, ymOf } from './dates';
 import { sum } from './money';
-import type { CreditCard, ISODate, Transaction } from './types';
+import { msiInstallmentsBetween, msiTransactionIds } from './msi';
+import type { CreditCard, FinanceState, ISODate, MsiPlan, Transaction } from './types';
 
 export type CardState = 'paid' | 'ok' | 'soon' | 'overdue';
 
@@ -21,7 +23,9 @@ export interface CardStatus {
   pendingToPayCents: number;
   /** Cargos desde el último corte: irán en el siguiente estado de cuenta. */
   currentPeriodChargesCents: number;
-  /** (saldo por pagar + cargos del periodo) ÷ límite. */
+  /** Mensualidades MSI que todavía no entran a un estado de cuenta (siguen ocupando línea). */
+  msiPendingCents: number;
+  /** (saldo por pagar + cargos del periodo + MSI pendientes) ÷ límite. */
   utilization: number;
   state: CardState;
 }
@@ -29,23 +33,7 @@ export interface CardStatus {
 /** Días antes de la fecha límite en que la tarjeta pasa a "pronto". */
 export const CARD_SOON_DAYS = 5;
 
-/** Último corte en o antes de `today`. */
-export function lastCutoffOn(cutoffDay: number, today: ISODate): ISODate {
-  const ym = ymOf(today);
-  const thisMonth = dateOf(ym.year, ym.month, cutoffDay);
-  if (thisMonth <= today) return thisMonth;
-  const prev = addMonths(ym, -1);
-  return dateOf(prev.year, prev.month, cutoffDay);
-}
-
-/** RN-07: la fecha límite es el primer día de pago posterior al corte. */
-export function paymentDueAfter(cutoff: ISODate, paymentDay: number): ISODate {
-  const ym = ymOf(cutoff);
-  const same = dateOf(ym.year, ym.month, paymentDay);
-  if (same > cutoff) return same;
-  const next = addMonths(ym, 1);
-  return dateOf(next.year, next.month, paymentDay);
-}
+export { lastCutoffOn, paymentDueAfter };
 
 function stateOf(pending: number, daysToPayment: number): CardState {
   if (pending <= 0) return 'paid';
@@ -67,26 +55,34 @@ function netCharges(txs: Transaction[], from: ISODate, to: ISODate): number {
 /**
  * Saldo al último corte. Lo capturado ya incluye todo lo anterior a su corte; solo se suman
  * movimientos posteriores a ese corte y hasta el último, así una compra vieja no se duplica.
+ * Una compra a MSI no entra completa: entra cada mensualidad en el estado de cuenta que la cobra.
  */
-export function rolledStatement(card: CreditCard, cardTxs: Transaction[], lastCutoff: ISODate): number {
+export function rolledStatement(card: CreditCard, cardTxs: Transaction[], lastCutoff: ISODate, msiPlans: MsiPlan[] = []): number {
   const from = card.statementCutoff;
   if (!from || from >= lastCutoff) return card.statementBalanceCents;
-  return Math.max(0, card.statementBalanceCents + netCharges(cardTxs, from, lastCutoff));
+  const installments = msiInstallmentsBetween(msiPlans, card.id, paymentDueAfter(from, card.paymentDay), paymentDueAfter(lastCutoff, card.paymentDay));
+  return Math.max(0, card.statementBalanceCents + netCharges(cardTxs, from, lastCutoff) + installments);
 }
 
-/** RF-41: cuenta regresiva, saldo por pagar y uso de línea. */
-export function cardStatus(card: CreditCard, txs: Transaction[], today: ISODate): CardStatus {
+/**
+ * RF-41: cuenta regresiva, saldo por pagar y uso de línea. `msiPlans` hace que las compras a MSI
+ * cuenten por mensualidad y no por el total.
+ */
+export function cardStatus(card: CreditCard, txs: Transaction[], today: ISODate, msiPlans: MsiPlan[] = []): CardStatus {
   const lastCutoff = lastCutoffOn(card.cutoffDay, today);
   const nym = addMonths(ymOf(lastCutoff), 1);
   const nextCutoff = dateOf(nym.year, nym.month, card.cutoffDay);
   const paymentDue = paymentDueAfter(lastCutoff, card.paymentDay);
-  const cardTxs = txs.filter((t) => t.cardId === card.id);
-  const statementCents = rolledStatement(card, cardTxs, lastCutoff);
+  const msiTx = msiTransactionIds(msiPlans);
+  const cardTxs = txs.filter((t) => t.cardId === card.id && !msiTx.has(t.id));
+  const statementCents = rolledStatement(card, cardTxs, lastCutoff, msiPlans);
   const mine = cardTxs.filter((t) => t.date > lastCutoff && t.date <= today);
   const paidSinceCutoffCents = sum(mine.filter((t) => t.type === 'card_payment').map((t) => t.amountCents));
   const currentPeriodChargesCents = sum(mine.filter((t) => t.type === 'expense').map(signed));
   const pendingToPayCents = Math.max(0, statementCents - paidSinceCutoffCents);
+  const msiPendingCents = msiInstallmentsBetween(msiPlans, card.id, paymentDue, '9999-12-31');
   const daysToPayment = daysBetween(today, paymentDue);
+  const used = pendingToPayCents + currentPeriodChargesCents + msiPendingCents;
   return {
     card,
     lastCutoff,
@@ -98,7 +94,13 @@ export function cardStatus(card: CreditCard, txs: Transaction[], today: ISODate)
     paidSinceCutoffCents,
     pendingToPayCents,
     currentPeriodChargesCents,
-    utilization: card.creditLimitCents > 0 ? (pendingToPayCents + currentPeriodChargesCents) / card.creditLimitCents : 0,
+    msiPendingCents,
+    utilization: card.creditLimitCents > 0 ? used / card.creditLimitCents : 0,
     state: stateOf(pendingToPayCents, daysToPayment),
   };
+}
+
+/** Estado de la tarjeta con todos los datos (movimientos y planes MSI). Úsalo fuera de las pruebas. */
+export function cardStatusIn(card: CreditCard, state: Pick<FinanceState, 'transactions' | 'msiPlans'>, today: ISODate): CardStatus {
+  return cardStatus(card, state.transactions, today, state.msiPlans);
 }

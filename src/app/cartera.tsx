@@ -4,7 +4,7 @@ import { Text, View } from 'react-native';
 import { FormScreen, PrimaryButton } from '@/components/form';
 import { type PaymentCardProps } from '@/components/payment-card';
 import { WalletStack } from '@/components/wallet-stack';
-import { accountBalances, cardStatus, formatMXN, todayISO } from '@/domain';
+import { accountBalances, cardStatusIn, formatMXN, todayISO } from '@/domain';
 import { useFinance } from '@/state/finance-store';
 
 /** Cartera al estilo Wallet: tarjetas de crédito y de débito como las físicas. */
@@ -13,7 +13,7 @@ export default function WalletScreen() {
   const today = todayISO();
 
   const credit: PaymentCardProps[] = state.cards.map((c) => {
-    const s = cardStatus(c, state.transactions, today);
+    const s = cardStatusIn(c, state, today);
     return {
       ...c,
       kind: 'credit',

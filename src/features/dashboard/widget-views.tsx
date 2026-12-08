@@ -19,16 +19,16 @@ import { EventRow, UpcomingCard } from '@/components/upcoming-card';
 import {
   accountBalances,
   addDays,
-  cardStatus,
-  formatMXN,
-  shortDate,
-  upcomingEvents,
+  cardStatusIn,
   type Dashboard,
   type DashboardCardKey,
   type FinanceState,
+  formatMXN,
   type ISODate,
   type MonthStatement,
   type MonthTrend,
+  shortDate,
+  upcomingEvents,
   type WidgetSize,
 } from '@/domain';
 import { useCountUp } from '@/hooks/use-count-up';
@@ -462,7 +462,7 @@ function CardsWidget({ state, today, size }: { state: FinanceState; today: ISODa
       </Full>
     );
   const rows = state.cards
-    .map((c) => ({ c, s: cardStatus(c, state.transactions, today) }))
+    .map((c) => ({ c, s: cardStatusIn(c, state, today) }))
     .sort((a, b) => (b.s.pendingToPayCents > 0 ? 1 : 0) - (a.s.pendingToPayCents > 0 ? 1 : 0) || a.s.daysToPayment - b.s.daysToPayment);
   const line = (r: (typeof rows)[number]) => (r.s.pendingToPayCents > 0 ? `${formatMXN(r.s.pendingToPayCents)} en ${r.s.daysToPayment} días` : 'Sin saldo por pagar');
   const open = (id: string) => router.push({ pathname: '/tarjeta/[id]', params: { id } });

@@ -1,15 +1,6 @@
-import { paymentDueAfter } from './cards';
+import { cutoffOnOrAfter, paymentDueAfter } from './card-cycle';
 import { addMonths, dateOf, dayOf, ymOf } from './dates';
 import type { CreditCard, FixedExpense, ISODate, MsiPlan } from './types';
-
-/** Corte en el que entra una compra: el primero en o después de la fecha de compra. */
-export function cutoffOnOrAfter(cutoffDay: number, date: ISODate): ISODate {
-  const ym = ymOf(date);
-  const same = dateOf(ym.year, ym.month, cutoffDay);
-  if (same >= date) return same;
-  const next = addMonths(ym, 1);
-  return dateOf(next.year, next.month, cutoffDay);
-}
 
 /** RN-08: la primera mensualidad se paga en la fecha límite del corte que sigue a la compra. */
 export function msiFirstDue(card: Pick<CreditCard, 'cutoffDay' | 'paymentDay'>, purchaseDate: ISODate): ISODate {
@@ -35,6 +26,20 @@ export function msiInstallments(plan: Pick<MsiPlan, 'totalCents' | 'months' | 'f
       amountCents: i === months - 1 ? plan.totalCents - base * (months - 1) : base,
     };
   });
+}
+
+/** Ids de los movimientos de compra que tienen plan MSI: no se cobran completos en el estado de cuenta. */
+export function msiTransactionIds(plans: MsiPlan[]): Set<string> {
+  return new Set(plans.flatMap((p) => (p.transactionId ? [p.transactionId] : [])));
+}
+
+/** Mensualidades de los planes de una tarjeta con fecha en (desde, hasta]. */
+export function msiInstallmentsBetween(plans: MsiPlan[], cardId: string, from: ISODate, to: ISODate): number {
+  return plans
+    .filter((p) => p.cardId === cardId)
+    .flatMap((p) => msiInstallments(p))
+    .filter((i) => i.date > from && i.date <= to)
+    .reduce((a, i) => a + i.amountCents, 0);
 }
 
 /** Mensualidades que faltan por pagar a partir de `today`. */

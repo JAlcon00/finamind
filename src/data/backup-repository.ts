@@ -33,12 +33,15 @@ export async function exportData(db: DB): Promise<Record<BackupTable, BackupRow[
  * Si algo falla, SQLite deshace todo y los datos actuales quedan intactos.
  */
 export async function importData(db: DB, backup: Backup): Promise<void> {
-  await db.transaction(async (tx) => {
-    for (const t of [...BACKUP_TABLES].reverse()) await tx.delete(TABLES[t]);
+  // Callback síncrono: ver `wipeData`. Si cualquier INSERT falla, se deshace todo.
+  db.transaction((tx) => {
+    for (const t of [...BACKUP_TABLES].reverse()) tx.delete(TABLES[t]).run();
     for (const t of BACKUP_TABLES) {
       const rows = backup.data[t];
       for (let i = 0; i < rows.length; i += CHUNK) {
-        await tx.insert(TABLES[t]).values(rows.slice(i, i + CHUNK) as never[]);
+        tx.insert(TABLES[t])
+          .values(rows.slice(i, i + CHUNK) as never[])
+          .run();
       }
     }
   });

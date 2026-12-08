@@ -1,20 +1,28 @@
 import { computeBudget } from './budget';
-import { cardStatus } from './cards';
+import { cardStatus, cardStatusIn } from './cards';
 import { addMonths, dateOf, dayOf, ymOf } from './dates';
 import { fixedReserveForPeriod } from './fixed-expenses';
 import { goalProgress } from './goals';
 import { periodIncome } from './income';
 import { sum } from './money';
-import { allFixedExpenses, msiRemaining } from './msi';
+import { allFixedExpenses } from './msi';
 import { PERIODS_PER_YEAR, periodOf, shiftPeriod } from './period';
 import { bucketSpending } from './spending';
 import type { CreditCard, FinanceState, FixedExpense, ISODate } from './types';
 
-/** Todo lo que se debe en la tarjeta: saldo por pagar + cargos desde el corte + MSI pendientes. */
+/**
+ * Todo lo que se debe en la tarjeta: saldo por pagar + cargos desde el corte + MSI que aún no entran a un
+ * estado de cuenta. La compra a MSI no cuenta como cargo (su mensualidad del estado ya va en el saldo).
+ */
 export function cardDebt(card: CreditCard, state: FinanceState, today: ISODate) {
-  const s = cardStatus(card, state.transactions, today);
-  const msi = sum(state.msiPlans.filter((p) => p.cardId === card.id).map((p) => msiRemaining(p, today).cents));
-  return { statusCents: s.pendingToPayCents, chargesCents: Math.max(0, s.currentPeriodChargesCents), msiCents: msi, totalCents: s.pendingToPayCents + Math.max(0, s.currentPeriodChargesCents) + msi };
+  const s = cardStatusIn(card, state, today);
+  const msi = s.msiPendingCents;
+  return {
+    statusCents: s.pendingToPayCents,
+    chargesCents: Math.max(0, s.currentPeriodChargesCents),
+    msiCents: msi,
+    totalCents: s.pendingToPayCents + Math.max(0, s.currentPeriodChargesCents) + msi,
+  };
 }
 
 /** Promedio de gasto variable (Libre) de los últimos 3 periodos; null si no hay historial. */
@@ -67,7 +75,7 @@ export function buildPayoffPlan(debtCents: number, availableMonthlyCents: number
 
 /** Plan completo para una tarjeta con los datos actuales. */
 export function payoffPlanForCard(card: CreditCard, state: FinanceState, today: ISODate): PayoffPlan {
-  const s = cardStatus(card, state.transactions, today);
+  const s = cardStatusIn(card, state, today);
   const firstDue = s.paymentDue >= today ? s.paymentDue : cardStatus(card, [], s.nextCutoff).paymentDue;
   return buildPayoffPlan(cardDebt(card, state, today).totalCents, payoffAvailablePerMonth(state, today), card.minPaymentCents ?? 0, firstDue);
 }

@@ -5,7 +5,7 @@ import { Alert, Text, View } from 'react-native';
 import { Field, FormScreen, LinkButton, MoneyField, PrimaryButton, moneyText } from '@/components/form';
 import { PaymentCard } from '@/components/payment-card';
 import { Card, CardTitle } from '@/components/screen';
-import { cardPlannedPending, cardStatus, formatDate, formatMXN, msiRemaining, parseMXN, todayISO } from '@/domain';
+import { cardPlannedPending, cardStatusIn, formatDate, formatMXN, msiRemaining, parseMXN, todayISO } from '@/domain';
 import { CardFixedLink } from '@/features/cards/card-fixed-link';
 import { useFinance } from '@/state/finance-store';
 
@@ -16,7 +16,7 @@ export default function CardScreen() {
   const mutate = useFinance((f) => f.mutate);
   const card = state.cards.find((c) => c.id === id);
   const today = todayISO();
-  const s = card ? cardStatus(card, state.transactions, today) : undefined;
+  const s = card ? cardStatusIn(card, state, today) : undefined;
   const [balance, setBalance] = useState(s ? moneyText(s.statementCents) : '');
   if (!card || !s) return null;
 
@@ -65,6 +65,7 @@ export default function CardScreen() {
           Próximo corte: {formatDate(s.nextCutoff)} ({s.daysToCutoff} días)
         </Text>
         <Text className="text-sm text-ink2 dark:text-ink2-dark">Cargos desde el corte: {formatMXN(s.currentPeriodChargesCents)}</Text>
+        {s.msiPendingCents > 0 ? <Text className="text-sm text-ink2 dark:text-ink2-dark">MSI por cobrar en próximos estados: {formatMXN(s.msiPendingCents)}</Text> : null}
         <Text className="text-sm text-ink2 dark:text-ink2-dark">
           Uso de línea: {Math.round(s.utilization * 100)}% de {formatMXN(card.creditLimitCents)}
         </Text>

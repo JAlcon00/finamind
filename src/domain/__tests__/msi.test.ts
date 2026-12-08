@@ -1,5 +1,6 @@
 import { fixedCommitments } from '../budget';
-import { allFixedExpenses, cutoffOnOrAfter, msiFirstDue, msiInstallments, msiPlanAsFixedExpense, msiRemaining } from '../msi';
+import { cutoffOnOrAfter } from '../card-cycle';
+import { allFixedExpenses, msiFirstDue, msiInstallments, msiPlanAsFixedExpense, msiRemaining } from '../msi';
 import { periodOf } from '../period';
 import type { MsiPlan } from '../types';
 import { MONTHLY, stateWith } from './helpers';

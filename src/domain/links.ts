@@ -1,6 +1,6 @@
-import { cardStatus, type CardStatus } from './cards';
+import { cardStatusIn, type CardStatus } from './cards';
 import { inRange } from './dates';
-import { activeFixedExpenses, MONTHS_BETWEEN_PAYMENTS } from './fixed-expenses';
+import { activeFixedExpenses, isOneTimePayment, MONTHS_BETWEEN_PAYMENTS } from './fixed-expenses';
 import { sum } from './money';
 import { allFixedExpenses } from './msi';
 import type { Account, CreditCard, DateRange, FinanceState, Income, ISODate } from './types';
@@ -42,8 +42,9 @@ export function cardPlannedPending(card: CreditCard, status: Pick<CardStatus, 'p
  * Ya se apartan en Fijos por su cuenta, así que no se vuelven a apartar en el pago de la tarjeta.
  */
 export function cardLinkedMonthlyCents(state: FinanceState, cardId: string, range: DateRange): number {
-  const mine = activeFixedExpenses(allFixedExpenses(state), range).filter((fe) => fe.cardId === cardId);
-  return Math.round(sum(mine.map((fe) => fe.amountCents / MONTHS_BETWEEN_PAYMENTS[fe.frequency])));
+  // Los que empiezan después del periodo todavía no vienen en este estado de cuenta.
+  const mine = activeFixedExpenses(allFixedExpenses(state), range).filter((fe) => fe.cardId === cardId && fe.anchorDate <= range.end);
+  return Math.round(sum(mine.map((fe) => (isOneTimePayment(fe) ? fe.amountCents : fe.amountCents / MONTHS_BETWEEN_PAYMENTS[fe.frequency]))));
 }
 
 export interface CardCommitment {
@@ -66,7 +67,7 @@ export interface CardCommitment {
  */
 export function cardCommitments(state: FinanceState, range: DateRange, today: ISODate): CardCommitment[] {
   return state.cards.flatMap((c) => {
-    const s = cardStatus(c, state.transactions, today);
+    const s = cardStatusIn(c, state, today);
     if (!inRange(s.paymentDue, range.start, range.end)) return [];
     const plannedCents = cardPlannedPayment(c, s.statementCents);
     if (plannedCents <= 0) return [];

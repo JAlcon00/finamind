@@ -4,6 +4,7 @@ export * from './backup';
 export * from './budget';
 export * from './calendar';
 export * from './cards';
+export { cutoffOnOrAfter } from './card-cycle';
 export * from './card-design';
 export * from './dashboard';
 export * from './dates';
