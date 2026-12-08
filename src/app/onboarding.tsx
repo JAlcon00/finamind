@@ -1,6 +1,7 @@
 import { Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Icon } from '@/components/icon';
 import { AccountsStep } from '@/features/onboarding/accounts-step';
 import { BucketsStep } from '@/features/onboarding/buckets-step';
 import { CardsStep } from '@/features/onboarding/cards-step';
@@ -10,6 +11,7 @@ import { IncomesStep } from '@/features/onboarding/incomes-step';
 import { PeriodStep } from '@/features/onboarding/period-step';
 import type { StepProps } from '@/features/onboarding/shared';
 import { useFinance } from '@/state/finance-store';
+import { usePalette } from '@/theme/use-theme-sync';
 
 const STEPS: ((p: StepProps) => React.JSX.Element)[] = [PeriodStep, IncomesStep, FixedStep, AccountsStep, BucketsStep, CardsStep];
 const TOTAL = STEPS.length + 1;
@@ -19,6 +21,7 @@ const TOTAL = STEPS.length + 1;
  * Cada paso se guarda en SQLite, así que si cierras la app continúas donde te quedaste.
  */
 export default function OnboardingScreen() {
+  const colors = usePalette();
   const step = useFinance((f) => Math.min(f.onboarding.step, TOTAL - 1));
   const mutate = useFinance((f) => f.mutate);
   const go = (n: number) => mutate((r) => r.setOnboarding({ done: false, step: n }));
@@ -30,8 +33,9 @@ export default function OnboardingScreen() {
       <View className="gap-2 px-4 pb-2 pt-2">
         <View className="flex-row items-center justify-between">
           {step > 0 ? (
-            <Pressable onPress={() => go(step - 1)} accessibilityRole="button" accessibilityLabel="Paso anterior" hitSlop={12} className="min-h-11 justify-center">
-              <Text className="text-base text-brand dark:text-brand-dark">‹ Atrás</Text>
+            <Pressable onPress={() => go(step - 1)} accessibilityRole="button" accessibilityLabel="Paso anterior" hitSlop={12} className="min-h-11 flex-row items-center gap-1">
+              <Icon name="chevron.left" size={15} color={colors.brand} weight="semibold" />
+              <Text className="text-base text-brand dark:text-brand-dark">Atrás</Text>
             </Pressable>
           ) : (
             <View />

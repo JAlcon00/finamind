@@ -1,4 +1,4 @@
-import { type SFSymbol } from 'expo-symbols';
+import { toIconName } from '@/theme/icons';
 import { Text, View } from 'react-native';
 
 import type { HealthResult } from '@/domain';
@@ -17,7 +17,7 @@ export function HealthCard({ health }: { health: HealthResult }) {
     <Card>
       <CardTitle>Semáforo</CardTitle>
       <View className="flex-row items-center gap-3" accessible accessibilityLabel={`Salud financiera: ${level.label}, ${level.text}, ${score} de 100`}>
-        <ScoreRing score={score} color={healthColor(level.key, dark)} icon={level.icon as SFSymbol} />
+        <ScoreRing score={score} color={healthColor(level.key, dark)} icon={toIconName(level.icon)} />
         <View className="flex-1">
           <Text className="text-xl font-bold text-ink dark:text-ink-dark">{level.text}</Text>
           <Text className="text-sm text-ink2 dark:text-ink2-dark">

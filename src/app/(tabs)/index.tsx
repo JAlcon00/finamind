@@ -1,4 +1,4 @@
-import { SymbolView } from 'expo-symbols';
+import { Icon } from '@/components/icon';
 import { useMemo, useState, type ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import Animated from 'react-native-reanimated';
@@ -32,7 +32,7 @@ function EditToggle({ editing, onPress }: { editing: boolean; onPress: () => voi
       {editing ? (
         <Text className="text-[15px] font-semibold text-on-brand dark:text-on-brand-dark">Listo</Text>
       ) : (
-        <SymbolView name="slider.horizontal.3" tintColor={colors.brand} size={18} />
+        <Icon name="slider.horizontal.3" color={colors.brand} size={18} />
       )}
     </Pressable>
   );

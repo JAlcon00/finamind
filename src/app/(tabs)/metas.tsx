@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
+import { Icon } from '@/components/icon';
 import { Text, View } from 'react-native';
 
 import { PrimaryButton } from '@/components/form';
@@ -24,7 +24,7 @@ export default function GoalsScreen() {
     <Screen title="Metas">
       {state.goals.length === 0 ? (
         <EmptyState
-          icon={<SymbolView name="flag.checkered" tintColor={colors.brand} size={28} />}
+          icon={<Icon name="flag.checkered" color={colors.brand} size={28} />}
           title="Aún no tienes metas"
           detail="Crea una meta con monto y fecha límite y te diré cuánto apartar cada periodo."
         />
@@ -46,7 +46,7 @@ export default function GoalsScreen() {
               <Card className="gap-3">
                 <View className="flex-row items-center justify-between">
                   <Text className="text-lg font-semibold text-ink dark:text-ink-dark">{g.name}</Text>
-                  <SymbolView name="chevron.right" tintColor={colors.muted} size={14} />
+                  <Icon name="chevron.right" color={colors.muted} size={14} />
                 </View>
                 <GoalBar pct={p.pct} level={p.level} color={g.color} />
                 <Text className="text-sm text-ink2 dark:text-ink2-dark">

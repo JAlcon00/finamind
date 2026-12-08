@@ -3,16 +3,22 @@ import { Pressable, Text, View } from 'react-native';
 
 import { addDays, formatMXN, shortDate, upcomingEvents, type CalendarEvent, type EventKind, type FinanceState, type ISODate } from '@/domain';
 
+import { type IconName } from '@/theme/icons';
+import { usePalette } from '@/theme/use-theme-sync';
+
+import { Icon } from './icon';
 import { Card, CardTitle } from './screen';
 
-export const EVENT_ICON: Record<EventKind, string> = { income: '💰', fixed: '📌', card_cutoff: '✂️', card_due: '⏰' };
+export const EVENT_ICON: Record<EventKind, IconName> = { income: 'arrow.down.circle.fill', fixed: 'pin.fill', card_cutoff: 'scissors', card_due: 'alarm.fill' };
 
 export function EventRow({ e }: { e: CalendarEvent }) {
+  const colors = usePalette();
   const sign = e.kind === 'income' ? '+' : '';
   return (
-    <View className="flex-row items-center justify-between py-1">
+    <View className="flex-row items-center justify-between gap-2 py-1">
+      <Icon name={EVENT_ICON[e.kind]} size={15} color={e.kind === 'income' ? colors.income : colors.muted} />
       <Text className="flex-1 text-sm text-ink dark:text-ink-dark" numberOfLines={1}>
-        {EVENT_ICON[e.kind]} {shortDate(e.date)} · {e.title}
+        {shortDate(e.date)} · {e.title}
       </Text>
       {e.amountCents ? (
         <Text className={`text-sm font-medium ${e.kind === 'income' ? 'text-positive dark:text-positive-dark' : 'text-ink dark:text-ink-dark'}`}>

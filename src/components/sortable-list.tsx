@@ -1,4 +1,4 @@
-import { SymbolView } from 'expo-symbols';
+import { Icon } from '@/components/icon';
 import { useEffect, type ReactNode } from 'react';
 import { View, type LayoutChangeEvent } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
@@ -132,7 +132,7 @@ function SortableItem({ id, index, count, gap, drag, ready, label, onCommit, onM
               if ((name === 'moveDown' || name === 'increment') && index < count - 1) onMove(index, index + 1);
             }}
             className="h-11 w-10 items-center justify-center">
-            <SymbolView name="line.3.horizontal" tintColor={colors.muted} size={18} />
+            <Icon name="line.3.horizontal" color={colors.muted} size={18} />
           </View>
         </View>
       </Animated.View>

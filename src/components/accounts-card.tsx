@@ -1,4 +1,5 @@
-import { SymbolView, type SFSymbol } from 'expo-symbols';
+import { Icon } from '@/components/icon';
+import type { IconName } from '@/theme/icons';
 import { Pressable, Text, View } from 'react-native';
 
 import { accountBalances, formatMXN, type FinanceState } from '@/domain';
@@ -7,7 +8,7 @@ import { usePalette } from '@/theme/use-theme-sync';
 
 import { Card, CardTitle } from './screen';
 
-const TYPE_ICON: Record<'cash' | 'debit' | 'bank' | 'other', { icon: SFSymbol; tint: string }> = {
+const TYPE_ICON: Record<'cash' | 'debit' | 'bank' | 'other', { icon: IconName; tint: string }> = {
   cash: { icon: 'banknote.fill', tint: tiles.green },
   debit: { icon: 'creditcard.fill', tint: tiles.blue },
   bank: { icon: 'building.columns.fill', tint: tiles.indigo },
@@ -34,7 +35,7 @@ export function AccountsCard({ state, onPressAccount }: { state: FinanceState; o
               className={`min-h-12 flex-row items-center gap-3 py-2 ${i < rows.length - 1 ? 'border-b border-line dark:border-line-dark' : ''}`}
               accessibilityLabel={`${account.name}: ${formatMXN(balanceCents)}${account.isDefault ? ', cuenta por defecto' : ''}`}>
               <View className="h-8 w-8 items-center justify-center rounded-[9px]" style={{ backgroundColor: t.tint }}>
-                <SymbolView name={t.icon} tintColor="#FFFFFF" size={16} />
+                <Icon name={t.icon} color="#FFFFFF" size={16} />
               </View>
               <View className="flex-1">
                 <Text className="text-base text-ink dark:text-ink-dark">{account.name}</Text>
@@ -43,7 +44,7 @@ export function AccountsCard({ state, onPressAccount }: { state: FinanceState; o
               <Text className={`text-base font-semibold tabular-nums ${balanceCents < 0 ? 'text-danger dark:text-danger-dark' : 'text-ink dark:text-ink-dark'}`}>
                 {formatMXN(balanceCents)}
               </Text>
-              {onPressAccount ? <SymbolView name="ellipsis.circle" tintColor={colors.muted} size={18} /> : null}
+              {onPressAccount ? <Icon name="ellipsis.circle" color={colors.muted} size={18} /> : null}
             </Pressable>
           );
         })}

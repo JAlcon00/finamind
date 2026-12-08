@@ -31,7 +31,7 @@ describe('FM-18 calendario y recordatorios (RF-13, RF-70)', () => {
   });
   it('corte el día 20: recordatorio el 19; fecha límite: el mismo día', () => {
     const r = reminders(ev, '2026-12-07', formatMXN);
-    expect(r.find((x) => x.id.startsWith('card_cutoff'))).toMatchObject({ date: '2026-12-19', title: '✂️ Mañana es el corte' });
+    expect(r.find((x) => x.id.startsWith('card_cutoff'))).toMatchObject({ date: '2026-12-19', title: 'Mañana es el corte' });
     expect(r.find((x) => x.id.startsWith('card_due'))).toMatchObject({ date: '2026-12-10', body: 'Paga TDC: $3,000.00.' });
     expect(r.find((x) => x.id.startsWith('income'))?.body).toContain('$2,092.80');
     expect(r.find((x) => x.id.startsWith('fixed'))?.body).toBe('Renta: $3,500.00.');

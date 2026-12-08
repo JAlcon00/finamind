@@ -3,6 +3,9 @@ import { Pressable, Text, View } from 'react-native';
 
 import { cardStatus, formatDate, formatMXN, type CardState, type FinanceState, type ISODate } from '@/domain';
 
+import { usePalette } from '@/theme/use-theme-sync';
+
+import { Icon } from './icon';
 import { Card, CardTitle } from './screen';
 
 const STATE_TEXT: Record<CardState, { label: string; className: string }> = {
@@ -14,6 +17,7 @@ const STATE_TEXT: Record<CardState, { label: string; className: string }> = {
 
 /** RF-41: cuenta regresiva a corte y fecha límite, saldo por pagar y uso de línea. */
 export function CardsCard({ state, today }: { state: FinanceState; today: ISODate }) {
+  const colors = usePalette();
   if (!state.cards.length) return null;
   return (
     <Card>
@@ -30,7 +34,12 @@ export function CardsCard({ state, today }: { state: FinanceState; today: ISODat
               accessibilityHint="Abre el detalle y el pago de la tarjeta"
               className="gap-1">
               <View className="flex-row justify-between">
-                <Text className="text-base font-medium text-ink dark:text-ink-dark">💳 {c.name}</Text>
+                <View className="flex-1 flex-row items-center gap-2">
+                  <Icon name="creditcard.fill" size={16} color={colors.muted} />
+                  <Text className="flex-1 text-base font-medium text-ink dark:text-ink-dark" numberOfLines={1}>
+                    {c.name}
+                  </Text>
+                </View>
                 <Text className={`text-sm font-semibold ${st.className}`}>{st.label}</Text>
               </View>
               <Text className="text-sm text-ink2 dark:text-ink2-dark">

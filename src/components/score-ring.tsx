@@ -1,4 +1,5 @@
-import { SymbolView, type SFSymbol } from 'expo-symbols';
+import { Icon } from '@/components/icon';
+import type { IconName } from '@/theme/icons';
 import { useEffect } from 'react';
 import { View } from 'react-native';
 import Animated, { useAnimatedProps, useSharedValue, withDelay, withSpring } from 'react-native-reanimated';
@@ -10,7 +11,7 @@ import { usePalette } from '@/theme/use-theme-sync';
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
 /** Anillo de 0 a 100 que se llena con resorte; el ícono del nivel va al centro (el color nunca va solo). */
-export function ScoreRing({ score, color, icon, size = 64 }: { score: number; color: string; icon: SFSymbol; size?: number }) {
+export function ScoreRing({ score, color, icon, size = 64 }: { score: number; color: string; icon: IconName; size?: number }) {
   const colors = usePalette();
   const stroke = 7;
   const r = (size - stroke) / 2;
@@ -36,7 +37,7 @@ export function ScoreRing({ score, color, icon, size = 64 }: { score: number; co
           animatedProps={props}
         />
       </Svg>
-      <SymbolView name={icon} tintColor={color} size={size * 0.38} />
+      <Icon name={icon} color={color} size={size * 0.38} />
     </View>
   );
 }

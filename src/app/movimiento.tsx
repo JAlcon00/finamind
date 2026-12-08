@@ -110,7 +110,7 @@ function accountOptions(state: FinanceState): Option<PayWith>[] {
 
 function ExpenseFields({ f, set, state }: { f: Form; set: SetForm; state: FinanceState }) {
   const categories = state.categories.filter((c) => !c.hidden || c.id === f.categoryId);
-  const cards: Option<PayWith>[] = state.cards.map((c) => ({ value: `card:${c.id}`, label: `💳 ${c.name}` }));
+  const cards: Option<PayWith>[] = state.cards.map((c) => ({ value: `card:${c.id}`, label: c.name, icon: 'creditcard.fill' }));
   return (
     <>
       <Field label="Categoría">

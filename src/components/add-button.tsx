@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
+import { Icon } from '@/components/icon';
 
 import { haptic } from '@/services/haptics';
 import { usePalette } from '@/theme/use-theme-sync';
@@ -20,7 +20,7 @@ export function AddMovementButton() {
       accessibilityLabel="Capturar movimiento"
       className="h-11 w-11 items-center justify-center rounded-full bg-brand dark:bg-brand-dark"
       style={{ shadowColor: '#064E3B', shadowOpacity: 0.35, shadowRadius: 8, shadowOffset: { width: 0, height: 4 } }}>
-      <SymbolView name="plus" tintColor={colors.onBrand} size={20} weight="bold" />
+      <Icon name="plus" color={colors.onBrand} size={20} weight="bold" />
     </PressableScale>
   );
 }
