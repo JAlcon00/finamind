@@ -89,7 +89,7 @@ export default function MovementsScreen() {
 
       {groups.map((g) => (
         <View key={g.date} className="gap-2">
-          <Text className="px-1 text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">{formatDate(g.date)}</Text>
+          <Text className="px-1 text-xs font-semibold uppercase text-slate-600 dark:text-slate-400">{formatDate(g.date)}</Text>
           <Card className="gap-1 py-2">
             {g.items.map((t) => {
               const d = describe(t, state);
@@ -104,7 +104,7 @@ export default function MovementsScreen() {
                       <Text className="text-xs text-slate-500 dark:text-slate-400">{[card && `💳 ${card}`, t.isRefund && 'Devolución'].filter(Boolean).join(' · ')}</Text>
                     ) : null}
                   </View>
-                  <Text className={`text-base font-semibold ${d.sign > 0 ? 'text-green-700 dark:text-green-400' : 'text-slate-900 dark:text-slate-50'}`}>
+                  <Text className={`text-base font-semibold tabular-nums ${d.sign > 0 ? 'text-green-700 dark:text-green-400' : 'text-slate-900 dark:text-slate-50'}`}>
                     {d.sign > 0 ? '+' : '−'}
                     {formatMXN(t.amountCents)}
                   </Text>

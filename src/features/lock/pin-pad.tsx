@@ -30,7 +30,7 @@ export function PinPad({ value, onChange, onBiometric, bioLabel, disabled }: { v
     <View className="items-center gap-8">
       <View className="flex-row gap-4" accessible accessibilityLabel={`${value.length} de ${PIN_LENGTH} dígitos`}>
         {Array.from({ length: PIN_LENGTH }, (_, i) => (
-          <View key={i} className={`h-4 w-4 rounded-full border-2 border-brand ${i < value.length ? 'bg-brand' : ''}`} />
+          <View key={i} className={`h-4 w-4 rounded-full border-2 border-brand dark:border-brand-dark ${i < value.length ? 'bg-brand dark:bg-brand-dark' : ''}`} />
         ))}
       </View>
       <View className={`w-72 flex-row flex-wrap justify-between gap-y-4 ${disabled ? 'opacity-40' : ''}`}>

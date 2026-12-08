@@ -4,12 +4,12 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 export function Screen({ title, subtitle, action, children }: { title: string; subtitle?: string; action?: ReactNode; children: ReactNode }) {
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-[#f2f2f7] dark:bg-black">
+    <SafeAreaView edges={['top']} className="flex-1 bg-mineral dark:bg-black">
       <ScrollView contentContainerClassName="px-4 pb-32 gap-4" contentInsetAdjustmentBehavior="automatic">
         <View className="flex-row items-start justify-between pt-2">
           <View className="flex-1">
             <Text accessibilityRole="header" className="text-3xl font-bold text-slate-900 dark:text-slate-50">{title}</Text>
-            {subtitle ? <Text className="mt-1 text-sm text-slate-500 dark:text-slate-400">{subtitle}</Text> : null}
+            {subtitle ? <Text className="mt-1 text-sm text-slate-600 dark:text-slate-400">{subtitle}</Text> : null}
           </View>
           {action}
         </View>

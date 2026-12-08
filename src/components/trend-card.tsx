@@ -6,12 +6,11 @@ import { usePalette } from '@/theme/use-theme-sync';
 
 import { Card, CardTitle } from './screen';
 
-const INCOME = '#22c55e';
-const EXPENSE = '#ef4444';
-
-/** FM-19 (RF-64): ingresos contra gastos de los últimos 6 meses. */
+/** FM-19 (RF-64): ingresos contra gastos de los últimos 6 meses. FM-26: gasto en neutral, no en rojo. */
 export function TrendCard({ trend }: { trend: MonthTrend[] }) {
   const colors = usePalette();
+  const INCOME = colors.positive;
+  const EXPENSE = colors.neutral;
   const hasData = trend.some((m) => m.incomeCents || m.expenseCents);
   const data = trend.flatMap((m) => [
     { value: m.incomeCents / 100, frontColor: INCOME, spacing: 2, label: m.label, labelWidth: 34, labelTextStyle: { color: colors.muted, fontSize: 11 } },

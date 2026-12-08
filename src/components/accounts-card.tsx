@@ -26,7 +26,7 @@ export function AccountsCard({ state, onPressAccount }: { state: FinanceState; o
               {TYPE_ICON[account.type]} {account.name}
               {account.isDefault ? <Text className="text-xs text-slate-500"> · por defecto</Text> : null}
             </Text>
-            <Text className={`text-base font-semibold ${balanceCents < 0 ? 'text-red-700 dark:text-red-400' : 'text-slate-900 dark:text-slate-50'}`}>{formatMXN(balanceCents)}</Text>
+            <Text className={`text-base font-semibold tabular-nums ${balanceCents < 0 ? 'text-red-700 dark:text-red-400' : 'text-slate-900 dark:text-slate-50'}`}>{formatMXN(balanceCents)}</Text>
           </Pressable>
         ))}
       </View>
