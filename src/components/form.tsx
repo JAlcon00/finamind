@@ -22,7 +22,9 @@ export function FormScreen({ children, footer }: { children: ReactNode; footer?:
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="flex-1 bg-canvas dark:bg-canvas-dark">
       <ScrollLockProvider>
         {(scrollEnabled) => (
-          <ScrollView scrollEnabled={scrollEnabled} contentContainerClassName="gap-4 p-4 pb-10" keyboardShouldPersistTaps="handled">
+          // iOS 26 dibuja el encabezado de los modales como vidrio encima del contenido:
+          // `automatic` deja el formulario debajo del título y respeta las zonas seguras.
+          <ScrollView scrollEnabled={scrollEnabled} contentContainerClassName="gap-4 p-4 pb-10" contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled">
             {children}
           </ScrollView>
         )}
