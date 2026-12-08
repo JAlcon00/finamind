@@ -1,13 +1,19 @@
 import { router } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
-import { useMemo, useState } from 'react';
+import { SymbolView, type SFSymbol } from 'expo-symbols';
+import { useMemo, useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
+import Swipeable, { type SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
+import Animated from 'react-native-reanimated';
 
 import { AddMovementButton } from '@/components/add-button';
 import { Chips, Segmented } from '@/components/form';
-import { Card, EmptyState, Screen } from '@/components/screen';
+import { EmptyState, Reveal, Screen } from '@/components/screen';
 import { filterMovements, formatDate, formatMXN, groupByDay, type FinanceState, type MovementFilter, type Transaction } from '@/domain';
 import { useFinance } from '@/state/finance-store';
+import { haptic } from '@/services/haptics';
+import { useToast } from '@/state/toast-store';
+import type { Palette } from '@/theme/colors';
+import { enterFade, exitFade, layoutSpring } from '@/theme/motion';
 import { usePalette } from '@/theme/use-theme-sync';
 
 type FilterKind = MovementFilter['kind'];
@@ -61,15 +67,100 @@ function openMovement(t: Transaction) {
   else router.push({ pathname: '/movimiento', params: { id: t.id } });
 }
 
-/** FM-10: movimientos por día, con filtros y edición al tocar. */
+const KIND_ICON: Record<Exclude<Transaction['type'], 'expense'>, { icon: SFSymbol; tone: 'income' | 'positive' | 'brand' | 'expense' }> = {
+  income: { icon: 'arrow.down.circle.fill', tone: 'income' },
+  saving: { icon: 'leaf.fill', tone: 'positive' },
+  goal_withdrawal: { icon: 'arrow.uturn.backward.circle.fill', tone: 'brand' },
+  card_payment: { icon: 'creditcard.fill', tone: 'expense' },
+};
+
+function iconOf(t: Transaction, s: FinanceState, colors: Palette): { icon: SFSymbol; color: string } {
+  if (t.type === 'expense') {
+    const c = s.categories.find((x) => x.id === t.categoryId);
+    return { icon: (c?.icon ?? 'ellipsis.circle.fill') as SFSymbol, color: c?.color ?? colors.muted };
+  }
+  const k = KIND_ICON[t.type];
+  return { icon: k.icon, color: colors[k.tone] };
+}
+
+function DeleteAction({ onPress }: { onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel="Borrar movimiento" className="w-24 items-center justify-center gap-1 bg-danger">
+      <SymbolView name="trash.fill" tintColor="#FFFFFF" size={18} />
+      <Text className="text-xs font-semibold text-on-brand">Borrar</Text>
+    </Pressable>
+  );
+}
+
+function MovementRow({ t, state, onDelete, last }: { t: Transaction; state: FinanceState; onDelete: (t: Transaction) => void; last: boolean }) {
+  const colors = usePalette();
+  const swipe = useRef<SwipeableMethods>(null);
+  const d = describe(t, state);
+  const card = t.type === 'expense' && t.cardId ? state.cards.find((c) => c.id === t.cardId)?.name : undefined;
+  const ic = iconOf(t, state, colors);
+  const meta = [card && `Tarjeta ${card}`, t.isRefund && 'Devolución'].filter(Boolean).join(' · ');
+  const amount = `${d.sign > 0 ? '+' : '−'}${formatMXN(t.amountCents)}`;
+  return (
+    <Animated.View exiting={exitFade} layout={layoutSpring}>
+      <Swipeable
+        ref={swipe}
+        friction={1.6}
+        rightThreshold={48}
+        overshootRight={false}
+        onSwipeableWillOpen={() => haptic.select()}
+        renderRightActions={() => (
+          <DeleteAction
+            onPress={() => {
+              swipe.current?.close();
+              onDelete(t);
+            }}
+          />
+        )}>
+        <Pressable
+          onPress={() => openMovement(t)}
+          accessibilityRole="button"
+          accessibilityLabel={`${d.title}, ${amount}${meta ? `, ${meta}` : ''}`}
+          accessibilityActions={[{ name: 'delete', label: 'Borrar' }]}
+          onAccessibilityAction={(e) => e.nativeEvent.actionName === 'delete' && onDelete(t)}
+          className="flex-row items-center gap-3 bg-card pl-4 active:bg-fill dark:bg-card-dark dark:active:bg-fill-dark">
+          <View className="h-9 w-9 items-center justify-center rounded-full" style={{ backgroundColor: ic.color }}>
+            <SymbolView name={ic.icon} tintColor="#FFFFFF" size={16} />
+          </View>
+          <View className={`min-h-[56px] flex-1 flex-row items-center py-2.5 pr-4 ${last ? '' : 'border-b border-line dark:border-line-dark'}`}>
+            <View className="flex-1 pr-2">
+              <Text numberOfLines={1} className="text-base text-ink dark:text-ink-dark">
+                {d.title}
+              </Text>
+              {meta ? <Text className="text-xs text-ink2 dark:text-ink2-dark">{meta}</Text> : null}
+            </View>
+            <Text className={`text-base font-semibold tabular-nums ${d.sign > 0 ? 'text-positive dark:text-positive-dark' : 'text-ink dark:text-ink-dark'}`}>{amount}</Text>
+          </View>
+        </Pressable>
+      </Swipeable>
+    </Animated.View>
+  );
+}
+
+/**
+ * FM-10 + FM-26: movimientos por día, con filtros, edición al tocar y
+ * "desliza a la izquierda para borrar" con Deshacer durante 5 s.
+ */
 export default function MovementsScreen() {
   const state = useFinance((f) => f.state);
+  const mutate = useFinance((f) => f.mutate);
+  const showToast = useToast((t) => t.show);
   const colors = usePalette();
   const [kind, setKind] = useState<FilterKind>('all');
   const [value, setValue] = useState<string>();
 
   const groups = useMemo(() => groupByDay(filterMovements(state.transactions, toFilter(kind, value), state.categories)), [state, kind, value]);
   const options = optionsFor(kind, state);
+
+  const remove = async (t: Transaction) => {
+    haptic.warning();
+    await mutate((r) => r.deleteTransaction(t.id));
+    showToast('Movimiento borrado', () => mutate((r) => r.restoreTransaction(t.id)).then(() => undefined));
+  };
 
   return (
     <Screen title="Movimientos" action={<AddMovementButton />}>
@@ -81,38 +172,29 @@ export default function MovementsScreen() {
           setValue(undefined);
         }}
       />
-      {options.length ? <Chips options={options} value={value} onChange={setValue} /> : null}
-
-      {groups.length === 0 ? (
-        <EmptyState icon={<SymbolView name="tray" tintColor={colors.muted} size={40} />} title="Sin movimientos" detail="Toca + para registrar un gasto o un ingreso." />
+      {options.length ? (
+        <Animated.View entering={enterFade} key={kind}>
+          <Chips options={options} value={value} onChange={setValue} />
+        </Animated.View>
       ) : null}
 
-      {groups.map((g) => (
-        <View key={g.date} className="gap-2">
-          <Text className="px-1 text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">{formatDate(g.date)}</Text>
-          <Card className="gap-1 py-2">
-            {g.items.map((t) => {
-              const d = describe(t, state);
-              const card = t.type === 'expense' && t.cardId ? state.cards.find((c) => c.id === t.cardId)?.name : undefined;
-              return (
-                <Pressable key={t.id} onPress={() => openMovement(t)} className="flex-row items-center justify-between py-2" accessibilityRole="button">
-                  <View className="flex-1 pr-2">
-                    <Text numberOfLines={1} className="text-base text-slate-900 dark:text-slate-50">
-                      {d.title}
-                    </Text>
-                    {card || t.isRefund ? (
-                      <Text className="text-xs text-slate-500 dark:text-slate-400">{[card && `💳 ${card}`, t.isRefund && 'Devolución'].filter(Boolean).join(' · ')}</Text>
-                    ) : null}
-                  </View>
-                  <Text className={`text-base font-semibold ${d.sign > 0 ? 'text-green-700 dark:text-green-400' : 'text-slate-900 dark:text-slate-50'}`}>
-                    {d.sign > 0 ? '+' : '−'}
-                    {formatMXN(t.amountCents)}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </Card>
-        </View>
+      {groups.length === 0 ? (
+        <Reveal>
+          <EmptyState icon={<SymbolView name="tray" tintColor={colors.brand} size={28} />} title="Sin movimientos" detail="Toca + para registrar un gasto o un ingreso." />
+        </Reveal>
+      ) : null}
+
+      {groups.map((g, gi) => (
+        <Reveal key={g.date} index={gi}>
+          <View className="gap-1.5">
+            <Text className="px-4 text-[13px] font-semibold text-ink2 dark:text-ink2-dark">{formatDate(g.date)}</Text>
+            <View className="overflow-hidden rounded-3xl bg-card dark:bg-card-dark">
+              {g.items.map((t, i) => (
+                <MovementRow key={t.id} t={t} state={state} onDelete={remove} last={i === g.items.length - 1} />
+              ))}
+            </View>
+          </View>
+        </Reveal>
       ))}
     </Screen>
   );

@@ -1,36 +1,57 @@
-import { router } from 'expo-router';
-import * as Haptics from 'expo-haptics';
-import { useMemo, type ReactNode } from 'react';
-import { Pressable } from 'react-native';
+import { SymbolView } from 'expo-symbols';
+import { useMemo, useState, type ReactNode } from 'react';
+import { Pressable, Text, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 
 import { AccountsCard } from '@/components/accounts-card';
 import { AddMovementButton } from '@/components/add-button';
 import { BucketBars } from '@/components/bucket-bars';
 import { CardsCard } from '@/components/cards-card';
 import { CategoryDonut } from '@/components/category-donut';
-import { LinkButton } from '@/components/form';
 import { HealthCard } from '@/components/health-card';
 import { Kpis } from '@/components/kpis';
-import { Screen } from '@/components/screen';
+import { Reveal, Screen } from '@/components/screen';
 import { TrendCard } from '@/components/trend-card';
 import { UpcomingCard } from '@/components/upcoming-card';
 import { buildDashboard, formatDate, monthlyTrend, normalizeLayout, periodOf, todayISO, type DashboardCardKey } from '@/domain';
+import { DashboardEditor } from '@/features/dashboard/dashboard-editor';
+import { haptic } from '@/services/haptics';
 import { useFinance } from '@/state/finance-store';
 import { usePreferences } from '@/state/preferences-store';
+import { enterFade, exitFade } from '@/theme/motion';
+import { usePalette } from '@/theme/use-theme-sync';
 
-const customize = () => {
-  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => undefined);
-  router.push('/dashboard-orden');
-};
+function EditToggle({ editing, onPress }: { editing: boolean; onPress: () => void }) {
+  const colors = usePalette();
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={editing ? 'Terminar de personalizar' : 'Personalizar dashboard'}
+      className={`h-11 flex-row items-center justify-center gap-1 rounded-full px-4 ${editing ? 'bg-brand' : 'bg-brand-soft dark:bg-brand-soft-dark'}`}>
+      {editing ? <Text className="text-[15px] font-semibold text-on-brand">Listo</Text> : <SymbolView name="slider.horizontal.3" tintColor={colors.brand} size={18} />}
+    </Pressable>
+  );
+}
 
-/** FM-13 + FM-19: dashboard con tarjetas en el orden que elijas (mantén presionada una para personalizar). */
+/**
+ * FM-13 + FM-19 + FM-26: dashboard con tarjetas en el orden que elijas.
+ * Mantén presionada cualquier tarjeta (o toca el botón de ajustes) para entrar al modo de edición
+ * y reordenar arrastrando.
+ */
 export default function HomeScreen() {
   const state = useFinance((f) => f.state);
   const saved = usePreferences((p) => p.dashboard);
   const layout = useMemo(() => normalizeLayout(saved), [saved]);
+  const [editing, setEditing] = useState(false);
   const today = todayISO();
   const d = useMemo(() => buildDashboard(state, periodOf(today, state.settings), today), [state, today]);
   const trend = useMemo(() => monthlyTrend(state.transactions, today), [state.transactions, today]);
+
+  const toggleEditing = () => {
+    haptic.lift();
+    setEditing((e) => !e);
+  };
 
   const cards: Record<DashboardCardKey, ReactNode> = {
     kpis: <Kpis d={d} />,
@@ -44,15 +65,30 @@ export default function HomeScreen() {
   };
 
   return (
-    <Screen title="FinaMind" subtitle={`Periodo ${formatDate(d.range.start)} al ${formatDate(d.range.end)}`} action={<AddMovementButton />}>
-      {layout.order
-        .filter((k) => !layout.hidden.includes(k))
-        .map((k) => (
-          <Pressable key={k} onLongPress={customize} delayLongPress={400} accessible={false}>
-            {cards[k]}
-          </Pressable>
-        ))}
-      <LinkButton label="Personalizar dashboard" onPress={customize} />
+    <Screen
+      title={editing ? 'Personalizar' : 'FinaMind'}
+      subtitle={editing ? 'Ordena y elige qué ver en Inicio' : `Periodo ${formatDate(d.range.start)} al ${formatDate(d.range.end)}`}
+      action={
+        <View className="flex-row items-center gap-2">
+          <EditToggle editing={editing} onPress={toggleEditing} />
+          {editing ? null : <AddMovementButton />}
+        </View>
+      }>
+      {editing ? (
+        <Animated.View key="editor" entering={enterFade} exiting={exitFade}>
+          <DashboardEditor />
+        </Animated.View>
+      ) : (
+        layout.order
+          .filter((k) => !layout.hidden.includes(k))
+          .map((k, i) => (
+            <Reveal key={k} index={i}>
+              <Pressable onLongPress={toggleEditing} delayLongPress={450} accessible={false}>
+                {cards[k]}
+              </Pressable>
+            </Reveal>
+          ))
+      )}
     </Screen>
   );
 }

@@ -1,18 +1,31 @@
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View, type TextInputProps } from 'react-native';
 
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+
 import { formatDate, parseISO, parseMXN, toISO, type ISODate } from '@/domain';
+import { haptic } from '@/services/haptics';
+import { spring } from '@/theme/motion';
 import { usePalette } from '@/theme/use-theme-sync';
+
+import { PressableScale } from './pressable-scale';
+import { ScrollLockProvider } from './scroll-lock';
+
+const SEGMENT_PAD = 3;
 
 /** Contenedor de formularios en hojas modales. */
 export function FormScreen({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="flex-1 bg-[#f2f2f7] dark:bg-black">
-      <ScrollView contentContainerClassName="gap-4 p-4 pb-10" keyboardShouldPersistTaps="handled">
-        {children}
-      </ScrollView>
-      {footer ? <View className="border-t border-slate-200 bg-[#f2f2f7] p-4 pb-8 dark:border-slate-800 dark:bg-black">{footer}</View> : null}
+    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="flex-1 bg-canvas dark:bg-canvas-dark">
+      <ScrollLockProvider>
+        {(scrollEnabled) => (
+          <ScrollView scrollEnabled={scrollEnabled} contentContainerClassName="gap-4 p-4 pb-10" keyboardShouldPersistTaps="handled">
+            {children}
+          </ScrollView>
+        )}
+      </ScrollLockProvider>
+      {footer ? <View className="border-t border-line bg-canvas p-4 pb-8 dark:border-line-dark dark:bg-canvas-dark">{footer}</View> : null}
     </KeyboardAvoidingView>
   );
 }
@@ -20,9 +33,9 @@ export function FormScreen({ children, footer }: { children: ReactNode; footer?:
 export function Field({ label, children, hint }: { label: string; children: ReactNode; hint?: string }) {
   return (
     <View className="gap-1">
-      <Text className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{label}</Text>
+      <Text className="text-xs font-semibold uppercase tracking-wide text-ink2 dark:text-ink2-dark">{label}</Text>
       {children}
-      {hint ? <Text className="text-xs text-slate-500 dark:text-slate-400">{hint}</Text> : null}
+      {hint ? <Text className="text-xs text-ink2 dark:text-ink2-dark">{hint}</Text> : null}
     </View>
   );
 }
@@ -34,18 +47,32 @@ export function TextField({ label, ...props }: TextInputProps & { label: string 
     <TextInput
       accessibilityLabel={label}
       placeholderTextColor={colors.muted}
-      className="rounded-xl bg-white px-4 py-3 text-base text-slate-900 dark:bg-[#1c1c1e] dark:text-slate-50"
+      className="rounded-xl bg-card px-4 py-3 text-base text-ink dark:bg-card-dark dark:text-ink-dark"
       {...props}
     />
   );
 }
 
 /** Campo de monto: guarda el texto tal cual y el padre lo convierte con `parseMXN`. */
-export function MoneyField({ value, onChange, large, autoFocus, accessibilityLabel }: { value: string; onChange: (v: string) => void; large?: boolean; autoFocus?: boolean; accessibilityLabel?: string }) {
+export function MoneyField({
+  value,
+  onChange,
+  large,
+  autoFocus,
+  accessibilityLabel,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  large?: boolean;
+  autoFocus?: boolean;
+  accessibilityLabel?: string;
+}) {
   const colors = usePalette();
   return (
-    <View className="flex-row items-center rounded-xl bg-white px-4 dark:bg-[#1c1c1e]">
-      <Text importantForAccessibility="no" accessibilityElementsHidden className={`${large ? 'text-4xl' : 'text-base'} font-semibold text-slate-500 dark:text-slate-400`}>$</Text>
+    <View className="flex-row items-center rounded-xl bg-card px-4 dark:bg-card-dark">
+      <Text importantForAccessibility="no" accessibilityElementsHidden className={`${large ? 'text-4xl' : 'text-base'} font-semibold text-ink2 dark:text-ink2-dark`}>
+        $
+      </Text>
       <TextInput
         value={value}
         onChangeText={(t) => onChange(t.replace(/[^0-9.,]/g, ''))}
@@ -54,7 +81,7 @@ export function MoneyField({ value, onChange, large, autoFocus, accessibilityLab
         placeholderTextColor={colors.muted}
         autoFocus={autoFocus}
         accessibilityLabel={accessibilityLabel ?? 'Monto'}
-        className={`flex-1 py-3 pl-1 ${large ? 'text-4xl font-bold' : 'text-base'} text-slate-900 dark:text-slate-50`}
+        className={`flex-1 py-3 pl-1 ${large ? 'text-4xl font-bold' : 'text-base'} text-ink dark:text-ink-dark`}
       />
     </View>
   );
@@ -75,20 +102,41 @@ export interface Option<T extends string> {
   label: string;
 }
 
-/** Control segmentado para pocas opciones. */
+/** Control segmentado para pocas opciones: el fondo del seleccionado se desliza como en iOS. */
 export function Segmented<T extends string>({ options, value, onChange }: { options: Option<T>[]; value: T; onChange: (v: T) => void }) {
+  const [width, setWidth] = useState(0);
+  const index = Math.max(
+    0,
+    options.findIndex((o) => o.value === value),
+  );
+  const segment = width > 0 ? (width - SEGMENT_PAD * 2) / options.length : 0;
+  const x = useSharedValue(0);
+  useEffect(() => {
+    x.set(withSpring(index * segment, spring.snappy));
+  }, [index, segment, x]);
+  const pill = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
   return (
-    <View className="flex-row rounded-xl bg-slate-200 p-1 dark:bg-slate-800" accessibilityRole="radiogroup">
+    <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} className="flex-row rounded-xl bg-fill p-[3px] dark:bg-fill-dark" accessibilityRole="radiogroup">
+      {segment > 0 ? (
+        <Animated.View
+          pointerEvents="none"
+          className="absolute bottom-[3px] left-[3px] top-[3px] rounded-[10px] bg-raised dark:bg-raised-dark"
+          style={[{ width: segment, shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 4, shadowOffset: { width: 0, height: 2 } }, pill]}
+        />
+      ) : null}
       {options.map((o) => {
         const selected = o.value === value;
         return (
           <Pressable
             key={o.value}
-            onPress={() => onChange(o.value)}
+            onPress={() => {
+              if (!selected) haptic.select();
+              onChange(o.value);
+            }}
             accessibilityRole="radio"
             accessibilityState={{ selected }}
-            className={`min-h-11 flex-1 items-center justify-center rounded-lg px-1 py-2 ${selected ? 'bg-white dark:bg-slate-600' : ''}`}>
-            <Text numberOfLines={1} className={`text-sm ${selected ? 'font-semibold text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-300'}`}>
+            className="min-h-11 flex-1 items-center justify-center px-1 py-2">
+            <Text numberOfLines={1} className={`text-sm ${selected ? 'font-semibold text-ink dark:text-ink-dark' : 'text-ink2 dark:text-ink2-dark'}`}>
               {o.label}
             </Text>
           </Pressable>
@@ -99,22 +147,36 @@ export function Segmented<T extends string>({ options, value, onChange }: { opti
 }
 
 /** Fila de chips para elegir una opción entre muchas. */
-export function Chips<T extends string>({ options, value, onChange, colors }: { options: Option<T>[]; value: T | undefined; onChange: (v: T) => void; colors?: Partial<Record<T, string>> }) {
+export function Chips<T extends string>({
+  options,
+  value,
+  onChange,
+  colors,
+}: {
+  options: Option<T>[];
+  value: T | undefined;
+  onChange: (v: T) => void;
+  colors?: Partial<Record<T, string>>;
+}) {
   return (
     <View className="flex-row flex-wrap gap-2">
       {options.map((o) => {
         const selected = o.value === value;
         const color = colors?.[o.value];
         return (
-          <Pressable
+          <PressableScale
             key={o.value}
-            onPress={() => onChange(o.value)}
+            scaleTo={0.94}
+            onPress={() => {
+              if (!selected) haptic.select();
+              onChange(o.value);
+            }}
             accessibilityRole="radio"
             accessibilityState={{ selected }}
-            className={`min-h-11 flex-row items-center gap-1 rounded-full border px-3 py-2 ${selected ? 'border-brand bg-brand' : 'border-slate-300 bg-white dark:border-slate-700 dark:bg-[#1c1c1e]'}`}>
+            className={`min-h-11 flex-row items-center gap-1.5 rounded-full px-3.5 py-2 ${selected ? 'bg-brand' : 'bg-card dark:bg-card-dark'}`}>
             {color ? <View className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: color }} /> : null}
-            <Text className={`text-sm ${selected ? 'font-semibold text-white' : 'text-slate-700 dark:text-slate-200'}`}>{o.label}</Text>
-          </Pressable>
+            <Text className={`text-sm ${selected ? 'font-semibold text-on-brand' : 'text-ink dark:text-ink-dark'}`}>{o.label}</Text>
+          </PressableScale>
         );
       })}
     </View>
@@ -125,8 +187,8 @@ export function DateField({ value, onChange, minimumDate }: { value: ISODate; on
   const min = minimumDate ? parseISO(minimumDate) : undefined;
   if (Platform.OS === 'ios') {
     return (
-      <View className="flex-row items-center justify-between rounded-xl bg-white px-4 py-2 dark:bg-[#1c1c1e]">
-        <Text className="text-base text-slate-900 dark:text-slate-50">{formatDate(value)}</Text>
+      <View className="flex-row items-center justify-between rounded-xl bg-card px-4 py-2 dark:bg-card-dark">
+        <Text className="text-base text-ink dark:text-ink-dark">{formatDate(value)}</Text>
         <DateTimePicker value={parseISO(value)} mode="date" display="compact" locale="es-MX" minimumDate={min} onChange={(_, d) => d && onChange(toISO(d))} />
       </View>
     );
@@ -135,32 +197,32 @@ export function DateField({ value, onChange, minimumDate }: { value: ISODate; on
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`Fecha ${formatDate(value)}`}
-      className="rounded-xl bg-white px-4 py-3 dark:bg-[#1c1c1e]"
+      className="rounded-xl bg-card px-4 py-3 dark:bg-card-dark"
       onPress={() => DateTimePickerAndroid.open({ value: parseISO(value), mode: 'date', minimumDate: min, onChange: (_, d) => d && onChange(toISO(d)) })}>
-      <Text className="text-base text-slate-900 dark:text-slate-50">{formatDate(value)}</Text>
+      <Text className="text-base text-ink dark:text-ink-dark">{formatDate(value)}</Text>
     </Pressable>
   );
 }
 
 export function PrimaryButton({ label, onPress, disabled, tone = 'brand' }: { label: string; onPress: () => void; disabled?: boolean; tone?: 'brand' | 'danger' | 'plain' }) {
-  const bg = { brand: 'bg-brand', danger: 'bg-red-600', plain: 'bg-slate-200 dark:bg-slate-800' }[tone];
-  const fg = tone === 'plain' ? 'text-slate-900 dark:text-slate-50' : 'text-white';
+  const bg = { brand: 'bg-brand', danger: 'bg-danger', plain: 'bg-brand-soft dark:bg-brand-soft-dark' }[tone];
+  const fg = tone === 'plain' ? 'text-brand dark:text-brand-dark' : 'text-on-brand';
   return (
-    <Pressable
+    <PressableScale
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"
       accessibilityState={{ disabled }}
-      className={`items-center rounded-xl py-4 ${bg} ${disabled ? 'opacity-40' : 'active:opacity-80'}`}>
-      <Text className={`text-base font-semibold ${fg}`}>{label}</Text>
-    </Pressable>
+      className={`min-h-[52px] items-center justify-center rounded-2xl px-4 py-3.5 ${bg} ${disabled ? 'opacity-40' : ''}`}>
+      <Text className={`text-[17px] font-semibold ${fg}`}>{label}</Text>
+    </PressableScale>
   );
 }
 
 export function LinkButton({ label, onPress, tone = 'brand' }: { label: string; onPress: () => void; tone?: 'brand' | 'danger' }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="button" hitSlop={12} className="min-h-11 justify-center">
-      <Text className={`text-base font-medium ${tone === 'danger' ? 'text-red-700 dark:text-red-400' : 'text-brand dark:text-brand-dark'}`}>{label}</Text>
+      <Text className={`text-base font-medium ${tone === 'danger' ? 'text-danger dark:text-danger-dark' : 'text-brand dark:text-brand-dark'}`}>{label}</Text>
     </Pressable>
   );
 }

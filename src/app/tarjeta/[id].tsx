@@ -18,7 +18,10 @@ export default function CardScreen() {
 
   const today = todayISO();
   const s = cardStatus(card, state.transactions, today);
-  const plans = state.msiPlans.filter((p) => p.cardId === card.id).map((p) => ({ p, r: msiRemaining(p, today) })).filter((x) => x.r.count > 0);
+  const plans = state.msiPlans
+    .filter((p) => p.cardId === card.id)
+    .map((p) => ({ p, r: msiRemaining(p, today) }))
+    .filter((x) => x.r.count > 0);
   const balanceCents = parseMXN(balance || '0');
 
   const remove = () =>
@@ -35,16 +38,24 @@ export default function CardScreen() {
     ]);
 
   return (
-    <FormScreen footer={<PrimaryButton label="Registrar pago" onPress={() => router.push({ pathname: '/movimiento', params: { kind: 'card_payment', cardId: card.id, amount: String(s.pendingToPayCents) } })} />}>
+    <FormScreen
+      footer={
+        <PrimaryButton
+          label="Registrar pago"
+          onPress={() => router.push({ pathname: '/movimiento', params: { kind: 'card_payment', cardId: card.id, amount: String(s.pendingToPayCents) } })}
+        />
+      }>
       <Stack.Screen options={{ title: card.name, headerRight: () => <LinkButton label="Eliminar" tone="danger" onPress={remove} /> }} />
       <Card className="gap-1">
-        <Text className="text-2xl font-bold text-slate-900 dark:text-slate-50">{formatMXN(s.pendingToPayCents)}</Text>
-        <Text className="text-sm text-slate-500 dark:text-slate-400">
+        <Text className="text-2xl font-bold text-ink dark:text-ink-dark">{formatMXN(s.pendingToPayCents)}</Text>
+        <Text className="text-sm text-ink2 dark:text-ink2-dark">
           por pagar antes del {formatDate(s.paymentDue)} ({s.daysToPayment} días)
         </Text>
-        <Text className="mt-2 text-sm text-slate-700 dark:text-slate-200">Próximo corte: {formatDate(s.nextCutoff)} ({s.daysToCutoff} días)</Text>
-        <Text className="text-sm text-slate-700 dark:text-slate-200">Cargos desde el corte: {formatMXN(s.currentPeriodChargesCents)}</Text>
-        <Text className="text-sm text-slate-700 dark:text-slate-200">
+        <Text className="mt-2 text-sm text-ink2 dark:text-ink2-dark">
+          Próximo corte: {formatDate(s.nextCutoff)} ({s.daysToCutoff} días)
+        </Text>
+        <Text className="text-sm text-ink2 dark:text-ink2-dark">Cargos desde el corte: {formatMXN(s.currentPeriodChargesCents)}</Text>
+        <Text className="text-sm text-ink2 dark:text-ink2-dark">
           Uso de línea: {Math.round(s.utilization * 100)}% de {formatMXN(card.creditLimitCents)}
         </Text>
       </Card>
@@ -55,8 +66,8 @@ export default function CardScreen() {
           <View className="gap-2">
             {plans.map(({ p, r }) => (
               <View key={p.id}>
-                <Text className="text-base text-slate-900 dark:text-slate-50">{p.name}</Text>
-                <Text className="text-sm text-slate-500 dark:text-slate-400">
+                <Text className="text-base text-ink dark:text-ink-dark">{p.name}</Text>
+                <Text className="text-sm text-ink2 dark:text-ink2-dark">
                   Faltan {r.count} de {p.months}: {formatMXN(r.cents)} · siguiente {formatMXN(r.next?.amountCents ?? 0)} el {formatDate(r.next?.date ?? p.firstDue)}
                 </Text>
               </View>

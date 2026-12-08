@@ -1,3 +1,9 @@
+const tokens = require('./src/theme/tokens.json');
+
+/** "brandSoft" → "brand-soft". Cada rol genera `bg-rol` (claro) y `dark:bg-rol-dark` (oscuro). */
+const kebab = (s) => s.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+const roles = Object.fromEntries(Object.keys(tokens.light).map((k) => [kebab(k), { DEFAULT: tokens.light[k], dark: tokens.dark[k] }]));
+
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: ['./src/**/*.{ts,tsx}'],
@@ -6,10 +12,8 @@ module.exports = {
   darkMode: 'class',
   theme: {
     extend: {
-      colors: {
-        // FM-25: #0B6BCB da 5.3:1 sobre blanco (texto blanco encima también); #4BA3F5 es para texto en modo oscuro.
-        brand: { DEFAULT: '#0B6BCB', dark: '#4BA3F5' },
-      },
+      // Roles semánticos (docs/DISENO.md). Los contrastes están medidos ahí; no uses grises de Tailwind sueltos.
+      colors: roles,
     },
   },
   plugins: [],

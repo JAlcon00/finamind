@@ -56,10 +56,10 @@ export function LockScreen() {
   };
 
   return (
-    <View className="absolute inset-0 z-50 bg-white dark:bg-black">
+    <View className="absolute inset-0 z-50 bg-canvas dark:bg-canvas-dark">
       <SafeAreaView className="flex-1 items-center justify-center gap-6">
-        <Text className="text-2xl font-semibold text-slate-900 dark:text-white">FinaMind</Text>
-        <Text className="text-base text-slate-500 dark:text-slate-400" accessibilityLiveRegion="polite">
+        <Text className="text-2xl font-semibold text-ink dark:text-ink-dark">FinaMind</Text>
+        <Text className="text-base text-ink2 dark:text-ink2-dark" accessibilityLiveRegion="polite">
           {wait ? `Demasiados intentos. Espera ${wait} s.` : error || 'Ingresa tu código'}
         </Text>
         <PinPad value={pin} onChange={onChange} onBiometric={tryBiometric} bioLabel={bio} disabled={wait > 0} />

@@ -1,34 +1,52 @@
+import { SymbolView, type SFSymbol } from 'expo-symbols';
 import { Pressable, Text, View } from 'react-native';
 
 import { accountBalances, formatMXN, type FinanceState } from '@/domain';
+import { tiles } from '@/theme/colors';
+import { usePalette } from '@/theme/use-theme-sync';
 
 import { Card, CardTitle } from './screen';
 
-const TYPE_ICON = { cash: '💵', debit: '💳', bank: '🏦', other: '👛' } as const;
+const TYPE_ICON: Record<'cash' | 'debit' | 'bank' | 'other', { icon: SFSymbol; tint: string }> = {
+  cash: { icon: 'banknote.fill', tint: tiles.green },
+  debit: { icon: 'creditcard.fill', tint: tiles.blue },
+  bank: { icon: 'building.columns.fill', tint: tiles.indigo },
+  other: { icon: 'wallet.pass.fill', tint: tiles.gray },
+};
 
 /** RF-25: saldo de cada cuenta (RN-13). */
 export function AccountsCard({ state, onPressAccount }: { state: FinanceState; onPressAccount?: (id: string) => void }) {
+  const colors = usePalette();
   const rows = accountBalances(state.accounts, state.transactions);
   if (!rows.length) return null;
   return (
     <Card>
       <CardTitle>Cuentas</CardTitle>
-      <View className="gap-2">
-        {rows.map(({ account, balanceCents }) => (
-          <Pressable
-            key={account.id}
-            disabled={!onPressAccount}
-            accessibilityRole={onPressAccount ? 'button' : undefined}
-            onPress={() => onPressAccount?.(account.id)}
-            className="min-h-11 flex-row items-center justify-between py-1"
-            accessibilityLabel={`${account.name}: ${formatMXN(balanceCents)}${account.isDefault ? ', cuenta por defecto' : ''}`}>
-            <Text className="text-base text-slate-900 dark:text-slate-50">
-              {TYPE_ICON[account.type]} {account.name}
-              {account.isDefault ? <Text className="text-xs text-slate-500"> · por defecto</Text> : null}
-            </Text>
-            <Text className={`text-base font-semibold ${balanceCents < 0 ? 'text-red-700 dark:text-red-400' : 'text-slate-900 dark:text-slate-50'}`}>{formatMXN(balanceCents)}</Text>
-          </Pressable>
-        ))}
+      <View>
+        {rows.map(({ account, balanceCents }, i) => {
+          const t = TYPE_ICON[account.type];
+          return (
+            <Pressable
+              key={account.id}
+              disabled={!onPressAccount}
+              accessibilityRole={onPressAccount ? 'button' : undefined}
+              onPress={() => onPressAccount?.(account.id)}
+              className={`min-h-12 flex-row items-center gap-3 py-2 ${i < rows.length - 1 ? 'border-b border-line dark:border-line-dark' : ''}`}
+              accessibilityLabel={`${account.name}: ${formatMXN(balanceCents)}${account.isDefault ? ', cuenta por defecto' : ''}`}>
+              <View className="h-8 w-8 items-center justify-center rounded-[9px]" style={{ backgroundColor: t.tint }}>
+                <SymbolView name={t.icon} tintColor="#FFFFFF" size={16} />
+              </View>
+              <View className="flex-1">
+                <Text className="text-base text-ink dark:text-ink-dark">{account.name}</Text>
+                {account.isDefault ? <Text className="text-xs text-ink2 dark:text-ink2-dark">Por defecto</Text> : null}
+              </View>
+              <Text className={`text-base font-semibold tabular-nums ${balanceCents < 0 ? 'text-danger dark:text-danger-dark' : 'text-ink dark:text-ink-dark'}`}>
+                {formatMXN(balanceCents)}
+              </Text>
+              {onPressAccount ? <SymbolView name="ellipsis.circle" tintColor={colors.muted} size={18} /> : null}
+            </Pressable>
+          );
+        })}
       </View>
     </Card>
   );

@@ -199,6 +199,13 @@ Formato Dado / Cuando / Entonces. Cada historia también cumple la Definición d
 - Dado VoiceOver activo, entonces cada control se lee con su etiqueta.
 - Dados los flujos de onboarding, captura y pago de tarjeta, entonces pasan en Maestro.
 
+**FM-26 Pulido de UI/UX** (RF-64, RNF-06) — ver docs/DISENO.md
+- Dado el dashboard, cuando mantengo presionada una tarjeta, entonces entra a Personalizar y reordeno arrastrando; el orden se guarda al soltar.
+- Dadas las cubetas o las categorías, cuando mantengo presionada una fila y la arrastro, entonces cambia la prioridad u orden.
+- Dado VoiceOver, entonces cada lista reordenable tiene Subir y Bajar sin arrastrar.
+- Dado un movimiento, cuando deslizo a la izquierda y toco Borrar, entonces se borra y puedo deshacerlo durante 5 s.
+- Dados los colores, entonces todos salen de `tokens.json` y el texto cumple 4.5:1 en claro y oscuro.
+
 ## 6. Definición de Listo (para empezar una historia)
 - Tiene RF y RN enlazados, criterios de aceptación y CC estimada.
 - Sus dependencias están terminadas.

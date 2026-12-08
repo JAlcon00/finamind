@@ -16,3 +16,8 @@ export function usePalette() {
   const { colorScheme: scheme } = useColorScheme();
   return palette[scheme === 'dark' ? 'dark' : 'light'];
 }
+
+export function useIsDark() {
+  const { colorScheme: scheme } = useColorScheme();
+  return scheme === 'dark';
+}

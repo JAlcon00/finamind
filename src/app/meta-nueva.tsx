@@ -40,13 +40,18 @@ export default function NewGoalScreen() {
         <MoneyField value={initial} onChange={setInitial} accessibilityLabel="Monto inicial" />
       </Field>
       <Field label="Fecha límite">
-        <View className="flex-row items-center justify-between rounded-xl bg-white px-4 py-2 dark:bg-[#1c1c1e]">
+        <View className="flex-row items-center justify-between rounded-xl bg-card px-4 py-2 dark:bg-card-dark">
           <Switch value={hasDeadline} onValueChange={setHasDeadline} accessibilityLabel="Tiene fecha límite" />
         </View>
         {hasDeadline ? <DateField value={deadline} onChange={setDeadline} minimumDate={addDays(todayISO(), 1)} /> : null}
       </Field>
       <Field label="Color">
-        <Chips options={GOAL_COLORS.map((c, i) => ({ value: c, label: `${i + 1}` }))} value={color} onChange={setColor} colors={Object.fromEntries(GOAL_COLORS.map((c) => [c, c]))} />
+        <Chips
+          options={GOAL_COLORS.map((c, i) => ({ value: c, label: `${i + 1}` }))}
+          value={color}
+          onChange={setColor}
+          colors={Object.fromEntries(GOAL_COLORS.map((c) => [c, c]))}
+        />
       </Field>
     </FormScreen>
   );

@@ -26,7 +26,7 @@ export default function OnboardingScreen() {
   const Step = STEPS[step];
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-[#f2f2f7] dark:bg-black">
+    <SafeAreaView edges={['top']} className="flex-1 bg-canvas dark:bg-canvas-dark">
       <View className="gap-2 px-4 pb-2 pt-2">
         <View className="flex-row items-center justify-between">
           {step > 0 ? (
@@ -36,11 +36,11 @@ export default function OnboardingScreen() {
           ) : (
             <View />
           )}
-          <Text className="text-sm text-slate-500 dark:text-slate-400">
+          <Text className="text-sm text-ink2 dark:text-ink2-dark">
             Paso {step + 1} de {TOTAL}
           </Text>
         </View>
-        <View className="h-1.5 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+        <View className="h-1.5 overflow-hidden rounded-full bg-fill dark:bg-fill-dark">
           <View className="h-1.5 rounded-full bg-brand" style={{ width: `${((step + 1) / TOTAL) * 100}%` }} />
         </View>
       </View>

@@ -152,13 +152,13 @@ function GoalSummary({ goal, p, celebrate }: { goal: Goal; p: ReturnType<typeof 
   return (
     <Card className="gap-3">
       <GoalBar pct={p.pct} level={p.level} color={goal.color} />
-      <Text className="text-2xl font-bold text-slate-900 dark:text-slate-50">
-        {formatMXN(p.savedCents)} <Text className="text-base font-normal text-slate-500">de {formatMXN(goal.targetCents)}</Text>
+      <Text className="text-2xl font-bold text-ink dark:text-ink-dark">
+        {formatMXN(p.savedCents)} <Text className="text-base font-normal text-ink2 dark:text-ink2-dark">de {formatMXN(goal.targetCents)}</Text>
       </Text>
-      {goal.deadline ? <Text className="text-sm text-slate-500 dark:text-slate-400">Fecha límite: {formatDate(goal.deadline)}</Text> : null}
-      {p.suggestedPerPeriodCents ? <Text className="text-sm text-slate-700 dark:text-slate-200">Sugerido: {formatMXN(p.suggestedPerPeriodCents)} por periodo.</Text> : null}
+      {goal.deadline ? <Text className="text-sm text-ink2 dark:text-ink2-dark">Fecha límite: {formatDate(goal.deadline)}</Text> : null}
+      {p.suggestedPerPeriodCents ? <Text className="text-sm text-ink2 dark:text-ink2-dark">Sugerido: {formatMXN(p.suggestedPerPeriodCents)} por periodo.</Text> : null}
       {celebrate ? (
-        <Text className="text-base font-semibold text-green-700 dark:text-green-400">{celebrate === 4 ? '🎉 ¡Cumpliste tu meta!' : `🎉 ¡Subiste al nivel ${celebrate}!`}</Text>
+        <Text className="text-base font-semibold text-positive dark:text-positive-dark">{celebrate === 4 ? '🎉 ¡Cumpliste tu meta!' : `🎉 ¡Subiste al nivel ${celebrate}!`}</Text>
       ) : null}
     </Card>
   );

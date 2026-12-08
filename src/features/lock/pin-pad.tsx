@@ -11,14 +11,30 @@ function Key({ k, onPress, bioLabel }: { k: (typeof KEYS)[number]; onPress: () =
   const a11y = k === 'del' ? 'Borrar' : k === 'bio' ? `Usar ${bioLabel}` : k;
   const digit = k !== 'del' && k !== 'bio';
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={a11y} className={`h-20 w-20 items-center justify-center rounded-full ${digit ? 'bg-slate-100 active:bg-slate-200 dark:bg-slate-800 dark:active:bg-slate-700' : ''}`}>
-      <Text className={digit ? 'text-3xl text-slate-900 dark:text-white' : 'text-sm font-medium text-brand dark:text-brand-dark'}>{label}</Text>
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={a11y}
+      className={`h-20 w-20 items-center justify-center rounded-full ${digit ? 'bg-card active:bg-fill dark:bg-card-dark dark:active:bg-fill-dark' : ''}`}>
+      <Text className={digit ? 'text-3xl text-ink dark:text-ink-dark' : 'text-sm font-medium text-brand dark:text-brand-dark'}>{label}</Text>
     </Pressable>
   );
 }
 
 /** Teclado numérico con puntos de progreso para el código (FM-22). */
-export function PinPad({ value, onChange, onBiometric, bioLabel, disabled }: { value: string; onChange: (v: string) => void; onBiometric?: () => void; bioLabel?: string | null; disabled?: boolean }) {
+export function PinPad({
+  value,
+  onChange,
+  onBiometric,
+  bioLabel,
+  disabled,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  onBiometric?: () => void;
+  bioLabel?: string | null;
+  disabled?: boolean;
+}) {
   const press = (k: (typeof KEYS)[number]) => {
     if (disabled) return;
     Haptics.selectionAsync().catch(() => undefined);

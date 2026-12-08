@@ -12,7 +12,9 @@
 | Cuentas y tarjetas del dashboard | Botón con nombre y saldo |
 | Gráficas (dona, tendencia, cubetas) | Resumen en texto de lo que muestran |
 | Bloqueo | Teclas del código con su dígito, "Borrar" y "Usar Face ID"; avisa el error y la espera |
-| Reordenar dashboard | "Subir/Bajar <tarjeta>" y "Mostrar <tarjeta>" (no depende de mantener presionado) |
+| Reordenar (dashboard, cubetas, categorías) | Control "Reordenar <nombre>, posición 2 de 8, ajustable": desliza arriba/abajo o usa las acciones Subir y Bajar (no depende de arrastrar) |
+| Mostrar u ocultar tarjeta del dashboard | "Mostrar <tarjeta>, interruptor" |
+| Borrar movimiento | Acción "Borrar" en la fila (rotor de acciones); el aviso "Movimiento borrado. Puedes deshacer." se anuncia |
 
 Para revisar a mano: Configuración → Accesibilidad → VoiceOver, y recorre Onboarding, Capturar, Tarjeta y Ajustes deslizando a la derecha. También prueba Texto más grande al máximo.
 
@@ -20,10 +22,10 @@ Para revisar a mano: Configuración → Accesibilidad → VoiceOver, y recorre O
 
 | Elemento | Antes | Ahora |
 |---|---|---|
-| Azul de marca (links, botón principal) | #208AEF, 3.5:1 | #0B6BCB, 5.3:1; texto azul en oscuro usa #4BA3F5 (6.4:1) |
+| Marca (links, botón principal) | #208AEF, 3.5:1 | FM-26: índigo #4F46E5, 6.3:1; en oscuro #9D9BFF, 6.9:1 |
 | Verde y ámbar de estado en modo claro | green-600 3.3:1, amber-600 3.2:1 | green-700 y amber-700, 5.0:1 |
 | Rojo en modo oscuro | red-600 3.5:1 | red-400, 6.2:1 |
-| Ícono del semáforo en niveles claros | Blanco, 1.5–2.8:1 | Oscuro, 6.5–11.7:1 |
+| Ícono del semáforo en niveles claros | Blanco, 1.5–2.8:1 | Anillo e ícono con tonos propios por modo, 3.4:1 mínimo (FM-26, ver DISENO.md) |
 | Chips, segmentos, links y "Quitar" | 20–36 pt de alto | 44 pt mínimo |
 
 Además: todos los campos de texto tienen etiqueta visible y nombre para VoiceOver, los títulos son encabezados (rotor), guardar/borrar/aportar se anuncian, eliminar una cuenta pide confirmación y un guardado que falla muestra un aviso.

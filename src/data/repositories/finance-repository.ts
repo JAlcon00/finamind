@@ -82,8 +82,27 @@ export function createFinanceRepository(db: DB) {
     /** Borrado suave: el movimiento deja de contar pero se conserva (RNF-08). Si era a MSI, el plan también se borra. */
     async deleteTransaction(id: string): Promise<void> {
       await db.transaction(async (t) => {
-        await t.update(s.transactions).set(softDelete()).where(and(eq(s.transactions.id, id), isNull(s.transactions.deletedAt)));
-        await t.update(s.msiPlans).set(softDelete()).where(and(eq(s.msiPlans.transactionId, id), isNull(s.msiPlans.deletedAt)));
+        await t
+          .update(s.transactions)
+          .set(softDelete())
+          .where(and(eq(s.transactions.id, id), isNull(s.transactions.deletedAt)));
+        await t
+          .update(s.msiPlans)
+          .set(softDelete())
+          .where(and(eq(s.msiPlans.transactionId, id), isNull(s.msiPlans.deletedAt)));
+      });
+    },
+
+    /** FM-26: "Deshacer" de un borrado: revive el movimiento y el plan MSI que se borraron con él. */
+    async restoreTransaction(id: string): Promise<void> {
+      await db.transaction(async (t) => {
+        const [row] = await t.select({ deletedAt: s.transactions.deletedAt }).from(s.transactions).where(eq(s.transactions.id, id));
+        if (!row?.deletedAt) return;
+        await t.update(s.transactions).set({ deletedAt: null, updatedAt: now() }).where(eq(s.transactions.id, id));
+        await t
+          .update(s.msiPlans)
+          .set({ deletedAt: null, updatedAt: now() })
+          .where(and(eq(s.msiPlans.transactionId, id), eq(s.msiPlans.deletedAt, row.deletedAt)));
       });
     },
 
@@ -93,7 +112,10 @@ export function createFinanceRepository(db: DB) {
      */
     async setMsiForTransaction(transactionId: string, plan: Omit<MsiPlan, 'id' | 'transactionId'> | null): Promise<void> {
       await db.transaction(async (t) => {
-        await t.update(s.msiPlans).set(softDelete()).where(and(eq(s.msiPlans.transactionId, transactionId), isNull(s.msiPlans.deletedAt)));
+        await t
+          .update(s.msiPlans)
+          .set(softDelete())
+          .where(and(eq(s.msiPlans.transactionId, transactionId), isNull(s.msiPlans.deletedAt)));
         if (plan) await t.insert(s.msiPlans).values({ ...plan, id: randomUUID(), transactionId });
       });
     },
@@ -117,7 +139,9 @@ export function createFinanceRepository(db: DB) {
     /** FM-17: retiro (RN-11) y si se mantiene la aportación o se recalcula. */
     async withdrawFromGoal(goalId: string, amountCents: number, date: string, accountId: string | undefined, keepContributionCents: number | null): Promise<void> {
       await db.transaction(async (t) => {
-        await t.insert(s.transactions).values({ id: randomUUID(), date, type: 'goal_withdrawal', amountCents, goalId, accountId: accountId ?? null, description: 'Retiro de meta', isRefund: false });
+        await t
+          .insert(s.transactions)
+          .values({ id: randomUUID(), date, type: 'goal_withdrawal', amountCents, goalId, accountId: accountId ?? null, description: 'Retiro de meta', isRefund: false });
         await t.update(s.goals).set({ contributionCents: keepContributionCents, updatedAt: now() }).where(eq(s.goals.id, goalId));
       });
     },
@@ -145,7 +169,10 @@ export function createFinanceRepository(db: DB) {
     },
 
     async deleteAccount(id: string): Promise<void> {
-      await db.update(s.accounts).set({ ...softDelete(), isDefault: false }).where(eq(s.accounts.id, id));
+      await db
+        .update(s.accounts)
+        .set({ ...softDelete(), isDefault: false })
+        .where(eq(s.accounts.id, id));
     },
 
     // ---------- Ingresos, gastos fijos y tarjetas ----------
@@ -186,7 +213,10 @@ export function createFinanceRepository(db: DB) {
      */
     async acceptPayoffPlan(cardId: string, totalCents: number, payments: Omit<FixedExpense, 'id'>[]): Promise<void> {
       await db.transaction(async (t) => {
-        const previous = await t.select().from(s.payoffPlans).where(and(eq(s.payoffPlans.cardId, cardId), eq(s.payoffPlans.status, 'accepted'), isNull(s.payoffPlans.deletedAt)));
+        const previous = await t
+          .select()
+          .from(s.payoffPlans)
+          .where(and(eq(s.payoffPlans.cardId, cardId), eq(s.payoffPlans.status, 'accepted'), isNull(s.payoffPlans.deletedAt)));
         for (const p of previous) {
           for (const i of p.installments) if (i.fixedExpenseId) await t.update(s.fixedExpenses).set(softDelete()).where(eq(s.fixedExpenses.id, i.fixedExpenseId));
           await t.update(s.payoffPlans).set({ status: 'cancelled', updatedAt: now() }).where(eq(s.payoffPlans.id, p.id));
@@ -202,7 +232,10 @@ export function createFinanceRepository(db: DB) {
     },
 
     async updateCard(id: string, patch: Partial<Omit<CreditCard, 'id'>>): Promise<void> {
-      await db.update(s.cards).set({ ...patch, updatedAt: now() }).where(eq(s.cards.id, id));
+      await db
+        .update(s.cards)
+        .set({ ...patch, updatedAt: now() })
+        .where(eq(s.cards.id, id));
     },
 
     // ---------- Categorías (FM-20) ----------
@@ -222,6 +255,13 @@ export function createFinanceRepository(db: DB) {
         .where(eq(s.categories.id, id));
     },
 
+    /** FM-26: guarda el orden de las categorías tal como quedó al arrastrarlas. */
+    async reorderCategories(ids: string[]): Promise<void> {
+      await db.transaction(async (t) => {
+        for (const [i, id] of ids.entries()) await t.update(s.categories).set({ sortOrder: i, updatedAt: now() }).where(eq(s.categories.id, id));
+      });
+    },
+
     // ---------- Cubetas y ajustes ----------
 
     /** Quita una cubeta extra; sus categorías vuelven a Fijos o Libre. */
@@ -232,11 +272,13 @@ export function createFinanceRepository(db: DB) {
       });
     },
 
-
     async saveBuckets(buckets: BucketConfig[], fixedCoversCommitments: boolean): Promise<void> {
       await db.transaction(async (t) => {
         for (const b of buckets) {
-          await t.insert(s.buckets).values(b).onConflictDoUpdate({ target: s.buckets.key, set: { label: b.label, pct: b.pct, priority: b.priority, enabled: b.enabled } });
+          await t
+            .insert(s.buckets)
+            .values(b)
+            .onConflictDoUpdate({ target: s.buckets.key, set: { label: b.label, pct: b.pct, priority: b.priority, enabled: b.enabled } });
         }
         await t.update(s.settings).set({ fixedCoversCommitments }).where(eq(s.settings.id, 1));
       });
