@@ -306,8 +306,8 @@ export function createFinanceRepository(db: DB) {
         for (const b of buckets) {
           await t
             .insert(s.buckets)
-            .values(b)
-            .onConflictDoUpdate({ target: s.buckets.key, set: { label: b.label, pct: b.pct, priority: b.priority, enabled: b.enabled } });
+            .values({ ...b, amountCents: b.amountCents ?? null })
+            .onConflictDoUpdate({ target: s.buckets.key, set: { label: b.label, pct: b.pct, amountCents: b.amountCents ?? null, priority: b.priority, enabled: b.enabled } });
         }
         await t.update(s.settings).set({ fixedCoversCommitments }).where(eq(s.settings.id, 1));
       });

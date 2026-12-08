@@ -7,15 +7,21 @@ import { sql } from 'drizzle-orm';
 import { index, integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 
 const timestamps = {
-  createdAt: text('created_at').notNull().default(sql`(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))`),
-  updatedAt: text('updated_at').notNull().default(sql`(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))`),
+  createdAt: text('created_at')
+    .notNull()
+    .default(sql`(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))`),
+  updatedAt: text('updated_at')
+    .notNull()
+    .default(sql`(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))`),
   deletedAt: text('deleted_at'),
 };
 
 /** Una sola fila (id = 1) con la configuración general. */
 export const settings = sqliteTable('settings', {
   id: integer('id').primaryKey(),
-  budgetPeriod: text('budget_period', { enum: ['weekly', 'semimonthly', 'monthly'] }).notNull().default('monthly'),
+  budgetPeriod: text('budget_period', { enum: ['weekly', 'semimonthly', 'monthly'] })
+    .notNull()
+    .default('monthly'),
   weekStartsOn: integer('week_starts_on').notNull().default(1),
   fixedCoversCommitments: integer('fixed_covers_commitments', { mode: 'boolean' }).notNull().default(true),
   onboardingDone: integer('onboarding_done', { mode: 'boolean' }).notNull().default(false),
@@ -84,7 +90,9 @@ export const fixedExpenses = sqliteTable('fixed_expenses', {
   id: text('id').primaryKey(),
   name: text('name').notNull(),
   amountCents: integer('amount_cents').notNull(),
-  categoryId: text('category_id').notNull().references(() => categories.id),
+  categoryId: text('category_id')
+    .notNull()
+    .references(() => categories.id),
   frequency: text('frequency', { enum: ['monthly', 'bimonthly', 'quarterly', 'semiannual', 'annual'] }).notNull(),
   anchorDate: text('anchor_date').notNull(),
   cardId: text('card_id').references(() => cards.id),
@@ -126,13 +134,17 @@ export const transactions = sqliteTable(
 /** Compras a meses sin intereses (RF-43, RN-08). */
 export const msiPlans = sqliteTable('msi_plans', {
   id: text('id').primaryKey(),
-  cardId: text('card_id').notNull().references(() => cards.id),
+  cardId: text('card_id')
+    .notNull()
+    .references(() => cards.id),
   transactionId: text('transaction_id').references(() => transactions.id),
   name: text('name').notNull(),
   totalCents: integer('total_cents').notNull(),
   months: integer('months').notNull(),
   firstDue: text('first_due').notNull(),
-  categoryId: text('category_id').notNull().references(() => categories.id),
+  categoryId: text('category_id')
+    .notNull()
+    .references(() => categories.id),
   ...timestamps,
 });
 
@@ -141,6 +153,8 @@ export const buckets = sqliteTable('buckets', {
   key: text('key').primaryKey(),
   label: text('label').notNull(),
   pct: integer('pct').notNull(),
+  /** Monto fijo por periodo en centavos; si existe, manda sobre el %. */
+  amountCents: integer('amount_cents'),
   priority: integer('priority').notNull(),
   enabled: integer('enabled', { mode: 'boolean' }).notNull().default(true),
 });
@@ -159,9 +173,13 @@ export const periodCloses = sqliteTable('period_closes', {
 /** Plan "pagar todo lo que debo" (RN-09). */
 export const payoffPlans = sqliteTable('payoff_plans', {
   id: text('id').primaryKey(),
-  cardId: text('card_id').notNull().references(() => cards.id),
+  cardId: text('card_id')
+    .notNull()
+    .references(() => cards.id),
   totalCents: integer('total_cents').notNull(),
   installments: text('installments_json', { mode: 'json' }).$type<{ date: string; amountCents: number; fixedExpenseId?: string }[]>().notNull(),
-  status: text('status', { enum: ['proposed', 'accepted', 'done', 'cancelled'] }).notNull().default('proposed'),
+  status: text('status', { enum: ['proposed', 'accepted', 'done', 'cancelled'] })
+    .notNull()
+    .default('proposed'),
   ...timestamps,
 });

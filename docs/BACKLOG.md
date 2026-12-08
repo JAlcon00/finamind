@@ -251,6 +251,15 @@ Formato Dado / Cuando / Entonces. Cada historia también cumple la Definición d
 - Dadas tarjetas guardadas antes de esta versión, entonces reciben un color estable según su id sin perder datos.
 - Débito sigue siendo una cuenta (su saldo sale de los movimientos); la apariencia vive en columnas nuevas de `accounts` y `cards`.
 
+**FM-30 Fijos en pesos** (RF-06, RF-31, RN-05)
+
+- Dado el onboarding o Ajustes → Categorías y cubetas, cuando configuro Fijos, entonces elijo "En pesos" o "En %"; en pesos capturo con el campo de monto tipo Nu.
+- Dado que capturo Fijos en pesos, entonces veo el % equivalente sobre el ingreso del periodo, y en % veo su equivalente en pesos.
+- Dado que ya registré gastos fijos, MSI o tarjetas que vencen, entonces el onboarding precarga Fijos con esa suma y en ambos lugares puedo tocar "Usar $X".
+- Dado que mis compromisos reales superan lo asignado, entonces se avisa cuánto falta, y el reparto lo avisa con el monto ("superan lo que asignaste a Fijos").
+- Dado que Fijos en pesos más las demás cubetas piden más que el ingreso, entonces no puedo guardar y se muestra el % total.
+- El monto vive en `buckets.amount_cents` (nulo = por %); el semáforo usa el % equivalente como meta de fijos.
+
 ## 6. Definición de Listo (para empezar una historia)
 
 - Tiene RF y RN enlazados, criterios de aceptación y CC estimada.

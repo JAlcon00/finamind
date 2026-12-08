@@ -22,6 +22,7 @@ describe('mapeo de filas a dominio', () => {
   });
   it('ajustes y cubetas', () => {
     expect(toPeriodSettings({ id: 1, budgetPeriod: 'weekly', weekStartsOn: 8, fixedCoversCommitments: true, onboardingDone: false, onboardingStep: 0 })).toEqual({ period: 'weekly', weekStartsOn: 1 });
-    expect(toBucket({ key: 'savings', label: 'Ahorro', pct: 20, priority: 2, enabled: true })).toMatchObject({ key: 'savings', pct: 20 });
+    expect(toBucket({ key: 'savings', label: 'Ahorro', pct: 20, amountCents: null, priority: 2, enabled: true })).toMatchObject({ key: 'savings', pct: 20, amountCents: undefined });
+    expect(toBucket({ key: 'fixed', label: 'Fijos', pct: 40, amountCents: 1200000, priority: 1, enabled: true })).toMatchObject({ amountCents: 1200000 });
   });
 });

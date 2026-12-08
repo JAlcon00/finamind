@@ -168,6 +168,11 @@ export interface BucketConfig {
   key: BucketKey;
   label: string;
   pct: number; // 0-100
+  /**
+   * Monto fijo por periodo en centavos. Si existe, manda sobre `pct` y el % se calcula
+   * contra el ingreso del periodo (p. ej. "mis fijos suman $12,000").
+   */
+  amountCents?: Cents;
   /** 1 = se atiende primero. */
   priority: number;
   enabled: boolean;
