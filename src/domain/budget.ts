@@ -3,6 +3,7 @@ import { inRange } from './dates';
 import { fixedReserveForPeriod } from './fixed-expenses';
 import { periodIncome } from './income';
 import { formatMXN, sum } from './money';
+import { allFixedExpenses } from './msi';
 import { bucketSpending } from './spending';
 import type { BucketConfig, BucketKey, DateRange, FinanceState, ISODate } from './types';
 
@@ -37,9 +38,9 @@ export function cardPaymentsDue(state: FinanceState, range: DateRange, today: IS
   );
 }
 
-/** Compromisos fijos del periodo: reserva de gastos fijos + pagos de tarjeta que vencen en él. */
+/** Compromisos fijos del periodo: reserva de gastos fijos y mensualidades MSI + pagos de tarjeta que vencen en él. */
 export function fixedCommitments(state: FinanceState, range: DateRange, today: ISODate): number {
-  return fixedReserveForPeriod(state.fixedExpenses, range, state.settings) + cardPaymentsDue(state, range, today);
+  return fixedReserveForPeriod(allFixedExpenses(state), range, state.settings) + cardPaymentsDue(state, range, today);
 }
 
 export function enabledBuckets(buckets: BucketConfig[]): BucketConfig[] {

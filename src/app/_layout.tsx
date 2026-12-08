@@ -60,6 +60,9 @@ export default function RootLayout() {
           <Stack.Screen name="meta-nueva" options={{ ...modal, title: 'Nueva meta' }} />
           <Stack.Screen name="meta/[id]" options={{ ...modal, title: 'Meta' }} />
           <Stack.Screen name="cuenta-nueva" options={{ ...modal, title: 'Nueva cuenta' }} />
+          <Stack.Screen name="tarjeta-nueva" options={{ ...modal, title: 'Nueva tarjeta' }} />
+          <Stack.Screen name="tarjeta/[id]" options={{ ...modal, title: 'Tarjeta' }} />
+          <Stack.Screen name="pagar-todo/[cardId]" options={{ ...modal, title: 'Pagar todo' }} />
         </Stack.Protected>
       </Stack>
     </ThemeProvider>

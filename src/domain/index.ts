@@ -11,6 +11,8 @@ export * from './health';
 export * from './income';
 export * from './money';
 export * from './movements';
+export * from './msi';
+export * from './payoff';
 export * from './period';
 export * from './schedule';
 export * from './spending';

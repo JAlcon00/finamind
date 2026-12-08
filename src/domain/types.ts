@@ -94,6 +94,20 @@ export interface CreditCard {
   minPaymentCents?: Cents;
 }
 
+/** Compra a meses sin intereses (RF-43). */
+export interface MsiPlan {
+  id: string;
+  cardId: string;
+  /** Movimiento de la compra (cuenta completa en su categoría el día de la compra). */
+  transactionId?: string;
+  name: string;
+  totalCents: Cents;
+  months: number;
+  /** Fecha límite de pago de la primera mensualidad (siguiente corte, RN-08). */
+  firstDue: ISODate;
+  categoryId: string;
+}
+
 export type TxType = 'expense' | 'income' | 'saving' | 'goal_withdrawal' | 'card_payment';
 
 export interface Transaction {
@@ -149,6 +163,7 @@ export interface FinanceState {
   fixedExpenses: FixedExpense[];
   accounts: Account[];
   cards: CreditCard[];
+  msiPlans: MsiPlan[];
   transactions: Transaction[];
   goals: Goal[];
   budget: BudgetSettings;

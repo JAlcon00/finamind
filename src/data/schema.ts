@@ -110,6 +110,19 @@ export const transactions = sqliteTable(
   (t) => [index('transactions_date_idx').on(t.date), index('transactions_card_idx').on(t.cardId)],
 );
 
+/** Compras a meses sin intereses (RF-43, RN-08). */
+export const msiPlans = sqliteTable('msi_plans', {
+  id: text('id').primaryKey(),
+  cardId: text('card_id').notNull().references(() => cards.id),
+  transactionId: text('transaction_id').references(() => transactions.id),
+  name: text('name').notNull(),
+  totalCents: integer('total_cents').notNull(),
+  months: integer('months').notNull(),
+  firstDue: text('first_due').notNull(),
+  categoryId: text('category_id').notNull().references(() => categories.id),
+  ...timestamps,
+});
+
 /** Cubetas con % y prioridad. Libre no se guarda: siempre es el residual. */
 export const buckets = sqliteTable('buckets', {
   key: text('key').primaryKey(),
@@ -135,7 +148,7 @@ export const payoffPlans = sqliteTable('payoff_plans', {
   id: text('id').primaryKey(),
   cardId: text('card_id').notNull().references(() => cards.id),
   totalCents: integer('total_cents').notNull(),
-  installments: text('installments_json', { mode: 'json' }).$type<{ date: string; amountCents: number }[]>().notNull(),
+  installments: text('installments_json', { mode: 'json' }).$type<{ date: string; amountCents: number; fixedExpenseId?: string }[]>().notNull(),
   status: text('status', { enum: ['proposed', 'accepted', 'done', 'cancelled'] }).notNull().default('proposed'),
   ...timestamps,
 });
