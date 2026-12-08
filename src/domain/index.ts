@@ -20,3 +20,4 @@ export * from './period-close';
 export * from './schedule';
 export * from './spending';
 export * from './types';
+export * from './lock';

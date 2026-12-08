@@ -38,7 +38,14 @@
       "expo-sqlite",
       "@react-native-community/datetimepicker",
       "expo-notifications",
-      "expo-sharing"
+      "expo-sharing",
+      "expo-secure-store",
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "FinaMind usa Face ID para proteger tus finanzas."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

@@ -5,6 +5,7 @@ import { AccountsCard } from '@/components/accounts-card';
 import { PrimaryButton } from '@/components/form';
 import { Card, CardTitle, Screen } from '@/components/screen';
 import { pickBackup, restoreBackup, shareBackup } from '@/services/backup';
+import { authenticateBiometric, biometricLabel, clearPin } from '@/services/lock';
 import { clearReminders, requestReminderPermission } from '@/services/reminders';
 import { useFinance } from '@/state/finance-store';
 import { usePreferences, type ThemePreference } from '@/state/preferences-store';
@@ -21,6 +22,20 @@ export default function SettingsScreen() {
   const remindersOn = usePreferences((p) => p.reminders);
   const setReminders = usePreferences((p) => p.setReminders);
   const state = useFinance((f) => f.state);
+  const lockOn = usePreferences((p) => p.lock);
+  const setLock = usePreferences((p) => p.setLock);
+
+  // FM-22: activar pide crear el código; desactivar pide Face ID para que nadie más lo apague.
+  const toggleLock = async (on: boolean) => {
+    if (on) {
+      router.push('/bloqueo');
+      return;
+    }
+    const bio = await biometricLabel().catch(() => null);
+    if (bio && !(await authenticateBiometric().catch(() => false))) return;
+    setLock(false);
+    await clearPin();
+  };
 
   const toggleReminders = async (on: boolean) => {
     if (!on) {
@@ -98,6 +113,13 @@ export default function SettingsScreen() {
         <View className="flex-row items-center justify-between">
           <Text className="flex-1 pr-3 text-sm text-slate-700 dark:text-slate-200">Días de pago, gastos fijos, un día antes del corte y la fecha límite de tus tarjetas, a las 9:00.</Text>
           <Switch value={remindersOn} onValueChange={toggleReminders} accessibilityLabel="Recordatorios de pagos" />
+        </View>
+      </Card>
+      <Card>
+        <CardTitle>Bloqueo</CardTitle>
+        <View className="flex-row items-center justify-between">
+          <Text className="flex-1 pr-3 text-sm text-slate-700 dark:text-slate-200">Pedir Face ID o un código de 4 dígitos al abrir FinaMind.</Text>
+          <Switch value={lockOn} onValueChange={toggleLock} accessibilityLabel="Bloqueo con Face ID o código" />
         </View>
       </Card>
       <AccountsCard state={state} onPressAccount={accountMenu} />
