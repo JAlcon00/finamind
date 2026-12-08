@@ -18,7 +18,13 @@ export default function PeriodCloseScreen() {
 
   const close = async (destination: 'savings' | 'free') => {
     const goal = goalId === 'none' ? undefined : goalId;
-    const base = { periodStart: pending.range.start, periodEnd: pending.range.end, leftoverCents: pending.leftoverCents, destination, goalId: destination === 'savings' ? goal : undefined };
+    const base = {
+      periodStart: pending.range.start,
+      periodEnd: pending.range.end,
+      leftoverCents: pending.leftoverCents,
+      destination,
+      goalId: destination === 'savings' ? goal : undefined,
+    };
     await mutate((r) => r.closePeriod(base, destination === 'savings' ? closeToSavingsTx(pending, goal) : null));
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     router.back();
@@ -34,11 +40,11 @@ export default function PeriodCloseScreen() {
         </>
       }>
       <Card className="gap-2">
-        <Text className="text-base text-slate-600 dark:text-slate-300">
+        <Text className="text-base text-ink2 dark:text-ink2-dark">
           Del {formatDate(pending.range.start)} al {formatDate(pending.range.end)} te sobraron
         </Text>
-        <Text className="text-4xl font-bold text-green-700 dark:text-green-400">{formatMXN(pending.leftoverCents)}</Text>
-        <Text className="text-base text-slate-600 dark:text-slate-300">de Libre. ¿Lo mando a Ahorro o lo dejo en Libre para este periodo?</Text>
+        <Text className="text-4xl font-bold text-positive dark:text-positive-dark">{formatMXN(pending.leftoverCents)}</Text>
+        <Text className="text-base text-ink2 dark:text-ink2-dark">de Libre. ¿Lo mando a Ahorro o lo dejo en Libre para este periodo?</Text>
       </Card>
       {state.goals.length ? (
         <Field label="Si va a Ahorro, ¿a qué meta?">

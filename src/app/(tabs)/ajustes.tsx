@@ -1,14 +1,16 @@
 import { router } from 'expo-router';
-import { Alert, Pressable, Switch, Text, View } from 'react-native';
+import { Alert, Switch, Text, View } from 'react-native';
 
 import { AccountsCard } from '@/components/accounts-card';
-import { PrimaryButton } from '@/components/form';
-import { Card, CardTitle, Screen } from '@/components/screen';
+import { Segmented } from '@/components/form';
+import { Screen } from '@/components/screen';
+import { SettingsGroup, SettingsRow } from '@/components/settings-row';
 import { pickBackup, restoreBackup, shareBackup } from '@/services/backup';
 import { authenticateBiometric, biometricLabel, clearPin } from '@/services/lock';
 import { clearReminders, requestReminderPermission } from '@/services/reminders';
 import { useFinance } from '@/state/finance-store';
 import { usePreferences, type ThemePreference } from '@/state/preferences-store';
+import { tiles } from '@/theme/colors';
 
 const OPTIONS: { value: ThemePreference; label: string }[] = [
   { value: 'light', label: 'Claro' },
@@ -60,22 +62,26 @@ export default function SettingsScreen() {
       return;
     }
     const { backup } = res;
-    Alert.alert('Importar respaldo', `Se reemplazarán todos tus datos por los del respaldo del ${backup.exportedAt.slice(0, 10)} (${backup.data.transactions.length} movimientos).`, [
-      { text: 'Cancelar', style: 'cancel' },
-      {
-        text: 'Importar',
-        style: 'destructive',
-        onPress: async () => {
-          try {
-            await restoreBackup(backup);
-            await reload();
-            Alert.alert('Listo', 'Tus datos se restauraron.');
-          } catch (e) {
-            Alert.alert('No se pudo importar', `${(e as Error).message} Tus datos actuales no cambiaron.`);
-          }
+    Alert.alert(
+      'Importar respaldo',
+      `Se reemplazarán todos tus datos por los del respaldo del ${backup.exportedAt.slice(0, 10)} (${backup.data.transactions.length} movimientos).`,
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Importar',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await restoreBackup(backup);
+              await reload();
+              Alert.alert('Listo', 'Tus datos se restauraron.');
+            } catch (e) {
+              Alert.alert('No se pudo importar', `${(e as Error).message} Tus datos actuales no cambiaron.`);
+            }
+          },
         },
-      },
-    ]);
+      ],
+    );
   };
 
   // FM-25: eliminar una cuenta pide confirmación; sus movimientos se conservan.
@@ -97,52 +103,46 @@ export default function SettingsScreen() {
 
   return (
     <Screen title="Ajustes">
-      <Card>
-        <CardTitle>Apariencia</CardTitle>
-        <View className="flex-row rounded-xl bg-slate-100 p-1 dark:bg-slate-800" accessibilityRole="radiogroup">
-          {OPTIONS.map((o) => {
-            const selected = theme === o.value;
-            return (
-              <Pressable
-                key={o.value}
-                onPress={() => setTheme(o.value)}
-                accessibilityRole="radio"
-                accessibilityState={{ selected }}
-                className={`flex-1 items-center rounded-lg py-2 ${selected ? 'bg-white dark:bg-slate-600' : ''}`}>
-                <Text className={`text-sm ${selected ? 'font-semibold text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-300'}`}>{o.label}</Text>
-              </Pressable>
-            );
-          })}
+      <SettingsGroup title="Apariencia">
+        <View className="p-3">
+          <Segmented options={OPTIONS} value={theme} onChange={setTheme} />
         </View>
-      </Card>
-      <Card>
-        <CardTitle>Recordatorios</CardTitle>
-        <View className="flex-row items-center justify-between">
-          <Text className="flex-1 pr-3 text-sm text-slate-700 dark:text-slate-200">Días de pago, gastos fijos, un día antes del corte y la fecha límite de tus tarjetas, a las 9:00.</Text>
-          <Switch value={remindersOn} onValueChange={toggleReminders} accessibilityLabel="Recordatorios de pagos" />
-        </View>
-      </Card>
-      <Card>
-        <CardTitle>Bloqueo</CardTitle>
-        <View className="flex-row items-center justify-between">
-          <Text className="flex-1 pr-3 text-sm text-slate-700 dark:text-slate-200">Pedir Face ID o un código de 4 dígitos al abrir FinaMind.</Text>
-          <Switch value={lockOn} onValueChange={toggleLock} accessibilityLabel="Bloqueo con Face ID o código" />
-        </View>
-      </Card>
+      </SettingsGroup>
+      <SettingsGroup title="Avisos y seguridad">
+        <SettingsRow
+          icon="bell.badge.fill"
+          tint={tiles.red}
+          label="Recordatorios"
+          detail="Pagos, gastos fijos, corte y fecha límite, a las 9:00"
+          accessory={<Switch value={remindersOn} onValueChange={toggleReminders} accessibilityLabel="Recordatorios de pagos" />}
+        />
+        <SettingsRow
+          icon="faceid"
+          tint={tiles.green}
+          label="Bloqueo"
+          detail="Face ID o código de 4 dígitos al abrir"
+          accessory={<Switch value={lockOn} onValueChange={toggleLock} accessibilityLabel="Bloqueo con Face ID o código" />}
+          last
+        />
+      </SettingsGroup>
       <AccountsCard state={state} onPressAccount={accountMenu} />
-      <PrimaryButton label="Nueva cuenta" tone="plain" onPress={() => router.push('/cuenta-nueva')} />
-      <PrimaryButton label="Nueva tarjeta" tone="plain" onPress={() => router.push('/tarjeta-nueva')} />
-      <PrimaryButton label="Categorías y cubetas" tone="plain" onPress={() => router.push('/categorias')} />
-      <Card className="gap-3">
-        <CardTitle>Respaldo</CardTitle>
-        <Text className="text-sm text-slate-600 dark:text-slate-300">Tus datos solo viven en este teléfono. Exporta un respaldo de vez en cuando y guárdalo en Archivos o iCloud Drive.</Text>
-        <PrimaryButton label="Exportar respaldo" tone="plain" onPress={exportBackup} />
-        <PrimaryButton label="Importar respaldo" tone="plain" onPress={importBackup} />
-      </Card>
-      <Card>
-        <CardTitle>Acerca de</CardTitle>
-        <Text className="text-sm text-slate-600 dark:text-slate-300">FinaMind 1.0.0 · tus datos viven solo en este teléfono.</Text>
-      </Card>
+      <SettingsGroup title="Tu dinero">
+        <SettingsRow icon="building.columns.fill" tint={tiles.blue} label="Nueva cuenta" onPress={() => router.push('/cuenta-nueva')} />
+        <SettingsRow icon="creditcard.fill" tint={tiles.orange} label="Nueva tarjeta" onPress={() => router.push('/tarjeta-nueva')} />
+        <SettingsRow
+          icon="square.grid.2x2.fill"
+          tint={tiles.purple}
+          label="Categorías y cubetas"
+          detail="Ordena, crea y ajusta porcentajes"
+          onPress={() => router.push('/categorias')}
+          last
+        />
+      </SettingsGroup>
+      <SettingsGroup title="Respaldo" footer="Tus datos solo viven en este teléfono. Exporta un respaldo de vez en cuando y guárdalo en Archivos o iCloud Drive.">
+        <SettingsRow icon="square.and.arrow.up" tint={tiles.blue} label="Exportar respaldo" onPress={exportBackup} />
+        <SettingsRow icon="square.and.arrow.down" tint={tiles.teal} label="Importar respaldo" onPress={importBackup} last />
+      </SettingsGroup>
+      <Text className="pb-4 text-center text-[13px] text-ink2 dark:text-ink2-dark">FinaMind 1.0.0 · tus datos viven solo en este teléfono.</Text>
     </Screen>
   );
 }

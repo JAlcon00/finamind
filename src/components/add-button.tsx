@@ -1,19 +1,26 @@
 import { router } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
-import { Pressable } from 'react-native';
 
+import { haptic } from '@/services/haptics';
 import { usePalette } from '@/theme/use-theme-sync';
 
-/** Botón "+" para capturar un movimiento (RF-20). */
+import { PressableScale } from './pressable-scale';
+
+/** Botón "+" para capturar un movimiento (RF-20). Es la acción principal: acento lleno y respuesta táctil. */
 export function AddMovementButton() {
   const colors = usePalette();
   return (
-    <Pressable
-      onPress={() => router.push('/movimiento')}
+    <PressableScale
+      scaleTo={0.9}
+      onPress={() => {
+        haptic.tap();
+        router.push('/movimiento');
+      }}
       accessibilityRole="button"
       accessibilityLabel="Capturar movimiento"
-      className="h-11 w-11 items-center justify-center rounded-full bg-brand active:opacity-80 dark:bg-brand-dark">
-      <SymbolView name="plus" tintColor={colors.onTint} size={20} weight="bold" />
-    </Pressable>
+      className="h-11 w-11 items-center justify-center rounded-full bg-brand dark:bg-brand-dark"
+      style={{ shadowColor: '#064E3B', shadowOpacity: 0.35, shadowRadius: 8, shadowOffset: { width: 0, height: 4 } }}>
+      <SymbolView name="plus" tintColor={colors.onBrand} size={20} weight="bold" />
+    </PressableScale>
   );
 }

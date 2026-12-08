@@ -1,28 +1,31 @@
-/** Colores que necesitan valores en JS (íconos, barras de pestañas). El resto va en clases de NativeWind. */
+import tokens from './tokens.json';
+
+/**
+ * Colores que necesitan valores en JS (íconos, gráficas, barras de pestañas).
+ * Misma fuente que las clases de NativeWind: `src/theme/tokens.json`.
+ */
 export const palette = {
-  light: {
-    text: '#0f172a',
-    muted: '#64748b',
-    background: '#F5F7F5',
-    card: '#ffffff',
-    tint: '#064E3B',
-    onTint: '#ffffff',
-    // FM-26: un color fijo por cubeta, en todas las pantallas (≥3:1 contra la pista de la barra).
-    buckets: { fixed: '#102D40', savings: '#064E3B', free: '#9A7F45', other: '#475569' },
-    positive: '#15803D',
-    negative: '#B91C1C',
-    neutral: '#64748B',
-  },
-  dark: {
-    text: '#f8fafc',
-    muted: '#94a3b8',
-    background: '#000000',
-    card: '#1c1c1e',
-    tint: '#34D399',
-    onTint: '#022C22',
-    buckets: { fixed: '#8FB3CC', savings: '#34D399', free: '#D4BC8A', other: '#94a3b8' },
-    positive: '#4ade80',
-    negative: '#f87171',
-    neutral: '#94a3b8',
-  },
+  light: { ...tokens.light, text: tokens.light.ink, muted: tokens.light.ink2, background: tokens.light.canvas, tint: tokens.light.brand },
+  dark: { ...tokens.dark, text: tokens.dark.ink, muted: tokens.dark.ink2, background: tokens.dark.canvas, tint: tokens.dark.brand },
 } as const;
+
+export type Palette = (typeof palette)['light'] | (typeof palette)['dark'];
+
+/**
+ * Barras de cubetas: cada cubeta tiene su color fijo (Fijos petróleo, Ahorro esmeralda, Libre dorado; docs/IDENTIDAD.md),
+ * con un degradado sutil del mismo tono. Excedido va en negativo.
+ */
+export const bucketGradient = (key: string, over: boolean, dark: boolean): [string, string] => {
+  const g = tokens.buckets[dark ? 'dark' : 'light'] as Record<string, string[]>;
+  const pair = over ? g.over : (g[key] ?? g.extra);
+  return [pair[0], pair[1]];
+};
+
+/** Fondos de los íconos de Ajustes (decorativos: el texto de la fila lleva el significado). */
+export const tiles = tokens.tiles;
+
+/** Tarjeta principal "Libre para gastar hoy": esmeralda → petróleo; blanco 9.7:1 y dorado 5.3:1 en todo el degradado. */
+export const hero = tokens.hero;
+
+/** Semáforo con al menos 3:1 sobre la tarjeta en cada modo (los colores del dominio son de referencia). */
+export const healthColor = (key: string, dark: boolean): string => (tokens.health[dark ? 'dark' : 'light'] as Record<string, string>)[key] ?? '#8E8E93';

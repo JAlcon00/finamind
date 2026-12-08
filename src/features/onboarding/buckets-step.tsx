@@ -49,7 +49,7 @@ export function BucketsStep({ next }: StepProps) {
       </SubForm>
       <SubForm title="Ahorro">
         <View className="flex-row items-center justify-between">
-          <Text className="text-base text-slate-700 dark:text-slate-200">Activado</Text>
+          <Text className="text-base text-ink2 dark:text-ink2-dark">Activado</Text>
           <Switch value={savingsOn} onValueChange={setSavingsOn} />
         </View>
         {savingsOn ? <Stepper value={savingsPct} onChange={setSavingsPct} min={0} max={100} step={5} suffix="%" label="Porcentaje para ahorro" /> : null}

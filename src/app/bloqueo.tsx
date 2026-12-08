@@ -44,9 +44,9 @@ export default function SetupLockScreen() {
   };
 
   return (
-    <View className="flex-1 items-center justify-center gap-6 bg-white px-6 dark:bg-black">
-      <Text className="text-xl font-semibold text-slate-900 dark:text-white">{first === null ? 'Crea un código de 4 dígitos' : 'Confírmalo'}</Text>
-      <Text className="text-center text-sm text-slate-500 dark:text-slate-400" accessibilityLiveRegion="polite">
+    <View className="flex-1 items-center justify-center gap-6 bg-canvas px-6 dark:bg-canvas-dark">
+      <Text className="text-xl font-semibold text-ink dark:text-ink-dark">{first === null ? 'Crea un código de 4 dígitos' : 'Confírmalo'}</Text>
+      <Text className="text-center text-sm text-ink2 dark:text-ink2-dark" accessibilityLiveRegion="polite">
         {msg || 'Lo usarás si Face ID falla. Si lo olvidas, solo podrás entrar con Face ID.'}
       </Text>
       <PinPad value={pin} onChange={onChange} />

@@ -14,7 +14,7 @@ export function CategoryDonut({ byCategory, top5 }: { byCategory: CategorySpendi
     return (
       <Card>
         <CardTitle>¿En qué gastas?</CardTitle>
-        <Text className="text-sm text-slate-500 dark:text-slate-400">Aún no hay gastos en este periodo.</Text>
+        <Text className="text-sm text-ink2 dark:text-ink2-dark">Aún no hay gastos en este periodo.</Text>
       </Card>
     );
   }
@@ -30,8 +30,8 @@ export function CategoryDonut({ byCategory, top5 }: { byCategory: CategorySpendi
           innerCircleColor={colors.card}
           centerLabelComponent={() => (
             <View className="items-center">
-              <Text className="text-xs text-slate-500 dark:text-slate-400">Gastado</Text>
-              <Text className="text-base font-bold text-slate-900 dark:text-slate-50">{formatMXN(total)}</Text>
+              <Text className="text-xs text-ink2 dark:text-ink2-dark">Gastado</Text>
+              <Text className="text-base font-bold text-ink dark:text-ink-dark">{formatMXN(total)}</Text>
             </View>
           )}
         />
@@ -41,11 +41,11 @@ export function CategoryDonut({ byCategory, top5 }: { byCategory: CategorySpendi
           <View key={c.categoryId} className="flex-row items-center justify-between" accessible accessibilityLabel={`${i + 1}. ${c.name}: ${formatMXN(c.amountCents)}`}>
             <View className="flex-row items-center gap-2">
               <View className="h-3 w-3 rounded-full" style={{ backgroundColor: c.color }} />
-              <Text className="text-sm text-slate-900 dark:text-slate-50">
+              <Text className="text-sm text-ink dark:text-ink-dark">
                 {i + 1}. {c.name}
               </Text>
             </View>
-            <Text className="text-sm font-medium tabular-nums text-slate-900 dark:text-slate-50">
+            <Text className="text-sm font-medium text-ink dark:text-ink-dark">
               {formatMXN(c.amountCents)} · {Math.round((c.amountCents / total) * 100)}%
             </Text>
           </View>

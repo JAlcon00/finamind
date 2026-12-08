@@ -41,8 +41,8 @@ export default function NewAccountScreen() {
       <Field label="Saldo actual">
         <MoneyField value={balance} onChange={setBalance} accessibilityLabel="Saldo inicial" />
       </Field>
-      <View className="flex-row items-center justify-between rounded-xl bg-white px-4 py-3 dark:bg-[#1c1c1e]">
-        <Text className="text-base text-slate-900 dark:text-slate-50">Usar por defecto al capturar</Text>
+      <View className="flex-row items-center justify-between rounded-xl bg-card px-4 py-3 dark:bg-card-dark">
+        <Text className="text-base text-ink dark:text-ink-dark">Usar por defecto al capturar</Text>
         <Switch value={isDefault} onValueChange={setIsDefault} />
       </View>
     </FormScreen>

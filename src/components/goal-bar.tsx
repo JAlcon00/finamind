@@ -27,7 +27,7 @@ export function GoalBar({ pct, level, color }: { pct: number; level: number; col
 
   return (
     <View className="gap-2" accessible accessibilityLabel={`Avance ${Math.round(pct * 100)}%, ${LEVEL_NAMES[level]}`}>
-      <View className="h-4 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
+      <View className="h-4 overflow-hidden rounded-full bg-fill dark:bg-fill-dark">
         <Animated.View className="h-4 rounded-full" style={[{ backgroundColor: color }, fill]} />
         {[1, 2, 3].map((i) => (
           <View key={i} className="absolute h-4 w-0.5 bg-white/70 dark:bg-black/50" style={{ left: `${(i / GOAL_LEVELS) * 100}%` }} />
@@ -41,7 +41,7 @@ export function GoalBar({ pct, level, color }: { pct: number; level: number; col
             </Text>
           ))}
         </Animated.View>
-        <Text className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+        <Text className="text-sm font-semibold text-ink2 dark:text-ink2-dark">
           {LEVEL_NAMES[level]} · {Math.round(pct * 100)}%
         </Text>
       </View>

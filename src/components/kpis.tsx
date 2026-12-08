@@ -1,26 +1,51 @@
+import { LinearGradient } from 'expo-linear-gradient';
+import { SymbolView, type SFSymbol } from 'expo-symbols';
 import { Text, View } from 'react-native';
 
 import { formatMXN, type Dashboard } from '@/domain';
+import { useCountUp } from '@/hooks/use-count-up';
+import { hero } from '@/theme/colors';
+import { usePalette } from '@/theme/use-theme-sync';
 
-function Kpi({ label, cents, tone }: { label: string; cents: number; tone?: string }) {
+function Kpi({ label, cents, icon, tone }: { label: string; cents: number; icon: SFSymbol; tone: string }) {
+  const shown = useCountUp(cents);
   return (
-    <View className="min-w-[46%] flex-1 rounded-2xl bg-white p-4 dark:bg-[#1c1c1e]" accessible accessibilityLabel={`${label}: ${formatMXN(cents)}`}>
-      <Text className="text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">{label}</Text>
-      <Text className={`mt-1 text-xl font-bold tabular-nums ${tone ?? 'text-slate-900 dark:text-slate-50'}`} adjustsFontSizeToFit numberOfLines={1}>
-        {formatMXN(cents)}
+    <View className="flex-1 gap-1.5 rounded-3xl bg-card p-3.5 dark:bg-card-dark" accessible accessibilityLabel={`${label}: ${formatMXN(cents)}`}>
+      <View className="flex-row items-center gap-1.5">
+        <SymbolView name={icon} tintColor={tone} size={13} weight="semibold" />
+        <Text className="text-[13px] font-medium text-ink2 dark:text-ink2-dark">{label}</Text>
+      </View>
+      <Text className="text-[17px] font-bold tabular-nums text-ink dark:text-ink-dark" adjustsFontSizeToFit numberOfLines={1}>
+        {formatMXN(shown)}
       </Text>
     </View>
   );
 }
 
-/** RF-60: ingreso, gasto, ahorro y libre disponible hoy. */
+/** RF-60: lo que puedes gastar hoy es lo primero que ves; ingreso, gasto y ahorro lo acompañan. */
 export function Kpis({ d }: { d: Dashboard }) {
+  const colors = usePalette();
+  const free = useCountUp(d.freeAvailableCents);
   return (
-    <View className="flex-row flex-wrap gap-3">
-      <Kpi label="Libre hoy" cents={d.freeAvailableCents} tone="text-gold-text dark:text-gold-light" />
-      <Kpi label="Ingreso" cents={d.incomeCents} />
-      <Kpi label="Gasto" cents={d.totals.expenseCents} />
-      <Kpi label="Ahorro" cents={d.totals.savingCents} tone="text-brand dark:text-brand-dark" />
+    <View className="gap-3">
+      <View className="overflow-hidden rounded-3xl" accessible accessibilityLabel={`Libre para gastar hoy: ${formatMXN(d.freeAvailableCents)}`}>
+        <LinearGradient colors={[hero.from, hero.to]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ padding: 20, gap: 4 }}>
+          <View className="flex-row items-center gap-1.5">
+            <SymbolView name="sparkles" tintColor={hero.label} size={14} weight="semibold" />
+            <Text className="text-[15px] font-medium" style={{ color: hero.label }}>
+              Libre para gastar hoy
+            </Text>
+          </View>
+          <Text className="text-[40px] font-bold leading-[48px] tracking-tight text-white tabular-nums" adjustsFontSizeToFit numberOfLines={1}>
+            {formatMXN(free)}
+          </Text>
+        </LinearGradient>
+      </View>
+      <View className="flex-row gap-3">
+        <Kpi label="Ingreso" cents={d.incomeCents} icon="arrow.down.circle.fill" tone={colors.income} />
+        <Kpi label="Gasto" cents={d.totals.expenseCents} icon="arrow.up.circle.fill" tone={colors.expense} />
+        <Kpi label="Ahorro" cents={d.totals.savingCents} icon="leaf.fill" tone={colors.brand} />
+      </View>
     </View>
   );
 }

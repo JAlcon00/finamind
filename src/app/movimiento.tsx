@@ -46,7 +46,18 @@ function initialPayWith(state: FinanceState, tx?: Transaction): PayWith | undefi
 }
 
 function initialForm(state: FinanceState, tx?: Transaction): Form {
-  if (!tx) return { kind: 'expense', amount: '', payWith: initialPayWith(state), incomeId: 'variable', cardId: state.cards[0]?.id, isRefund: false, date: todayISO(), note: '', msiMonths: null };
+  if (!tx)
+    return {
+      kind: 'expense',
+      amount: '',
+      payWith: initialPayWith(state),
+      incomeId: 'variable',
+      cardId: state.cards[0]?.id,
+      isRefund: false,
+      date: todayISO(),
+      note: '',
+      msiMonths: null,
+    };
   return {
     kind: tx.type as Kind,
     amount: moneyText(tx.amountCents),
@@ -103,14 +114,19 @@ function ExpenseFields({ f, set, state }: { f: Form; set: SetForm; state: Financ
   return (
     <>
       <Field label="Categoría">
-        <Chips options={categories.map((c) => ({ value: c.id, label: c.name }))} value={f.categoryId} onChange={(categoryId) => set({ categoryId })} colors={Object.fromEntries(categories.map((c) => [c.id, c.color]))} />
+        <Chips
+          options={categories.map((c) => ({ value: c.id, label: c.name }))}
+          value={f.categoryId}
+          onChange={(categoryId) => set({ categoryId })}
+          colors={Object.fromEntries(categories.map((c) => [c.id, c.color]))}
+        />
       </Field>
       <Field label="Pagar con" hint={f.payWith?.startsWith('card:') ? 'Cuenta en su categoría, pero no descuenta de Libre: se paga al pagar la tarjeta.' : undefined}>
         <Chips options={[...accountOptions(state), ...cards]} value={f.payWith} onChange={(payWith) => set({ payWith })} />
       </Field>
       {f.payWith?.startsWith('card:') && !f.isRefund ? <MsiFields f={f} set={set} state={state} /> : null}
-      <View className="flex-row items-center justify-between rounded-xl bg-white px-4 py-3 dark:bg-[#1c1c1e]">
-        <Text className="text-base text-slate-900 dark:text-slate-50">Es devolución o reembolso</Text>
+      <View className="flex-row items-center justify-between rounded-xl bg-card px-4 py-3 dark:bg-card-dark">
+        <Text className="text-base text-ink dark:text-ink-dark">Es devolución o reembolso</Text>
         <Switch value={f.isRefund} onValueChange={(isRefund) => set({ isRefund })} />
       </View>
     </>
@@ -123,14 +139,14 @@ function MsiFields({ f, set, state }: { f: Form; set: SetForm; state: FinanceSta
   const plan = cents ? msiPlanFor(f, cents, state) : null;
   const list = plan ? msiInstallments(plan) : [];
   return (
-    <View className="gap-2 rounded-xl bg-white px-4 py-3 dark:bg-[#1c1c1e]">
+    <View className="gap-2 rounded-xl bg-card px-4 py-3 dark:bg-card-dark">
       <View className="flex-row items-center justify-between">
-        <Text className="text-base text-slate-900 dark:text-slate-50">¿A meses sin intereses?</Text>
+        <Text className="text-base text-ink dark:text-ink-dark">¿A meses sin intereses?</Text>
         <Switch value={f.msiMonths !== null} onValueChange={(on) => set({ msiMonths: on ? 3 : null })} />
       </View>
       {f.msiMonths !== null ? <Chips options={MSI_MONTHS} value={String(f.msiMonths)} onChange={(m) => set({ msiMonths: Number(m) })} /> : null}
       {list.length ? (
-        <Text className="text-sm text-slate-500 dark:text-slate-400">
+        <Text className="text-sm text-ink2 dark:text-ink2-dark">
           {list.length} pagos de {formatMXN(list[0].amountCents)} desde el {list[0].date.split('-').reverse().join('/')}. Se agendan como gasto fijo de la tarjeta.
         </Text>
       ) : null}
@@ -142,7 +158,11 @@ function IncomeFields({ f, set, state }: { f: Form; set: SetForm; state: Finance
   return (
     <>
       <Field label="Tipo de ingreso" hint="Variable: aguinaldo, PTU, prima, extras. Se suma al periodo cuando llega.">
-        <Chips options={[{ value: 'variable', label: 'Variable' }, ...state.incomes.map((i) => ({ value: i.id, label: i.name }))]} value={f.incomeId} onChange={(incomeId) => set({ incomeId })} />
+        <Chips
+          options={[{ value: 'variable', label: 'Variable' }, ...state.incomes.map((i) => ({ value: i.id, label: i.name }))]}
+          value={f.incomeId}
+          onChange={(incomeId) => set({ incomeId })}
+        />
       </Field>
       <Field label="A la cuenta">
         <Chips options={accountOptions(state)} value={f.payWith} onChange={(payWith) => set({ payWith })} />
@@ -158,7 +178,7 @@ function CardPaymentFields({ f, set, state }: { f: Form; set: SetForm; state: Fi
         {state.cards.length ? (
           <Chips options={state.cards.map((c) => ({ value: c.id, label: c.name }))} value={f.cardId} onChange={(cardId) => set({ cardId })} />
         ) : (
-          <Text className="text-sm text-slate-500">Aún no tienes tarjetas registradas.</Text>
+          <Text className="text-sm text-ink2 dark:text-ink2-dark">Aún no tienes tarjetas registradas.</Text>
         )}
       </Field>
       <Field label="Desde la cuenta">
@@ -218,7 +238,12 @@ export default function MovementScreen() {
   const Fields = FIELDS[f.kind];
   return (
     <FormScreen footer={<PrimaryButton label={editing ? 'Guardar cambios' : 'Guardar'} onPress={save} disabled={!valid} />}>
-      <Stack.Screen options={{ title: editing ? 'Editar movimiento' : 'Nuevo movimiento', headerRight: editing ? () => <LinkButton label="Borrar" tone="danger" onPress={remove} /> : undefined }} />
+      <Stack.Screen
+        options={{
+          title: editing ? 'Editar movimiento' : 'Nuevo movimiento',
+          headerRight: editing ? () => <LinkButton label="Borrar" tone="danger" onPress={remove} /> : undefined,
+        }}
+      />
       <Segmented options={KINDS} value={f.kind} onChange={(kind) => set({ kind })} />
       <MoneyField value={f.amount} onChange={(amount) => set({ amount })} large autoFocus={!editing} />
       <Fields f={f} set={set} state={state} />
