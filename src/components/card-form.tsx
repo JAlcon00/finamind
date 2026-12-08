@@ -32,8 +32,12 @@ export function CardForm({ onSaved }: { onSaved?: () => void }) {
 
   return (
     <SubForm title="Agregar tarjeta">
-      <TextField value={name} onChangeText={setName} placeholder="Nombre de la tarjeta" />
-      <TextField value={last4} onChangeText={(t) => setLast4(t.replace(/\D/g, '').slice(0, 4))} placeholder="Últimos 4 (opcional)" keyboardType="number-pad" />
+      <Field label="Nombre">
+        <TextField value={name} onChangeText={setName} placeholder="BBVA Azul" label="Nombre de la tarjeta" />
+      </Field>
+      <Field label="Últimos 4 dígitos (opcional)">
+        <TextField value={last4} onChangeText={(t) => setLast4(t.replace(/\D/g, '').slice(0, 4))} placeholder="1234" keyboardType="number-pad" label="Últimos 4 dígitos, opcional" />
+      </Field>
       <Field label="Límite de crédito">
         <MoneyField value={limit} onChange={setLimit} accessibilityLabel="Límite de crédito" />
       </Field>

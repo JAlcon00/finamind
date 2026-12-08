@@ -1,3 +1,4 @@
+import { Alert } from 'react-native';
 import { create } from 'zustand';
 
 import { db } from '@/data/db';
@@ -28,8 +29,14 @@ export const useFinance = create<FinanceStore>()((set, get) => ({
     set({ state, onboarding, loaded: true });
   },
   mutate: async (fn) => {
-    const result = await fn(repo);
-    await get().reload();
-    return result;
+    try {
+      const result = await fn(repo);
+      await get().reload();
+      return result;
+    } catch (e) {
+      // FM-25: un guardado que falla nunca es silencioso. Se relanza para que la pantalla no siga como si hubiera salido bien.
+      Alert.alert('No se pudo guardar', `${(e as Error).message ?? 'Error desconocido'}. Intenta de nuevo.`);
+      throw e;
+    }
   },
 }));

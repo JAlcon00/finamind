@@ -8,7 +8,7 @@ export function Screen({ title, subtitle, action, children }: { title: string; s
       <ScrollView contentContainerClassName="px-4 pb-32 gap-4" contentInsetAdjustmentBehavior="automatic">
         <View className="flex-row items-start justify-between pt-2">
           <View className="flex-1">
-            <Text className="text-3xl font-bold text-slate-900 dark:text-slate-50">{title}</Text>
+            <Text accessibilityRole="header" className="text-3xl font-bold text-slate-900 dark:text-slate-50">{title}</Text>
             {subtitle ? <Text className="mt-1 text-sm text-slate-500 dark:text-slate-400">{subtitle}</Text> : null}
           </View>
           {action}
@@ -24,7 +24,7 @@ export function Card({ children, className = '' }: { children: ReactNode; classN
 }
 
 export function CardTitle({ children }: { children: ReactNode }) {
-  return <Text className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{children}</Text>;
+  return <Text accessibilityRole="header" className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{children}</Text>;
 }
 
 export function EmptyState({ icon, title, detail }: { icon: ReactNode; title: string; detail: string }) {

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { FormScreen, MoneyField, PrimaryButton, Segmented, TextField } from '@/components/form';
+import { Field, FormScreen, MoneyField, PrimaryButton, Segmented, TextField } from '@/components/form';
 import { formatMXN, parseMXN, type AccountType } from '@/domain';
 import { useFinance } from '@/state/finance-store';
 
@@ -39,7 +39,9 @@ export function AccountsStep({ next }: StepProps) {
       />
       <SubForm title="Agregar cuenta">
         <Segmented options={TYPES} value={type} onChange={setType} />
-        <TextField value={name} onChangeText={setName} placeholder={label} />
+        <Field label="Nombre">
+          <TextField value={name} onChangeText={setName} placeholder={label} label="Nombre de la cuenta" />
+        </Field>
         <MoneyField value={balance} onChange={setBalance} accessibilityLabel="Saldo actual" />
         <PrimaryButton label="Agregar cuenta" tone="plain" onPress={add} disabled={cents === null} />
       </SubForm>

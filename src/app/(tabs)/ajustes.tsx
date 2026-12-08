@@ -78,12 +78,19 @@ export default function SettingsScreen() {
     ]);
   };
 
+  // FM-25: eliminar una cuenta pide confirmación; sus movimientos se conservan.
+  const confirmDeleteAccount = (id: string, name: string) =>
+    Alert.alert(`Eliminar ${name}`, 'La cuenta deja de aparecer en tu dashboard y al capturar. Sus movimientos se conservan.', [
+      { text: 'Cancelar', style: 'cancel' },
+      { text: 'Eliminar', style: 'destructive', onPress: () => mutate((r) => r.deleteAccount(id)) },
+    ]);
+
   const accountMenu = (id: string) => {
     const acc = state.accounts.find((a) => a.id === id);
     if (!acc) return;
     Alert.alert(acc.name, undefined, [
       { text: 'Usar por defecto', onPress: () => mutate((r) => r.setDefaultAccount(id)) },
-      { text: 'Eliminar', style: 'destructive', onPress: () => mutate((r) => r.deleteAccount(id)) },
+      { text: 'Eliminar', style: 'destructive', onPress: () => confirmDeleteAccount(id, acc.name) },
       { text: 'Cancelar', style: 'cancel' },
     ]);
   };

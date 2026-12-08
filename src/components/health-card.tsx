@@ -1,9 +1,12 @@
 import { SymbolView, type SFSymbol } from 'expo-symbols';
 import { Text, View } from 'react-native';
 
-import type { HealthResult } from '@/domain';
+import type { HealthLevelKey, HealthResult } from '@/domain';
 
 import { Card, CardTitle } from './screen';
+
+/** Niveles de color claro: el ícono va oscuro para tener al menos 3:1 (FM-25, WCAG 1.4.11). */
+const DARK_ICON: ReadonlySet<HealthLevelKey> = new Set(['light_green', 'yellow', 'orange', 'light_red']);
 
 /** Semáforo: color, ícono y texto, nunca solo color (RNF-06). */
 export function HealthCard({ health }: { health: HealthResult }) {
@@ -16,7 +19,7 @@ export function HealthCard({ health }: { health: HealthResult }) {
         accessible
         accessibilityLabel={`Salud financiera: ${level.label}, ${level.text}, ${score} de 100`}>
         <View className="h-14 w-14 items-center justify-center rounded-full" style={{ backgroundColor: level.color }}>
-          <SymbolView name={level.icon as SFSymbol} tintColor="#ffffff" size={28} />
+          <SymbolView name={level.icon as SFSymbol} tintColor={DARK_ICON.has(level.key) ? '#0f172a' : '#ffffff'} size={28} />
         </View>
         <View className="flex-1">
           <Text className="text-xl font-bold text-slate-900 dark:text-slate-50">{level.text}</Text>
@@ -26,7 +29,7 @@ export function HealthCard({ health }: { health: HealthResult }) {
         </View>
       </View>
       {health.caps.map((c) => (
-        <Text key={c} className="mt-3 text-sm font-medium text-red-600 dark:text-red-400">
+        <Text key={c} className="mt-3 text-sm font-medium text-red-700 dark:text-red-400">
           {c}
         </Text>
       ))}

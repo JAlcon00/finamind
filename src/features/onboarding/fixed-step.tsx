@@ -42,7 +42,9 @@ export function FixedStep({ next }: StepProps) {
         onRemove={(id) => mutate((r) => r.deleteFixedExpense(id))}
       />
       <SubForm title="Agregar gasto fijo">
-        <TextField value={name} onChangeText={setName} placeholder="Renta" />
+        <Field label="Nombre">
+          <TextField value={name} onChangeText={setName} placeholder="Renta" label="Nombre del gasto fijo" />
+        </Field>
         <MoneyField value={amount} onChange={setAmount} accessibilityLabel="Monto de cada pago" />
         <Chips options={FREQS} value={frequency} onChange={setFrequency} />
         <Field label="Categoría">

@@ -19,7 +19,7 @@ const LABELS: Record<DashboardCardKey, string> = {
 function Arrow({ label, onPress, disabled }: { label: string; onPress: () => void; disabled: boolean }) {
   return (
     <Pressable onPress={onPress} disabled={disabled} hitSlop={8} accessibilityRole="button" accessibilityLabel={label} className={disabled ? 'opacity-20' : ''}>
-      <Text className="text-xl text-brand">{label.startsWith('Subir') ? '↑' : '↓'}</Text>
+      <Text className="text-xl text-brand dark:text-brand-dark">{label.startsWith('Subir') ? '↑' : '↓'}</Text>
     </Pressable>
   );
 }
@@ -36,7 +36,7 @@ export default function DashboardOrderScreen() {
           const visible = !layout.hidden.includes(k);
           return (
             <View key={k} className="flex-row items-center gap-4 border-b border-slate-100 py-2 dark:border-slate-800">
-              <Text className={`flex-1 text-base ${visible ? 'text-slate-900 dark:text-slate-50' : 'text-slate-400'}`}>{LABELS[k]}</Text>
+              <Text className={`flex-1 text-base ${visible ? 'text-slate-900 dark:text-slate-50' : 'text-slate-500 dark:text-slate-400'}`}>{LABELS[k]}</Text>
               <Arrow label={`Subir ${LABELS[k]}`} disabled={i === 0} onPress={() => setDashboard(moveCard(layout, k, -1))} />
               <Arrow label={`Bajar ${LABELS[k]}`} disabled={i === last} onPress={() => setDashboard(moveCard(layout, k, 1))} />
               <Switch value={visible} onValueChange={() => setDashboard(toggleCard(layout, k))} accessibilityLabel={`Mostrar ${LABELS[k]}`} />

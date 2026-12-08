@@ -20,13 +20,13 @@ export function AccountsCard({ state, onPressAccount }: { state: FinanceState; o
             disabled={!onPressAccount}
             accessibilityRole={onPressAccount ? 'button' : undefined}
             onPress={() => onPressAccount?.(account.id)}
-            className="flex-row items-center justify-between py-1"
+            className="min-h-11 flex-row items-center justify-between py-1"
             accessibilityLabel={`${account.name}: ${formatMXN(balanceCents)}${account.isDefault ? ', cuenta por defecto' : ''}`}>
             <Text className="text-base text-slate-900 dark:text-slate-50">
               {TYPE_ICON[account.type]} {account.name}
               {account.isDefault ? <Text className="text-xs text-slate-500"> · por defecto</Text> : null}
             </Text>
-            <Text className={`text-base font-semibold ${balanceCents < 0 ? 'text-red-600' : 'text-slate-900 dark:text-slate-50'}`}>{formatMXN(balanceCents)}</Text>
+            <Text className={`text-base font-semibold ${balanceCents < 0 ? 'text-red-700 dark:text-red-400' : 'text-slate-900 dark:text-slate-50'}`}>{formatMXN(balanceCents)}</Text>
           </Pressable>
         ))}
       </View>

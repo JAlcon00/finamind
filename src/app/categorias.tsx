@@ -2,7 +2,7 @@ import { SymbolView, type SFSymbol } from 'expo-symbols';
 import { useState } from 'react';
 import { Alert, Pressable, Switch, Text, View } from 'react-native';
 
-import { Chips, FormScreen, PrimaryButton, Segmented, TextField } from '@/components/form';
+import { Chips, Field, FormScreen, PrimaryButton, Segmented, TextField } from '@/components/form';
 import { Card, CardTitle } from '@/components/screen';
 import { bucketKeyFrom, CATEGORY_COLORS, CATEGORY_ICONS, SUGGESTED_BUCKETS, type BucketConfig, type Category, type CategoryKind } from '@/domain';
 import { Stepper } from '@/features/onboarding/shared';
@@ -20,10 +20,10 @@ function BucketRow({ b, onChange, onMove, onRemove }: { b: BucketConfig; onChang
         </Text>
         <View className="flex-row items-center gap-3">
           <Pressable onPress={() => onMove(-1)} accessibilityLabel={`Subir prioridad de ${b.label}`} hitSlop={6}>
-            <Text className="text-lg text-brand">↑</Text>
+            <Text className="text-lg text-brand dark:text-brand-dark">↑</Text>
           </Pressable>
           <Pressable onPress={() => onMove(1)} accessibilityLabel={`Bajar prioridad de ${b.label}`} hitSlop={6}>
-            <Text className="text-lg text-brand">↓</Text>
+            <Text className="text-lg text-brand dark:text-brand-dark">↓</Text>
           </Pressable>
           {b.key !== 'fixed' ? <Switch value={b.enabled} onValueChange={(enabled) => onChange({ enabled })} accessibilityLabel={`${b.label} activada`} /> : null}
         </View>
@@ -31,7 +31,7 @@ function BucketRow({ b, onChange, onMove, onRemove }: { b: BucketConfig; onChang
       {b.enabled ? <Stepper value={b.pct} onChange={(pct) => onChange({ pct })} min={0} max={100} step={5} suffix="%" label={`Porcentaje de ${b.label}`} /> : null}
       {!BASE.has(b.key) ? (
         <Pressable onPress={onRemove} hitSlop={6} accessibilityRole="button" accessibilityLabel={`Quitar cubeta ${b.label}`}>
-          <Text className="text-sm text-red-600">Quitar cubeta</Text>
+          <Text className="text-sm text-red-700 dark:text-red-400">Quitar cubeta</Text>
         </Pressable>
       ) : null}
     </View>
@@ -75,7 +75,7 @@ function BucketsEditor() {
       {missing.length ? <Chips options={missing.map((m) => ({ value: m.key, label: `+ ${m.label}` }))} value={undefined} onChange={(k) => add(k, missing.find((m) => m.key === k)!.label)} /> : null}
       <View className="flex-row gap-2">
         <View className="flex-1">
-          <TextField value={custom} onChangeText={setCustom} placeholder="Otra cubeta" />
+          <TextField value={custom} onChangeText={setCustom} placeholder="Otra cubeta" label="Nombre de la cubeta nueva" />
         </View>
         <PrimaryButton
           label="Agregar"
@@ -87,7 +87,7 @@ function BucketsEditor() {
           }}
         />
       </View>
-      {total > 100 ? <Text className="text-sm text-red-600">Los porcentajes suman {total}%: bájalos a 100% o menos.</Text> : null}
+      {total > 100 ? <Text className="text-sm text-red-700 dark:text-red-400">Los porcentajes suman {total}%: bájalos a 100% o menos.</Text> : null}
       <PrimaryButton label="Guardar cubetas" disabled={total > 100} onPress={() => mutate((r) => r.saveBuckets(list, budget.fixedCoversCommitments)).then(() => Alert.alert('Listo', 'Cubetas guardadas.'))} />
     </Card>
   );
@@ -113,7 +113,9 @@ function NewCategory() {
   return (
     <Card className="gap-3">
       <CardTitle>Nueva categoría</CardTitle>
-      <TextField value={name} onChangeText={setName} placeholder="Mascotas" />
+      <Field label="Nombre">
+        <TextField value={name} onChangeText={setName} placeholder="Mascotas" label="Nombre de la categoría" />
+      </Field>
       <Segmented
         options={[
           { value: 'variable', label: 'Variable (Libre)' },

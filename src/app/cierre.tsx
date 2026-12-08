@@ -37,7 +37,7 @@ export default function PeriodCloseScreen() {
         <Text className="text-base text-slate-600 dark:text-slate-300">
           Del {formatDate(pending.range.start)} al {formatDate(pending.range.end)} te sobraron
         </Text>
-        <Text className="text-4xl font-bold text-green-600 dark:text-green-400">{formatMXN(pending.leftoverCents)}</Text>
+        <Text className="text-4xl font-bold text-green-700 dark:text-green-400">{formatMXN(pending.leftoverCents)}</Text>
         <Text className="text-base text-slate-600 dark:text-slate-300">de Libre. ¿Lo mando a Ahorro o lo dejo en Libre para este periodo?</Text>
       </Card>
       {state.goals.length ? (

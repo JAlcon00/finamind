@@ -17,10 +17,10 @@ function Kpi({ label, cents, tone }: { label: string; cents: number; tone?: stri
 export function Kpis({ d }: { d: Dashboard }) {
   return (
     <View className="flex-row flex-wrap gap-3">
-      <Kpi label="Libre hoy" cents={d.freeAvailableCents} tone="text-brand" />
+      <Kpi label="Libre hoy" cents={d.freeAvailableCents} tone="text-brand dark:text-brand-dark" />
       <Kpi label="Ingreso" cents={d.incomeCents} />
       <Kpi label="Gasto" cents={d.totals.expenseCents} />
-      <Kpi label="Ahorro" cents={d.totals.savingCents} tone="text-green-600 dark:text-green-400" />
+      <Kpi label="Ahorro" cents={d.totals.savingCents} tone="text-green-700 dark:text-green-400" />
     </View>
   );
 }

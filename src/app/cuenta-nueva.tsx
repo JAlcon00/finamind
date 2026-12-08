@@ -36,7 +36,7 @@ export default function NewAccountScreen() {
     <FormScreen footer={<PrimaryButton label="Guardar cuenta" onPress={save} disabled={!valid} />}>
       <Segmented options={ACCOUNT_TYPES} value={type} onChange={setType} />
       <Field label="Nombre">
-        <TextField value={name} onChangeText={setName} placeholder={label} />
+        <TextField value={name} onChangeText={setName} placeholder={label} label="Nombre de la cuenta" />
       </Field>
       <Field label="Saldo actual">
         <MoneyField value={balance} onChange={setBalance} accessibilityLabel="Saldo inicial" />

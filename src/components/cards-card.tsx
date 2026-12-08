@@ -6,10 +6,10 @@ import { cardStatus, formatDate, formatMXN, type CardState, type FinanceState, t
 import { Card, CardTitle } from './screen';
 
 const STATE_TEXT: Record<CardState, { label: string; className: string }> = {
-  paid: { label: 'Pagada', className: 'text-green-600 dark:text-green-400' },
+  paid: { label: 'Pagada', className: 'text-green-700 dark:text-green-400' },
   ok: { label: 'Al corriente', className: 'text-slate-500 dark:text-slate-400' },
-  soon: { label: 'Paga pronto', className: 'text-amber-600 dark:text-amber-400' },
-  overdue: { label: 'Vencida', className: 'text-red-600 dark:text-red-400' },
+  soon: { label: 'Paga pronto', className: 'text-amber-700 dark:text-amber-400' },
+  overdue: { label: 'Vencida', className: 'text-red-700 dark:text-red-400' },
 };
 
 /** RF-41: cuenta regresiva a corte y fecha límite, saldo por pagar y uso de línea. */
