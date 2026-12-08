@@ -67,8 +67,9 @@ function firstFit(used: boolean[][], w: number, h: number, columns: number): { r
 }
 
 /** Acomoda los widgets en orden: cada uno en el primer hueco donde cabe. */
-export function packWidgets(keys: readonly string[], sizes: Readonly<Record<string, WidgetSize>>, columns = GRID_COLUMNS): GridPacking {
+export function packWidgets(keys: readonly string[], sizes: Readonly<Record<string, WidgetSize>>, cols?: number): GridPacking {
   'worklet';
+  const columns = cols ?? GRID_COLUMNS;
   const used: boolean[][] = [];
   const placements: WidgetPlacement[] = [];
   let rows = 0;
@@ -96,7 +97,7 @@ export function placementOf(packing: GridPacking, key: string): WidgetPlacement 
  * Orden en que se ven los widgets (fila por fila, de izquierda a derecha). Es el orden que se guarda
  * y el que lee VoiceOver; acomodarlo de nuevo da exactamente la misma cuadrícula.
  */
-export function visualOrder(keys: readonly string[], sizes: Readonly<Record<string, WidgetSize>>, columns = GRID_COLUMNS): string[] {
+export function visualOrder(keys: readonly string[], sizes: Readonly<Record<string, WidgetSize>>, columns?: number): string[] {
   'worklet';
   return packWidgets(keys, sizes, columns)
     .placements.slice()
@@ -109,7 +110,7 @@ export function visualOrder(keys: readonly string[], sizes: Readonly<Record<stri
  * más cerca del dedo. `x` y `y` están en celdas (1 = ancho de una celda más el espacio entre celdas).
  * Solo cambia si la nueva posición queda claramente más cerca, para que no tiemble entre dos lugares.
  */
-export function dragOrder(current: readonly string[], sizes: Readonly<Record<string, WidgetSize>>, dragged: string, x: number, y: number, columns = GRID_COLUMNS): string[] {
+export function dragOrder(current: readonly string[], sizes: Readonly<Record<string, WidgetSize>>, dragged: string, x: number, y: number, columns?: number): string[] {
   'worklet';
   if (!current.includes(dragged)) return current.slice();
   const distance = (order: readonly string[]) => {
