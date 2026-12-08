@@ -52,6 +52,8 @@ export interface Category {
   /** Nombre de SF Symbol. */
   icon: string;
   hidden?: boolean;
+  /** Cubeta extra a la que se carga (p. ej. 'deudas'). Sin valor: Fijos o Libre según `kind` (RF-32). */
+  bucketKey?: string;
 }
 
 /** Frecuencia de un gasto fijo (RF-23). */

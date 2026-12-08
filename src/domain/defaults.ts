@@ -15,6 +15,27 @@ export const DEFAULT_CATEGORIES: Category[] = [
   { id: 'otros', name: 'Otros', kind: 'variable', color: '#64748b', icon: 'ellipsis.circle.fill' },
 ];
 
+/** RF-32: cubetas extra sugeridas. */
+export const SUGGESTED_BUCKETS = [
+  { key: 'deudas', label: 'Deudas' },
+  { key: 'inversion', label: 'Inversión' },
+  { key: 'educacion', label: 'Educación' },
+] as const;
+
+/** Íconos (SF Symbols) y colores para categorías propias (RF-22). */
+export const CATEGORY_ICONS = ['cart.fill', 'house.fill', 'car.fill', 'fork.knife', 'bolt.fill', 'cross.case.fill', 'tshirt.fill', 'gamecontroller.fill', 'pawprint.fill', 'gift.fill', 'book.fill', 'airplane', 'dumbbell.fill', 'creditcard.fill', 'graduationcap.fill', 'heart.fill'];
+export const CATEGORY_COLORS = ['#ef4444', '#f97316', '#f59e0b', '#22c55e', '#14b8a6', '#0ea5e9', '#6366f1', '#a855f7', '#ec4899', '#64748b'];
+
+/** Clave para una cubeta nueva a partir de su nombre ("Inversión" → "inversion"). */
+export function bucketKeyFrom(label: string): string {
+  return label
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
 /** Cubetas por defecto: Fijos 50% (prioridad 1) y Ahorro 20% (prioridad 2). Libre es el residual. */
 export function defaultBudget(): BudgetSettings {
   return {

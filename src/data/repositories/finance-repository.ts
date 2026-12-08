@@ -1,7 +1,7 @@
-import { and, desc, eq, isNull } from 'drizzle-orm';
+import { and, desc, eq, isNull, sql } from 'drizzle-orm';
 import { randomUUID } from 'expo-crypto';
 
-import type { Account, BucketConfig, BudgetPeriod, CreditCard, MsiPlan, PeriodClose, FinanceState, FixedExpense, Goal, Income, Transaction, Weekday } from '@/domain';
+import type { Account, BucketConfig, BudgetPeriod, Category, CreditCard, MsiPlan, PeriodClose, FinanceState, FixedExpense, Goal, Income, Transaction, Weekday } from '@/domain';
 
 import type { DB } from '../db';
 import { toAccount, toBucket, toCard, toCategory, toFixedExpense, toGoal, toIncome, toMsiPlan, toPeriodClose, toPeriodSettings, toTransaction } from '../mappers';
@@ -205,7 +205,33 @@ export function createFinanceRepository(db: DB) {
       await db.update(s.cards).set({ ...patch, updatedAt: now() }).where(eq(s.cards.id, id));
     },
 
+    // ---------- Categorías (FM-20) ----------
+
+    async addCategory(c: Omit<Category, 'id'>): Promise<string> {
+      const id = randomUUID();
+      const [{ max }] = await db.select({ max: sql<number>`coalesce(max(${s.categories.sortOrder}), 0)` }).from(s.categories);
+      await db.insert(s.categories).values({ ...c, id, hidden: c.hidden ?? false, bucketKey: c.bucketKey ?? null, sortOrder: max + 1 });
+      return id;
+    },
+
+    /** Ocultar no borra: la categoría deja de aparecer en la captura pero su historial se conserva. */
+    async updateCategory(id: string, patch: Partial<Omit<Category, 'id'>>): Promise<void> {
+      await db
+        .update(s.categories)
+        .set({ ...patch, bucketKey: patch.bucketKey === undefined ? undefined : patch.bucketKey || null, updatedAt: now() })
+        .where(eq(s.categories.id, id));
+    },
+
     // ---------- Cubetas y ajustes ----------
+
+    /** Quita una cubeta extra; sus categorías vuelven a Fijos o Libre. */
+    async removeBucket(key: string): Promise<void> {
+      await db.transaction(async (t) => {
+        await t.delete(s.buckets).where(eq(s.buckets.key, key));
+        await t.update(s.categories).set({ bucketKey: null }).where(eq(s.categories.bucketKey, key));
+      });
+    },
+
 
     async saveBuckets(buckets: BucketConfig[], fixedCoversCommitments: boolean): Promise<void> {
       await db.transaction(async (t) => {

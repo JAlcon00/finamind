@@ -1,0 +1,12 @@
+# FM-23: flujos E2E. Correr con la app instalada (docs/INSTALAR-IPHONE.md) en el simulador:
+#   maestro test .maestro
+flows:
+  - onboarding.yaml
+  - captura.yaml
+  - pago-tarjeta.yaml
+executionOrder:
+  continueOnFailure: false
+  flowsOrder:
+    - onboarding
+    - captura
+    - pago-tarjeta

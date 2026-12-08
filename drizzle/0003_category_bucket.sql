@@ -1,0 +1,1 @@
+ALTER TABLE `categories` ADD `bucket_key` text;

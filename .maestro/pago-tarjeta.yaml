@@ -1,0 +1,14 @@
+appId: com.jalcon00.finamind
+name: pago-tarjeta
+---
+# Requiere haber pasado onboarding.yaml (tarjeta "Nu" con saldo de $3,000).
+- launchApp
+- tapOn: Inicio
+- scrollUntilVisible:
+    element: .*Nu.*
+- tapOn: .*Nu.*
+- tapOn: Registrar pago
+- assertVisible: Pago de tarjeta
+- tapOn: Guardar
+# De vuelta en el detalle de la tarjeta, con el pago ya registrado.
+- assertVisible: Quiero pagar todo lo que debo

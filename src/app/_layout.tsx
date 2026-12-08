@@ -9,10 +9,13 @@ import { useEffect } from 'react';
 import { Text, View } from 'react-native';
 
 import { db } from '@/data/db';
+import { LockScreen } from '@/features/lock/lock-screen';
+import { useAppLock } from '@/features/lock/use-app-lock';
 import { seedDatabase } from '@/data/seed';
 import { syncReminders } from '@/services/reminders';
 import { useFinance } from '@/state/finance-store';
 import { usePreferences } from '@/state/preferences-store';
+import { usePreferencesHydrated } from '@/state/use-hydrated';
 import { useThemeSync } from '@/theme/use-theme-sync';
 import migrations from '../../drizzle/migrations';
 
@@ -29,6 +32,8 @@ export default function RootLayout() {
   const onboardingDone = useFinance((f) => f.onboarding.done);
   const state = useFinance((f) => f.state);
   const remindersOn = usePreferences((p) => p.reminders);
+  const hydrated = usePreferencesHydrated();
+  const showLock = useAppLock();
 
   // FM-18: cada cambio en los datos reprograma los recordatorios.
   useEffect(() => {
@@ -53,7 +58,7 @@ export default function RootLayout() {
       </View>
     );
   }
-  if (!loaded) return null;
+  if (!loaded || !hydrated) return null;
 
   return (
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
@@ -74,8 +79,12 @@ export default function RootLayout() {
           <Stack.Screen name="pagar-todo/[cardId]" options={{ ...modal, title: 'Pagar todo' }} />
           <Stack.Screen name="calendario" options={{ ...modal, title: 'Próximos pagos' }} />
           <Stack.Screen name="cierre" options={{ ...modal, title: 'Cierre de periodo' }} />
+          <Stack.Screen name="categorias" options={{ ...modal, title: 'Categorías y cubetas' }} />
+          <Stack.Screen name="bloqueo" options={{ ...modal, title: 'Bloqueo' }} />
+          <Stack.Screen name="dashboard-orden" options={{ ...modal, title: 'Personalizar dashboard' }} />
         </Stack.Protected>
       </Stack>
+      {showLock && onboardingDone ? <LockScreen /> : null}
     </ThemeProvider>
   );
 }

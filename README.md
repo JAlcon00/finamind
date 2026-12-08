@@ -25,6 +25,10 @@ Escanea el código QR con la cámara del iPhone (Mac y iPhone en la misma red Wi
 
 Mientras no exista el onboarding, la pantalla de Inicio muestra **datos de ejemplo** calculados por el motor real.
 
+Para instalarla como app propia (sin Expo Go, funciona en modo avión) sigue [docs/INSTALAR-IPHONE.md](docs/INSTALAR-IPHONE.md).
+
+Accesibilidad y pruebas E2E con Maestro: [docs/ACCESIBILIDAD.md](docs/ACCESIBILIDAD.md).
+
 ## Comandos
 
 | Comando | Qué hace |

@@ -23,7 +23,7 @@ export function CardsCard({ state, today }: { state: FinanceState; today: ISODat
           const s = cardStatus(c, state.transactions, today);
           const st = STATE_TEXT[s.state];
           return (
-            <Pressable key={c.id} onPress={() => router.push({ pathname: '/tarjeta/[id]', params: { id: c.id } })} accessibilityRole="button" className="gap-1">
+            <Pressable key={c.id} onPress={() => router.push({ pathname: '/tarjeta/[id]', params: { id: c.id } })} accessibilityRole="button" accessibilityHint="Abre el detalle y el pago de la tarjeta" className="gap-1">
               <View className="flex-row justify-between">
                 <Text className="text-base font-medium text-slate-900 dark:text-slate-50">💳 {c.name}</Text>
                 <Text className={`text-sm font-semibold ${st.className}`}>{st.label}</Text>

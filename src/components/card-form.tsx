@@ -42,10 +42,10 @@ export function CardForm({ onSaved }: { onSaved?: () => void }) {
       </Field>
       <View className="flex-row justify-between">
         <Field label="Día de corte">
-          <Stepper value={cutoffDay} onChange={setCutoffDay} min={1} max={31} />
+          <Stepper value={cutoffDay} onChange={setCutoffDay} min={1} max={31} label="Día de corte" />
         </Field>
         <Field label="Día límite de pago">
-          <Stepper value={paymentDay} onChange={setPaymentDay} min={1} max={31} />
+          <Stepper value={paymentDay} onChange={setPaymentDay} min={1} max={31} label="Día límite de pago" />
         </Field>
       </View>
       <PrimaryButton label="Guardar tarjeta" tone="plain" onPress={add} disabled={!valid} />

@@ -1,0 +1,46 @@
+appId: com.jalcon00.finamind
+name: onboarding
+---
+- launchApp:
+    clearState: true
+- assertVisible: '¡Bienvenido a FinaMind!'
+- tapOn: Continuar
+# Ingresos
+- assertVisible: Tus ingresos fijos
+- tapOn: Sueldo
+- inputText: Sueldo
+- tapOn: Monto de cada pago
+- inputText: '15000'
+- hideKeyboard
+- tapOn: Agregar ingreso
+- tapOn: Continuar
+# Gastos fijos
+- assertVisible: Tus gastos fijos
+- tapOn: No tengo gastos fijos
+# Cuentas
+- assertVisible: ¿Dónde está tu dinero?
+- tapOn: Saldo actual
+- inputText: '5000'
+- hideKeyboard
+- tapOn: Agregar cuenta
+- tapOn: Continuar
+# Cubetas
+- assertVisible: Reparte tu ingreso
+- tapOn: Continuar
+# Tarjetas
+- assertVisible: Tarjetas de crédito
+- tapOn: Nombre de la tarjeta
+- inputText: Nu
+- tapOn: Límite de crédito
+- inputText: '20000'
+- tapOn: Saldo por pagar
+- inputText: '3000'
+- hideKeyboard
+- scrollUntilVisible:
+    element: Guardar tarjeta
+- tapOn: Guardar tarjeta
+- tapOn: Continuar
+# Metas
+- assertVisible: Tus metas
+- tapOn: Terminar
+- assertVisible: Capturar movimiento

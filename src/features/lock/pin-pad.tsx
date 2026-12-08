@@ -1,0 +1,43 @@
+import * as Haptics from 'expo-haptics';
+import { Pressable, Text, View } from 'react-native';
+
+import { PIN_LENGTH } from '@/domain';
+
+const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'bio', '0', 'del'] as const;
+
+function Key({ k, onPress, bioLabel }: { k: (typeof KEYS)[number]; onPress: () => void; bioLabel?: string | null }) {
+  if (k === 'bio' && !bioLabel) return <View className="h-20 w-20" />;
+  const label = k === 'del' ? '⌫' : k === 'bio' ? bioLabel! : k;
+  const a11y = k === 'del' ? 'Borrar' : k === 'bio' ? `Usar ${bioLabel}` : k;
+  const digit = k !== 'del' && k !== 'bio';
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={a11y} className={`h-20 w-20 items-center justify-center rounded-full ${digit ? 'bg-slate-100 active:bg-slate-200 dark:bg-slate-800 dark:active:bg-slate-700' : ''}`}>
+      <Text className={digit ? 'text-3xl text-slate-900 dark:text-white' : 'text-sm font-medium text-brand'}>{label}</Text>
+    </Pressable>
+  );
+}
+
+/** Teclado numérico con puntos de progreso para el código (FM-22). */
+export function PinPad({ value, onChange, onBiometric, bioLabel, disabled }: { value: string; onChange: (v: string) => void; onBiometric?: () => void; bioLabel?: string | null; disabled?: boolean }) {
+  const press = (k: (typeof KEYS)[number]) => {
+    if (disabled) return;
+    Haptics.selectionAsync().catch(() => undefined);
+    if (k === 'bio') onBiometric?.();
+    else if (k === 'del') onChange(value.slice(0, -1));
+    else if (value.length < PIN_LENGTH) onChange(value + k);
+  };
+  return (
+    <View className="items-center gap-8">
+      <View className="flex-row gap-4" accessible accessibilityLabel={`${value.length} de ${PIN_LENGTH} dígitos`}>
+        {Array.from({ length: PIN_LENGTH }, (_, i) => (
+          <View key={i} className={`h-4 w-4 rounded-full border-2 border-brand ${i < value.length ? 'bg-brand' : ''}`} />
+        ))}
+      </View>
+      <View className={`w-72 flex-row flex-wrap justify-between gap-y-4 ${disabled ? 'opacity-40' : ''}`}>
+        {KEYS.map((k) => (
+          <Key key={k} k={k} onPress={() => press(k)} bioLabel={bioLabel} />
+        ))}
+      </View>
+    </View>
+  );
+}

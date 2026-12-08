@@ -45,14 +45,14 @@ export function BucketsStep({ next }: StepProps) {
     <FormScreen footer={<PrimaryButton label="Continuar" onPress={save} disabled={fixedPct + (savingsOn ? savingsPct : 0) > 100} />}>
       <StepIntro title="Reparte tu ingreso" detail="Cada periodo tu ingreso llena las cubetas en orden de prioridad. Lo que sobra es Libre para gastar." />
       <SubForm title="Fijos">
-        <Stepper value={fixedPct} onChange={setFixedPct} min={0} max={100} step={5} suffix="%" />
+        <Stepper value={fixedPct} onChange={setFixedPct} min={0} max={100} step={5} suffix="%" label="Porcentaje para fijos" />
       </SubForm>
       <SubForm title="Ahorro">
         <View className="flex-row items-center justify-between">
           <Text className="text-base text-slate-700 dark:text-slate-200">Activado</Text>
           <Switch value={savingsOn} onValueChange={setSavingsOn} />
         </View>
-        {savingsOn ? <Stepper value={savingsPct} onChange={setSavingsPct} min={0} max={100} step={5} suffix="%" /> : null}
+        {savingsOn ? <Stepper value={savingsPct} onChange={setSavingsPct} min={0} max={100} step={5} suffix="%" label="Porcentaje para ahorro" /> : null}
       </SubForm>
       {savingsOn ? (
         <Field label="¿Qué se llena primero si no alcanza?">
