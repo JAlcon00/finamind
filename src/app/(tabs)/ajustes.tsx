@@ -4,6 +4,7 @@ import { Alert, Pressable, Switch, Text, View } from 'react-native';
 import { AccountsCard } from '@/components/accounts-card';
 import { PrimaryButton } from '@/components/form';
 import { Card, CardTitle, Screen } from '@/components/screen';
+import { pickBackup, restoreBackup, shareBackup } from '@/services/backup';
 import { clearReminders, requestReminderPermission } from '@/services/reminders';
 import { useFinance } from '@/state/finance-store';
 import { usePreferences, type ThemePreference } from '@/state/preferences-store';
@@ -31,6 +32,36 @@ export default function SettingsScreen() {
     else Alert.alert('Sin permiso', 'Activa las notificaciones de FinaMind (o de Expo Go) en Configuración del iPhone.');
   };
   const mutate = useFinance((f) => f.mutate);
+
+  const reload = useFinance((f) => f.reload);
+
+  const exportBackup = () => shareBackup().catch((e: Error) => Alert.alert('No se pudo exportar', e.message));
+
+  const importBackup = async () => {
+    const res = await pickBackup().catch((e: Error) => ({ status: 'invalid' as const, error: e.message }));
+    if (res.status === 'cancelled') return;
+    if (res.status === 'invalid') {
+      Alert.alert('Respaldo rechazado', `${res.error} No se cambió nada.`);
+      return;
+    }
+    const { backup } = res;
+    Alert.alert('Importar respaldo', `Se reemplazarán todos tus datos por los del respaldo del ${backup.exportedAt.slice(0, 10)} (${backup.data.transactions.length} movimientos).`, [
+      { text: 'Cancelar', style: 'cancel' },
+      {
+        text: 'Importar',
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await restoreBackup(backup);
+            await reload();
+            Alert.alert('Listo', 'Tus datos se restauraron.');
+          } catch (e) {
+            Alert.alert('No se pudo importar', `${(e as Error).message} Tus datos actuales no cambiaron.`);
+          }
+        },
+      },
+    ]);
+  };
 
   const accountMenu = (id: string) => {
     const acc = state.accounts.find((a) => a.id === id);
@@ -72,6 +103,12 @@ export default function SettingsScreen() {
       <AccountsCard state={state} onPressAccount={accountMenu} />
       <PrimaryButton label="Nueva cuenta" tone="plain" onPress={() => router.push('/cuenta-nueva')} />
       <PrimaryButton label="Nueva tarjeta" tone="plain" onPress={() => router.push('/tarjeta-nueva')} />
+      <Card className="gap-3">
+        <CardTitle>Respaldo</CardTitle>
+        <Text className="text-sm text-slate-600 dark:text-slate-300">Tus datos solo viven en este teléfono. Exporta un respaldo de vez en cuando y guárdalo en Archivos o iCloud Drive.</Text>
+        <PrimaryButton label="Exportar respaldo" tone="plain" onPress={exportBackup} />
+        <PrimaryButton label="Importar respaldo" tone="plain" onPress={importBackup} />
+      </Card>
       <Card>
         <CardTitle>Acerca de</CardTitle>
         <Text className="text-sm text-slate-600 dark:text-slate-300">FinaMind 1.0.0 · tus datos viven solo en este teléfono.</Text>
