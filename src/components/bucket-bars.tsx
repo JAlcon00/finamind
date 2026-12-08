@@ -40,7 +40,7 @@ export function BucketBars({ budget }: { budget: BudgetResult }) {
         })}
       </View>
       {budget.warnings.map((w) => (
-        <Text key={w} className="mt-3 text-sm text-amber-600 dark:text-amber-400">
+        <Text key={w} className="mt-3 text-sm text-amber-700 dark:text-amber-400">
           {w}
         </Text>
       ))}

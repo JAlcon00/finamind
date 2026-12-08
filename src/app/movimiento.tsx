@@ -5,6 +5,7 @@ import { Alert, Switch, Text, View } from 'react-native';
 
 import { Chips, DateField, Field, FormScreen, LinkButton, MoneyField, PrimaryButton, Segmented, TextField, moneyText, moneyValue, type Option } from '@/components/form';
 import { formatMXN, msiFirstDue, msiInstallments, todayISO, type FinanceState, type MsiPlan, type Transaction, type TxType } from '@/domain';
+import { announce } from '@/services/a11y';
 import { useFinance } from '@/state/finance-store';
 
 type Kind = Extract<TxType, 'expense' | 'income' | 'card_payment'>;
@@ -195,6 +196,7 @@ export default function MovementScreen() {
       if (plan || hadPlan) await r.setMsiForTransaction(txId, plan);
     });
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    announce(editing ? 'Cambios guardados' : `${KINDS.find((k) => k.value === f.kind)?.label ?? 'Movimiento'} guardado`);
     router.back();
   };
 
@@ -207,6 +209,7 @@ export default function MovementScreen() {
         style: 'destructive',
         onPress: async () => {
           await mutate((r) => r.deleteTransaction(editing.id));
+          announce('Movimiento borrado');
           router.back();
         },
       },
@@ -223,7 +226,7 @@ export default function MovementScreen() {
         <DateField value={f.date} onChange={(date) => set({ date })} />
       </Field>
       <Field label="Nota">
-        <TextField value={f.note} onChangeText={(note) => set({ note })} placeholder="Opcional" />
+        <TextField value={f.note} onChangeText={(note) => set({ note })} placeholder="Opcional" label="Nota, opcional" />
       </Field>
     </FormScreen>
   );

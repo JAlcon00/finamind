@@ -12,7 +12,7 @@ function Key({ k, onPress, bioLabel }: { k: (typeof KEYS)[number]; onPress: () =
   const digit = k !== 'del' && k !== 'bio';
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={a11y} className={`h-20 w-20 items-center justify-center rounded-full ${digit ? 'bg-slate-100 active:bg-slate-200 dark:bg-slate-800 dark:active:bg-slate-700' : ''}`}>
-      <Text className={digit ? 'text-3xl text-slate-900 dark:text-white' : 'text-sm font-medium text-brand'}>{label}</Text>
+      <Text className={digit ? 'text-3xl text-slate-900 dark:text-white' : 'text-sm font-medium text-brand dark:text-brand-dark'}>{label}</Text>
     </Pressable>
   );
 }

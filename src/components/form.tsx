@@ -27,10 +27,12 @@ export function Field({ label, children, hint }: { label: string; children: Reac
   );
 }
 
-export function TextField(props: TextInputProps) {
+/** `label` es el nombre que lee VoiceOver; el placeholder solo es un ejemplo (FM-25). */
+export function TextField({ label, ...props }: TextInputProps & { label: string }) {
   const colors = usePalette();
   return (
     <TextInput
+      accessibilityLabel={label}
       placeholderTextColor={colors.muted}
       className="rounded-xl bg-white px-4 py-3 text-base text-slate-900 dark:bg-[#1c1c1e] dark:text-slate-50"
       {...props}
@@ -43,7 +45,7 @@ export function MoneyField({ value, onChange, large, autoFocus, accessibilityLab
   const colors = usePalette();
   return (
     <View className="flex-row items-center rounded-xl bg-white px-4 dark:bg-[#1c1c1e]">
-      <Text className={`${large ? 'text-4xl' : 'text-base'} font-semibold text-slate-400`}>$</Text>
+      <Text importantForAccessibility="no" accessibilityElementsHidden className={`${large ? 'text-4xl' : 'text-base'} font-semibold text-slate-500 dark:text-slate-400`}>$</Text>
       <TextInput
         value={value}
         onChangeText={(t) => onChange(t.replace(/[^0-9.,]/g, ''))}
@@ -85,7 +87,7 @@ export function Segmented<T extends string>({ options, value, onChange }: { opti
             onPress={() => onChange(o.value)}
             accessibilityRole="radio"
             accessibilityState={{ selected }}
-            className={`flex-1 items-center rounded-lg px-1 py-2 ${selected ? 'bg-white dark:bg-slate-600' : ''}`}>
+            className={`min-h-11 flex-1 items-center justify-center rounded-lg px-1 py-2 ${selected ? 'bg-white dark:bg-slate-600' : ''}`}>
             <Text numberOfLines={1} className={`text-sm ${selected ? 'font-semibold text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-300'}`}>
               {o.label}
             </Text>
@@ -109,7 +111,7 @@ export function Chips<T extends string>({ options, value, onChange, colors }: { 
             onPress={() => onChange(o.value)}
             accessibilityRole="radio"
             accessibilityState={{ selected }}
-            className={`flex-row items-center gap-1 rounded-full border px-3 py-2 ${selected ? 'border-brand bg-brand' : 'border-slate-300 bg-white dark:border-slate-700 dark:bg-[#1c1c1e]'}`}>
+            className={`min-h-11 flex-row items-center gap-1 rounded-full border px-3 py-2 ${selected ? 'border-brand bg-brand' : 'border-slate-300 bg-white dark:border-slate-700 dark:bg-[#1c1c1e]'}`}>
             {color ? <View className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: color }} /> : null}
             <Text className={`text-sm ${selected ? 'font-semibold text-white' : 'text-slate-700 dark:text-slate-200'}`}>{o.label}</Text>
           </Pressable>
@@ -157,8 +159,8 @@ export function PrimaryButton({ label, onPress, disabled, tone = 'brand' }: { la
 
 export function LinkButton({ label, onPress, tone = 'brand' }: { label: string; onPress: () => void; tone?: 'brand' | 'danger' }) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" hitSlop={8}>
-      <Text className={`text-base font-medium ${tone === 'danger' ? 'text-red-600' : 'text-brand'}`}>{label}</Text>
+    <Pressable onPress={onPress} accessibilityRole="button" hitSlop={12} className="min-h-11 justify-center">
+      <Text className={`text-base font-medium ${tone === 'danger' ? 'text-red-700 dark:text-red-400' : 'text-brand dark:text-brand-dark'}`}>{label}</Text>
     </Pressable>
   );
 }

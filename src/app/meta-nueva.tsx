@@ -31,7 +31,7 @@ export default function NewGoalScreen() {
   return (
     <FormScreen footer={<PrimaryButton label="Guardar meta" onPress={save} disabled={!valid} />}>
       <Field label="Nombre">
-        <TextField value={name} onChangeText={setName} placeholder="Fondo de emergencia" autoFocus />
+        <TextField value={name} onChangeText={setName} placeholder="Fondo de emergencia" autoFocus label="Nombre de la meta" />
       </Field>
       <Field label="¿Cuánto quieres juntar?">
         <MoneyField value={target} onChange={setTarget} accessibilityLabel="Objetivo" />

@@ -7,7 +7,8 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        brand: { DEFAULT: '#208AEF', dark: '#4BA3F5' },
+        // FM-25: #0B6BCB da 5.3:1 sobre blanco (texto blanco encima también); #4BA3F5 es para texto en modo oscuro.
+        brand: { DEFAULT: '#0B6BCB', dark: '#4BA3F5' },
       },
     },
   },

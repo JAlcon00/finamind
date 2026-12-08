@@ -10,7 +10,7 @@ export interface StepProps {
 export function StepIntro({ title, detail }: { title: string; detail: string }) {
   return (
     <View className="gap-1">
-      <Text className="text-2xl font-bold text-slate-900 dark:text-slate-50">{title}</Text>
+      <Text accessibilityRole="header" className="text-2xl font-bold text-slate-900 dark:text-slate-50">{title}</Text>
       <Text className="text-base text-slate-600 dark:text-slate-300">{detail}</Text>
     </View>
   );
@@ -27,8 +27,8 @@ export function AddedList({ items, onRemove }: { items: { id: string; title: str
             <Text className="text-base font-medium text-slate-900 dark:text-slate-50">{it.title}</Text>
             <Text className="text-sm text-slate-500 dark:text-slate-400">{it.detail}</Text>
           </View>
-          <Pressable onPress={() => onRemove(it.id)} accessibilityRole="button" accessibilityLabel={`Quitar ${it.title}`} hitSlop={8}>
-            <Text className="text-sm font-medium text-red-600">Quitar</Text>
+          <Pressable onPress={() => onRemove(it.id)} accessibilityRole="button" accessibilityLabel={`Quitar ${it.title}`} hitSlop={12} className="min-h-11 justify-center">
+            <Text className="text-sm font-medium text-red-700 dark:text-red-400">Quitar</Text>
           </Pressable>
         </View>
       ))}
@@ -39,7 +39,7 @@ export function AddedList({ items, onRemove }: { items: { id: string; title: str
 export function SubForm({ title, children }: { title: string; children: ReactNode }) {
   return (
     <Card className="gap-3">
-      <Text className="text-sm font-semibold text-slate-900 dark:text-slate-50">{title}</Text>
+      <Text accessibilityRole="header" className="text-sm font-semibold text-slate-900 dark:text-slate-50">{title}</Text>
       {children}
     </Card>
   );

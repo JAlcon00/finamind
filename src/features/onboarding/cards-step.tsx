@@ -28,7 +28,9 @@ function MsiForm({ cardId }: { cardId: string }) {
 
   return (
     <SubForm title={`MSI vigente en ${card?.name ?? 'la tarjeta'}`}>
-      <TextField value={name} onChangeText={setName} placeholder="Qué compraste" />
+      <Field label="Qué compraste">
+          <TextField value={name} onChangeText={setName} placeholder="Qué compraste" label="Qué compraste" />
+        </Field>
       <MoneyField value={monthly} onChange={setMonthly} accessibilityLabel="Mensualidad" />
       <Field label="Meses restantes">
         <Stepper value={months} onChange={setMonths} min={1} max={48} label="Meses restantes" />

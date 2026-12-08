@@ -42,7 +42,7 @@ export default function PayoffScreen() {
       </Card>
       {!plan.feasible ? (
         <Card>
-          <Text className="text-base text-red-600">Con tus números actuales no queda dinero para abonar. Revisa tus gastos fijos o el reparto.</Text>
+          <Text className="text-base text-red-700 dark:text-red-400">Con tus números actuales no queda dinero para abonar. Revisa tus gastos fijos o el reparto.</Text>
         </Card>
       ) : null}
       {plan.installments.length ? (
@@ -63,7 +63,7 @@ export default function PayoffScreen() {
       ) : null}
       {plan.feasible && !plan.installments.length ? (
         <Card>
-          <Text className="text-base text-green-600">¡No debes nada en esta tarjeta!</Text>
+          <Text className="text-base text-green-700 dark:text-green-400">¡No debes nada en esta tarjeta!</Text>
         </Card>
       ) : null}
     </FormScreen>

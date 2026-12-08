@@ -7,6 +7,7 @@ import { Chips, Field, FormScreen, LinkButton, MoneyField, PrimaryButton, Segmen
 import { GoalBar } from '@/components/goal-bar';
 import { Card } from '@/components/screen';
 import { crossedLevel, formatDate, formatMXN, goalProgress, maxWithdrawal, todayISO, withdrawalImpact, WITHDRAWAL_WARNING, type FinanceState, type Goal } from '@/domain';
+import { announce } from '@/services/a11y';
 import { useFinance } from '@/state/finance-store';
 
 /** RF-52: aportar manualmente; al cruzar 25/50/75/100% la barra sube de nivel con vibración. */
@@ -35,6 +36,7 @@ export default function GoalScreen() {
         setAmount('');
         setCelebrate(null);
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+        announce(`Retiraste ${formatMXN(cents)} de ${goal.name}`);
       }),
     );
   };
@@ -55,6 +57,7 @@ export default function GoalScreen() {
     const after = goal.targetCents > 0 ? (p.savedCents + cents) / goal.targetCents : 0;
     const level = crossedLevel(before, after);
     setAmount('');
+    announce(level === 4 ? '¡Cumpliste tu meta!' : level ? `Aportación guardada. Subiste al nivel ${level}` : `Aportaste ${formatMXN(cents)} a ${goal.name}`);
     if (level) {
       setCelebrate(level);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -155,7 +158,7 @@ function GoalSummary({ goal, p, celebrate }: { goal: Goal; p: ReturnType<typeof 
       {goal.deadline ? <Text className="text-sm text-slate-500 dark:text-slate-400">Fecha límite: {formatDate(goal.deadline)}</Text> : null}
       {p.suggestedPerPeriodCents ? <Text className="text-sm text-slate-700 dark:text-slate-200">Sugerido: {formatMXN(p.suggestedPerPeriodCents)} por periodo.</Text> : null}
       {celebrate ? (
-        <Text className="text-base font-semibold text-green-600 dark:text-green-400">{celebrate === 4 ? '🎉 ¡Cumpliste tu meta!' : `🎉 ¡Subiste al nivel ${celebrate}!`}</Text>
+        <Text className="text-base font-semibold text-green-700 dark:text-green-400">{celebrate === 4 ? '🎉 ¡Cumpliste tu meta!' : `🎉 ¡Subiste al nivel ${celebrate}!`}</Text>
       ) : null}
     </Card>
   );

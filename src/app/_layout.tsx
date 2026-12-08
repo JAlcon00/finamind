@@ -54,7 +54,7 @@ export default function RootLayout() {
   if (error) {
     return (
       <View className="flex-1 items-center justify-center bg-white p-6 dark:bg-black">
-        <Text className="text-base text-red-600">No se pudo preparar la base de datos: {error.message}</Text>
+        <Text className="text-base text-red-700 dark:text-red-400">No se pudo preparar la base de datos: {error.message}</Text>
       </View>
     );
   }

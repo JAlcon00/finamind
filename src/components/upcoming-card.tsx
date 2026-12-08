@@ -15,7 +15,7 @@ export function EventRow({ e }: { e: CalendarEvent }) {
         {EVENT_ICON[e.kind]} {shortDate(e.date)} · {e.title}
       </Text>
       {e.amountCents ? (
-        <Text className={`text-sm font-medium ${e.kind === 'income' ? 'text-green-600 dark:text-green-400' : 'text-slate-900 dark:text-slate-50'}`}>
+        <Text className={`text-sm font-medium ${e.kind === 'income' ? 'text-green-700 dark:text-green-400' : 'text-slate-900 dark:text-slate-50'}`}>
           {sign}
           {formatMXN(e.amountCents)}
         </Text>
@@ -31,8 +31,8 @@ export function UpcomingCard({ state, today }: { state: FinanceState; today: ISO
     <Card>
       <CardTitle>Próximos 7 días</CardTitle>
       {week.length ? week.slice(0, 6).map((e) => <EventRow key={`${e.kind}${e.date}${e.title}`} e={e} />) : <Text className="text-sm text-slate-500 dark:text-slate-400">Nada programado esta semana.</Text>}
-      <Pressable onPress={() => router.push('/calendario')} accessibilityRole="button" className="mt-2">
-        <Text className="text-sm font-medium text-brand">Ver calendario</Text>
+      <Pressable onPress={() => router.push('/calendario')} accessibilityRole="button" hitSlop={8} className="mt-1 min-h-11 justify-center">
+        <Text className="text-sm font-medium text-brand dark:text-brand-dark">Ver calendario</Text>
       </Pressable>
     </Card>
   );

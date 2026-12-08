@@ -41,7 +41,9 @@ export function IncomesStep({ next }: StepProps) {
         onRemove={(id) => mutate((r) => r.deleteIncome(id))}
       />
       <SubForm title="Agregar ingreso">
-        <TextField value={name} onChangeText={setName} placeholder="Sueldo" />
+        <Field label="Nombre">
+          <TextField value={name} onChangeText={setName} placeholder="Sueldo" label="Nombre del ingreso" />
+        </Field>
         <MoneyField value={amount} onChange={setAmount} accessibilityLabel="Monto de cada pago" />
         <Chips options={INCOME_FREQS} value={frequency} onChange={setFrequency} />
         <Field label={frequency === 'semimonthly' ? 'Primer pago (paga el 15 y el último día)' : 'Primer pago'}>

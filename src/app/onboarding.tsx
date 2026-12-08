@@ -30,8 +30,8 @@ export default function OnboardingScreen() {
       <View className="gap-2 px-4 pb-2 pt-2">
         <View className="flex-row items-center justify-between">
           {step > 0 ? (
-            <Pressable onPress={() => go(step - 1)} accessibilityRole="button" hitSlop={8}>
-              <Text className="text-base text-brand">‹ Atrás</Text>
+            <Pressable onPress={() => go(step - 1)} accessibilityRole="button" accessibilityLabel="Paso anterior" hitSlop={12} className="min-h-11 justify-center">
+              <Text className="text-base text-brand dark:text-brand-dark">‹ Atrás</Text>
             </Pressable>
           ) : (
             <View />
