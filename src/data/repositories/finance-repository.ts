@@ -1,10 +1,10 @@
 import { and, desc, eq, isNull } from 'drizzle-orm';
 import { randomUUID } from 'expo-crypto';
 
-import type { Account, BucketConfig, BudgetPeriod, CreditCard, FinanceState, FixedExpense, Goal, Income, Transaction, Weekday } from '@/domain';
+import type { Account, BucketConfig, BudgetPeriod, CreditCard, MsiPlan, FinanceState, FixedExpense, Goal, Income, Transaction, Weekday } from '@/domain';
 
 import type { DB } from '../db';
-import { toAccount, toBucket, toCard, toCategory, toFixedExpense, toGoal, toIncome, toPeriodSettings, toTransaction } from '../mappers';
+import { toAccount, toBucket, toCard, toCategory, toFixedExpense, toGoal, toIncome, toMsiPlan, toPeriodSettings, toTransaction } from '../mappers';
 import * as s from '../schema';
 
 const now = () => new Date().toISOString();
@@ -24,7 +24,7 @@ export function createFinanceRepository(db: DB) {
     /** Carga todo lo que necesita el motor de cálculo. */
     async loadState(): Promise<FinanceState> {
       const [cfg] = await db.select().from(s.settings).where(eq(s.settings.id, 1));
-      const [cats, accs, incs, crds, fixed, gls, txs, bkts] = await Promise.all([
+      const [cats, accs, incs, crds, fixed, gls, txs, bkts, msi] = await Promise.all([
         db.select().from(s.categories).where(isNull(s.categories.deletedAt)).orderBy(s.categories.sortOrder),
         db.select().from(s.accounts).where(isNull(s.accounts.deletedAt)).orderBy(s.accounts.createdAt),
         db.select().from(s.incomes).where(isNull(s.incomes.deletedAt)),
@@ -33,6 +33,7 @@ export function createFinanceRepository(db: DB) {
         db.select().from(s.goals).where(isNull(s.goals.deletedAt)).orderBy(s.goals.createdAt),
         db.select().from(s.transactions).where(isNull(s.transactions.deletedAt)).orderBy(desc(s.transactions.date), desc(s.transactions.createdAt)),
         db.select().from(s.buckets),
+        db.select().from(s.msiPlans).where(isNull(s.msiPlans.deletedAt)),
       ]);
       return {
         settings: cfg ? toPeriodSettings(cfg) : { period: 'monthly', weekStartsOn: 1 },
@@ -40,6 +41,7 @@ export function createFinanceRepository(db: DB) {
         accounts: accs.map(toAccount),
         incomes: incs.map(toIncome),
         cards: crds.map(toCard),
+        msiPlans: msi.map(toMsiPlan),
         fixedExpenses: fixed.map(toFixedExpense),
         goals: gls.map(toGoal),
         transactions: txs.map(toTransaction),
@@ -75,9 +77,23 @@ export function createFinanceRepository(db: DB) {
         .where(eq(s.transactions.id, id));
     },
 
-    /** Borrado suave: el movimiento deja de contar pero se conserva (RNF-08). */
+    /** Borrado suave: el movimiento deja de contar pero se conserva (RNF-08). Si era a MSI, el plan también se borra. */
     async deleteTransaction(id: string): Promise<void> {
-      await db.update(s.transactions).set(softDelete()).where(and(eq(s.transactions.id, id), isNull(s.transactions.deletedAt)));
+      await db.transaction(async (t) => {
+        await t.update(s.transactions).set(softDelete()).where(and(eq(s.transactions.id, id), isNull(s.transactions.deletedAt)));
+        await t.update(s.msiPlans).set(softDelete()).where(and(eq(s.msiPlans.transactionId, id), isNull(s.msiPlans.deletedAt)));
+      });
+    },
+
+    /**
+     * FM-14: guarda el plan MSI de una compra con tarjeta (o lo quita si `plan` es null).
+     * Un movimiento tiene a lo más un plan vigente.
+     */
+    async setMsiForTransaction(transactionId: string, plan: Omit<MsiPlan, 'id' | 'transactionId'> | null): Promise<void> {
+      await db.transaction(async (t) => {
+        await t.update(s.msiPlans).set(softDelete()).where(and(eq(s.msiPlans.transactionId, transactionId), isNull(s.msiPlans.deletedAt)));
+        if (plan) await t.insert(s.msiPlans).values({ ...plan, id: randomUUID(), transactionId });
+      });
     },
 
     // ---------- Metas ----------
@@ -144,6 +160,31 @@ export function createFinanceRepository(db: DB) {
 
     async deleteCard(id: string): Promise<void> {
       await db.update(s.cards).set(softDelete()).where(eq(s.cards.id, id));
+    },
+
+    /**
+     * FM-15: acepta el plan "pagar todo". Cada pago queda como gasto fijo de la tarjeta;
+     * un plan anterior de la misma tarjeta se cancela y sus pagos se quitan.
+     */
+    async acceptPayoffPlan(cardId: string, totalCents: number, payments: Omit<FixedExpense, 'id'>[]): Promise<void> {
+      await db.transaction(async (t) => {
+        const previous = await t.select().from(s.payoffPlans).where(and(eq(s.payoffPlans.cardId, cardId), eq(s.payoffPlans.status, 'accepted'), isNull(s.payoffPlans.deletedAt)));
+        for (const p of previous) {
+          for (const i of p.installments) if (i.fixedExpenseId) await t.update(s.fixedExpenses).set(softDelete()).where(eq(s.fixedExpenses.id, i.fixedExpenseId));
+          await t.update(s.payoffPlans).set({ status: 'cancelled', updatedAt: now() }).where(eq(s.payoffPlans.id, p.id));
+        }
+        const installments = [];
+        for (const fe of payments) {
+          const fixedExpenseId = randomUUID();
+          await t.insert(s.fixedExpenses).values({ ...fe, id: fixedExpenseId, cardId: fe.cardId ?? null, endDate: fe.endDate ?? null });
+          installments.push({ date: fe.anchorDate, amountCents: fe.amountCents, fixedExpenseId });
+        }
+        await t.insert(s.payoffPlans).values({ id: randomUUID(), cardId, totalCents, installments, status: 'accepted' });
+      });
+    },
+
+    async updateCard(id: string, patch: Partial<Omit<CreditCard, 'id'>>): Promise<void> {
+      await db.update(s.cards).set({ ...patch, updatedAt: now() }).where(eq(s.cards.id, id));
     },
 
     // ---------- Cubetas y ajustes ----------

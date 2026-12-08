@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { View } from 'react-native';
 
+import { CardForm } from '@/components/card-form';
 import { Field, FormScreen, MoneyField, PrimaryButton, TextField, moneyValue } from '@/components/form';
-import { cardStatus, formatMXN, msiAsFixedExpense, parseMXN, todayISO } from '@/domain';
+import { cardStatus, formatMXN, msiAsFixedExpense, todayISO } from '@/domain';
 import { useFinance } from '@/state/finance-store';
 
 import { AddedList, StepIntro, Stepper, SubForm, type StepProps } from './shared';
@@ -42,58 +42,21 @@ function MsiForm({ cardId }: { cardId: string }) {
 export function CardsStep({ next }: StepProps) {
   const { cards, fixedExpenses } = useFinance((f) => f.state);
   const mutate = useFinance((f) => f.mutate);
-  const [name, setName] = useState('');
-  const [last4, setLast4] = useState('');
-  const [limit, setLimit] = useState('');
-  const [balance, setBalance] = useState('');
-  const [cutoffDay, setCutoffDay] = useState(20);
-  const [paymentDay, setPaymentDay] = useState(10);
-  const limitCents = limit ? parseMXN(limit) : 0;
-  const balanceCents = balance ? parseMXN(balance) : 0;
-  const valid = name.trim().length > 0 && limitCents !== null && balanceCents !== null;
-
-  const add = async () => {
-    if (!valid) return;
-    await mutate((r) => r.addCard({ name: name.trim(), last4: last4 || undefined, cutoffDay, paymentDay, creditLimitCents: limitCents ?? 0, statementBalanceCents: balanceCents ?? 0 }));
-    setName('');
-    setLast4('');
-    setLimit('');
-    setBalance('');
-  };
-
   const msi = fixedExpenses.filter((f) => f.cardId);
   return (
     <FormScreen footer={<PrimaryButton label={cards.length ? 'Continuar' : 'No tengo tarjetas'} onPress={next} />}>
       <StepIntro title="Tarjetas de crédito" detail="Opcional. Con el corte y la fecha límite te aviso cuándo pagar y cuánto." />
       <AddedList
         items={[
-          ...cards.map((c) => ({ id: c.id, title: c.name, detail: `Corte ${c.cutoffDay} · pago ${c.paymentDay} · por pagar ${formatMXN(c.statementBalanceCents)}`, kind: 'card' })),
-          ...msi.map((m) => ({ id: m.id, title: m.name, detail: `MSI ${formatMXN(m.amountCents)} al mes hasta ${m.endDate}`, kind: 'msi' })),
+          ...cards.map((c) => ({ id: c.id, title: c.name, detail: `Corte ${c.cutoffDay} · pago ${c.paymentDay} · por pagar ${formatMXN(c.statementBalanceCents)}` })),
+          ...msi.map((m) => ({ id: m.id, title: m.name, detail: `MSI ${formatMXN(m.amountCents)} al mes hasta ${m.endDate}` })),
         ]}
         onRemove={(id) => mutate((r) => (cards.some((c) => c.id === id) ? r.deleteCard(id) : r.deleteFixedExpense(id)))}
       />
       {cards.map((c) => (
         <MsiForm key={c.id} cardId={c.id} />
       ))}
-      <SubForm title="Agregar tarjeta">
-        <TextField value={name} onChangeText={setName} placeholder="Nombre de la tarjeta" />
-        <TextField value={last4} onChangeText={(t) => setLast4(t.replace(/\D/g, '').slice(0, 4))} placeholder="Últimos 4 (opcional)" keyboardType="number-pad" />
-        <Field label="Límite de crédito">
-          <MoneyField value={limit} onChange={setLimit} accessibilityLabel="Límite de crédito" />
-        </Field>
-        <Field label="Saldo por pagar del último estado de cuenta">
-          <MoneyField value={balance} onChange={setBalance} accessibilityLabel="Saldo por pagar" />
-        </Field>
-        <View className="flex-row justify-between">
-          <Field label="Día de corte">
-            <Stepper value={cutoffDay} onChange={setCutoffDay} min={1} max={31} />
-          </Field>
-          <Field label="Día límite de pago">
-            <Stepper value={paymentDay} onChange={setPaymentDay} min={1} max={31} />
-          </Field>
-        </View>
-        <PrimaryButton label="Agregar tarjeta" tone="plain" onPress={add} disabled={!valid} />
-      </SubForm>
+      <CardForm />
     </FormScreen>
   );
 }

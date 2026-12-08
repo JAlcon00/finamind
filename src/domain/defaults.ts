@@ -34,6 +34,7 @@ export function emptyState(): FinanceState {
     fixedExpenses: [],
     accounts: [],
     cards: [],
+    msiPlans: [],
     transactions: [],
     goals: [],
     budget: defaultBudget(),

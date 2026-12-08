@@ -51,6 +51,7 @@ export default function SettingsScreen() {
       </Card>
       <AccountsCard state={state} onPressAccount={accountMenu} />
       <PrimaryButton label="Nueva cuenta" tone="plain" onPress={() => router.push('/cuenta-nueva')} />
+      <PrimaryButton label="Nueva tarjeta" tone="plain" onPress={() => router.push('/tarjeta-nueva')} />
       <Card>
         <CardTitle>Acerca de</CardTitle>
         <Text className="text-sm text-slate-600 dark:text-slate-300">FinaMind 1.0.0 · tus datos viven solo en este teléfono.</Text>

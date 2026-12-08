@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Alert, Switch, Text, View } from 'react-native';
 
 import { Chips, DateField, Field, FormScreen, LinkButton, MoneyField, PrimaryButton, Segmented, TextField, moneyText, moneyValue, type Option } from '@/components/form';
-import { todayISO, type FinanceState, type Transaction, type TxType } from '@/domain';
+import { formatMXN, msiFirstDue, msiInstallments, todayISO, type FinanceState, type MsiPlan, type Transaction, type TxType } from '@/domain';
 import { useFinance } from '@/state/finance-store';
 
 type Kind = Extract<TxType, 'expense' | 'income' | 'card_payment'>;
@@ -28,7 +28,11 @@ interface Form {
   isRefund: boolean;
   date: string;
   note: string;
+  /** FM-14: meses sin intereses (null = de contado). */
+  msiMonths: number | null;
 }
+
+const MSI_MONTHS = ['3', '6', '9', '12', '18', '24'].map((v) => ({ value: v, label: `${v} meses` }));
 
 function defaultAccount(state: FinanceState): string | undefined {
   return state.accounts.find((a) => a.isDefault)?.id ?? state.accounts[0]?.id;
@@ -41,7 +45,7 @@ function initialPayWith(state: FinanceState, tx?: Transaction): PayWith | undefi
 }
 
 function initialForm(state: FinanceState, tx?: Transaction): Form {
-  if (!tx) return { kind: 'expense', amount: '', payWith: initialPayWith(state), incomeId: 'variable', cardId: state.cards[0]?.id, isRefund: false, date: todayISO(), note: '' };
+  if (!tx) return { kind: 'expense', amount: '', payWith: initialPayWith(state), incomeId: 'variable', cardId: state.cards[0]?.id, isRefund: false, date: todayISO(), note: '', msiMonths: null };
   return {
     kind: tx.type as Kind,
     amount: moneyText(tx.amountCents),
@@ -52,7 +56,23 @@ function initialForm(state: FinanceState, tx?: Transaction): Form {
     isRefund: tx.isRefund ?? false,
     date: tx.date,
     note: tx.description ?? '',
+    msiMonths: state.msiPlans.find((p) => p.transactionId === tx.id)?.months ?? null,
   };
+}
+
+/** Desde el detalle de tarjeta se abre ya como pago de esa tarjeta con el saldo pendiente. */
+function withPrefill(f: Form, p: { kind?: Kind; cardId?: string; amount?: string }): Form {
+  if (p.kind !== 'card_payment') return f;
+  const cents = Number(p.amount);
+  return { ...f, kind: 'card_payment', cardId: p.cardId ?? f.cardId, amount: cents > 0 ? moneyText(cents) : f.amount };
+}
+
+/** Plan MSI que corresponde al formulario, o null si no aplica. */
+function msiPlanFor(f: Form, cents: number, state: FinanceState): Omit<MsiPlan, 'id' | 'transactionId'> | null {
+  const card = f.payWith?.startsWith('card:') ? state.cards.find((c) => `card:${c.id}` === f.payWith) : undefined;
+  if (f.kind !== 'expense' || f.isRefund || !card || !f.msiMonths || !f.categoryId) return null;
+  const name = f.note.trim() || state.categories.find((c) => c.id === f.categoryId)?.name || 'Compra';
+  return { cardId: card.id, name, totalCents: cents, months: f.msiMonths, firstDue: msiFirstDue(card, f.date), categoryId: f.categoryId };
 }
 
 function buildTx(f: Form, cents: number): Omit<Transaction, 'id'> {
@@ -87,11 +107,33 @@ function ExpenseFields({ f, set, state }: { f: Form; set: SetForm; state: Financ
       <Field label="Pagar con" hint={f.payWith?.startsWith('card:') ? 'Cuenta en su categoría, pero no descuenta de Libre: se paga al pagar la tarjeta.' : undefined}>
         <Chips options={[...accountOptions(state), ...cards]} value={f.payWith} onChange={(payWith) => set({ payWith })} />
       </Field>
+      {f.payWith?.startsWith('card:') && !f.isRefund ? <MsiFields f={f} set={set} state={state} /> : null}
       <View className="flex-row items-center justify-between rounded-xl bg-white px-4 py-3 dark:bg-[#1c1c1e]">
         <Text className="text-base text-slate-900 dark:text-slate-50">Es devolución o reembolso</Text>
         <Switch value={f.isRefund} onValueChange={(isRefund) => set({ isRefund })} />
       </View>
     </>
+  );
+}
+
+/** RF-43: al pagar con tarjeta, la app pregunta si es a MSI y muestra las mensualidades. */
+function MsiFields({ f, set, state }: { f: Form; set: SetForm; state: FinanceState }) {
+  const cents = moneyValue(f.amount);
+  const plan = cents ? msiPlanFor(f, cents, state) : null;
+  const list = plan ? msiInstallments(plan) : [];
+  return (
+    <View className="gap-2 rounded-xl bg-white px-4 py-3 dark:bg-[#1c1c1e]">
+      <View className="flex-row items-center justify-between">
+        <Text className="text-base text-slate-900 dark:text-slate-50">¿A meses sin intereses?</Text>
+        <Switch value={f.msiMonths !== null} onValueChange={(on) => set({ msiMonths: on ? 3 : null })} />
+      </View>
+      {f.msiMonths !== null ? <Chips options={MSI_MONTHS} value={String(f.msiMonths)} onChange={(m) => set({ msiMonths: Number(m) })} /> : null}
+      {list.length ? (
+        <Text className="text-sm text-slate-500 dark:text-slate-400">
+          {list.length} pagos de {formatMXN(list[0].amountCents)} desde el {list[0].date.split('-').reverse().join('/')}. Se agendan como gasto fijo de la tarjeta.
+        </Text>
+      ) : null}
+    </View>
   );
 }
 
@@ -132,11 +174,11 @@ const FIELDS = { expense: ExpenseFields, income: IncomeFields, card_payment: Car
  * Gasto en 3 toques: "+", categoría y Guardar (con la cuenta por defecto).
  */
 export default function MovementScreen() {
-  const { id } = useLocalSearchParams<{ id?: string }>();
+  const params = useLocalSearchParams<{ id?: string; kind?: Kind; cardId?: string; amount?: string }>();
   const state = useFinance((s) => s.state);
   const mutate = useFinance((s) => s.mutate);
-  const editing = state.transactions.find((t) => t.id === id);
-  const [f, setF] = useState<Form>(() => initialForm(state, editing));
+  const editing = state.transactions.find((t) => t.id === params.id);
+  const [f, setF] = useState<Form>(() => withPrefill(initialForm(state, editing), params));
   const set: SetForm = (patch) => setF((prev) => ({ ...prev, ...patch }));
   const valid = isValid(f);
 
@@ -144,9 +186,13 @@ export default function MovementScreen() {
     const cents = moneyValue(f.amount);
     if (!cents || !valid) return;
     const tx = buildTx(f, cents);
+    const plan = msiPlanFor(f, cents, state);
+    const hadPlan = !!editing && state.msiPlans.some((p) => p.transactionId === editing.id);
     await mutate(async (r) => {
-      if (editing) await r.updateTransaction(editing.id, tx);
-      else await r.addTransaction(tx);
+      let txId = editing?.id;
+      if (txId) await r.updateTransaction(txId, tx);
+      else txId = await r.addTransaction(tx);
+      if (plan || hadPlan) await r.setMsiForTransaction(txId, plan);
     });
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     router.back();

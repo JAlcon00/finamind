@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { AccountsCard } from '@/components/accounts-card';
 import { AddMovementButton } from '@/components/add-button';
 import { BucketBars } from '@/components/bucket-bars';
+import { CardsCard } from '@/components/cards-card';
 import { CategoryDonut } from '@/components/category-donut';
 import { HealthCard } from '@/components/health-card';
 import { Kpis } from '@/components/kpis';
@@ -21,6 +22,7 @@ export default function HomeScreen() {
       <Kpis d={d} />
       <HealthCard health={d.health} />
       <BucketBars budget={d.budget} />
+      <CardsCard state={state} today={today} />
       <CategoryDonut byCategory={d.byCategory} top5={d.top5} />
       <AccountsCard state={state} />
     </Screen>

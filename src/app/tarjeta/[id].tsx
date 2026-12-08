@@ -1,0 +1,81 @@
+import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
+import { Alert, Text, View } from 'react-native';
+
+import { Field, FormScreen, LinkButton, MoneyField, PrimaryButton, moneyText } from '@/components/form';
+import { Card, CardTitle } from '@/components/screen';
+import { cardStatus, formatDate, formatMXN, msiRemaining, parseMXN, todayISO } from '@/domain';
+import { useFinance } from '@/state/finance-store';
+
+/** Detalle de tarjeta: ciclo (RF-41), pago (RF-42), MSI (RF-43) y plan para pagar todo (RF-44). */
+export default function CardScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const state = useFinance((f) => f.state);
+  const mutate = useFinance((f) => f.mutate);
+  const card = state.cards.find((c) => c.id === id);
+  const [balance, setBalance] = useState(card ? moneyText(card.statementBalanceCents) : '');
+  if (!card) return null;
+
+  const today = todayISO();
+  const s = cardStatus(card, state.transactions, today);
+  const plans = state.msiPlans.filter((p) => p.cardId === card.id).map((p) => ({ p, r: msiRemaining(p, today) })).filter((x) => x.r.count > 0);
+  const balanceCents = parseMXN(balance || '0');
+
+  const remove = () =>
+    Alert.alert('Eliminar tarjeta', `¿Eliminar ${card.name}? Sus movimientos se conservan.`, [
+      { text: 'Cancelar', style: 'cancel' },
+      {
+        text: 'Eliminar',
+        style: 'destructive',
+        onPress: async () => {
+          await mutate((r) => r.deleteCard(card.id));
+          router.back();
+        },
+      },
+    ]);
+
+  return (
+    <FormScreen footer={<PrimaryButton label="Registrar pago" onPress={() => router.push({ pathname: '/movimiento', params: { kind: 'card_payment', cardId: card.id, amount: String(s.pendingToPayCents) } })} />}>
+      <Stack.Screen options={{ title: card.name, headerRight: () => <LinkButton label="Eliminar" tone="danger" onPress={remove} /> }} />
+      <Card className="gap-1">
+        <Text className="text-2xl font-bold text-slate-900 dark:text-slate-50">{formatMXN(s.pendingToPayCents)}</Text>
+        <Text className="text-sm text-slate-500 dark:text-slate-400">
+          por pagar antes del {formatDate(s.paymentDue)} ({s.daysToPayment} días)
+        </Text>
+        <Text className="mt-2 text-sm text-slate-700 dark:text-slate-200">Próximo corte: {formatDate(s.nextCutoff)} ({s.daysToCutoff} días)</Text>
+        <Text className="text-sm text-slate-700 dark:text-slate-200">Cargos desde el corte: {formatMXN(s.currentPeriodChargesCents)}</Text>
+        <Text className="text-sm text-slate-700 dark:text-slate-200">
+          Uso de línea: {Math.round(s.utilization * 100)}% de {formatMXN(card.creditLimitCents)}
+        </Text>
+      </Card>
+
+      {plans.length ? (
+        <Card>
+          <CardTitle>Meses sin intereses</CardTitle>
+          <View className="gap-2">
+            {plans.map(({ p, r }) => (
+              <View key={p.id}>
+                <Text className="text-base text-slate-900 dark:text-slate-50">{p.name}</Text>
+                <Text className="text-sm text-slate-500 dark:text-slate-400">
+                  Faltan {r.count} de {p.months}: {formatMXN(r.cents)} · siguiente {formatMXN(r.next?.amountCents ?? 0)} el {formatDate(r.next?.date ?? p.firstDue)}
+                </Text>
+              </View>
+            ))}
+          </View>
+        </Card>
+      ) : null}
+
+      <PrimaryButton label="Quiero pagar todo lo que debo" tone="plain" onPress={() => router.push({ pathname: '/pagar-todo/[cardId]', params: { cardId: card.id } })} />
+
+      <Field label="Saldo del último estado de cuenta" hint="Actualízalo cuando llegue tu estado de cuenta después del corte.">
+        <MoneyField value={balance} onChange={setBalance} accessibilityLabel="Saldo del estado de cuenta" />
+      </Field>
+      <PrimaryButton
+        label="Guardar saldo"
+        tone="plain"
+        disabled={balanceCents === null || balanceCents === card.statementBalanceCents}
+        onPress={() => balanceCents !== null && mutate((r) => r.updateCard(card.id, { statementBalanceCents: balanceCents }))}
+      />
+    </FormScreen>
+  );
+}
