@@ -10,7 +10,9 @@ import { Text, View } from 'react-native';
 
 import { db } from '@/data/db';
 import { seedDatabase } from '@/data/seed';
+import { syncReminders } from '@/services/reminders';
 import { useFinance } from '@/state/finance-store';
+import { usePreferences } from '@/state/preferences-store';
 import { useThemeSync } from '@/theme/use-theme-sync';
 import migrations from '../../drizzle/migrations';
 
@@ -25,6 +27,13 @@ export default function RootLayout() {
   const reload = useFinance((f) => f.reload);
   const loaded = useFinance((f) => f.loaded);
   const onboardingDone = useFinance((f) => f.onboarding.done);
+  const state = useFinance((f) => f.state);
+  const remindersOn = usePreferences((p) => p.reminders);
+
+  // FM-18: cada cambio en los datos reprograma los recordatorios.
+  useEffect(() => {
+    if (loaded && onboardingDone && remindersOn) syncReminders(state).catch(() => undefined);
+  }, [loaded, onboardingDone, remindersOn, state]);
 
   useEffect(() => {
     if (!success) return;
@@ -63,6 +72,7 @@ export default function RootLayout() {
           <Stack.Screen name="tarjeta-nueva" options={{ ...modal, title: 'Nueva tarjeta' }} />
           <Stack.Screen name="tarjeta/[id]" options={{ ...modal, title: 'Tarjeta' }} />
           <Stack.Screen name="pagar-todo/[cardId]" options={{ ...modal, title: 'Pagar todo' }} />
+          <Stack.Screen name="calendario" options={{ ...modal, title: 'Próximos pagos' }} />
         </Stack.Protected>
       </Stack>
     </ThemeProvider>

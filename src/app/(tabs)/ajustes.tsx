@@ -1,9 +1,10 @@
 import { router } from 'expo-router';
-import { Alert, Pressable, Text, View } from 'react-native';
+import { Alert, Pressable, Switch, Text, View } from 'react-native';
 
 import { AccountsCard } from '@/components/accounts-card';
 import { PrimaryButton } from '@/components/form';
 import { Card, CardTitle, Screen } from '@/components/screen';
+import { clearReminders, requestReminderPermission } from '@/services/reminders';
 import { useFinance } from '@/state/finance-store';
 import { usePreferences, type ThemePreference } from '@/state/preferences-store';
 
@@ -16,7 +17,19 @@ const OPTIONS: { value: ThemePreference; label: string }[] = [
 export default function SettingsScreen() {
   const theme = usePreferences((p) => p.theme);
   const setTheme = usePreferences((p) => p.setTheme);
+  const remindersOn = usePreferences((p) => p.reminders);
+  const setReminders = usePreferences((p) => p.setReminders);
   const state = useFinance((f) => f.state);
+
+  const toggleReminders = async (on: boolean) => {
+    if (!on) {
+      setReminders(false);
+      await clearReminders();
+      return;
+    }
+    if (await requestReminderPermission()) setReminders(true);
+    else Alert.alert('Sin permiso', 'Activa las notificaciones de FinaMind (o de Expo Go) en Configuración del iPhone.');
+  };
   const mutate = useFinance((f) => f.mutate);
 
   const accountMenu = (id: string) => {
@@ -47,6 +60,13 @@ export default function SettingsScreen() {
               </Pressable>
             );
           })}
+        </View>
+      </Card>
+      <Card>
+        <CardTitle>Recordatorios</CardTitle>
+        <View className="flex-row items-center justify-between">
+          <Text className="flex-1 pr-3 text-sm text-slate-700 dark:text-slate-200">Días de pago, gastos fijos, un día antes del corte y la fecha límite de tus tarjetas, a las 9:00.</Text>
+          <Switch value={remindersOn} onValueChange={toggleReminders} accessibilityLabel="Recordatorios de pagos" />
         </View>
       </Card>
       <AccountsCard state={state} onPressAccount={accountMenu} />

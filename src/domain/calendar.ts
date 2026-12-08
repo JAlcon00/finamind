@@ -1,0 +1,66 @@
+import { cardStatus } from './cards';
+import { addDays } from './dates';
+import { fixedExpenseSchedule } from './fixed-expenses';
+import { incomeSchedule } from './income';
+import { allFixedExpenses } from './msi';
+import type { FinanceState, ISODate } from './types';
+
+export type EventKind = 'income' | 'fixed' | 'card_cutoff' | 'card_due';
+
+export interface CalendarEvent {
+  date: ISODate;
+  kind: EventKind;
+  title: string;
+  amountCents?: number;
+}
+
+function cardEvents(state: FinanceState, today: ISODate, end: ISODate): CalendarEvent[] {
+  const out: CalendarEvent[] = [];
+  for (const c of state.cards) {
+    // Se recorren los ciclos que caen dentro del horizonte.
+    for (let at = today; at <= end; ) {
+      const s = cardStatus(c, at === today ? state.transactions : [], at);
+      if (s.paymentDue >= today && s.paymentDue <= end && (at !== today || s.pendingToPayCents > 0)) {
+        out.push({ date: s.paymentDue, kind: 'card_due', title: `Fecha límite ${c.name}`, amountCents: at === today ? s.pendingToPayCents : undefined });
+      }
+      if (s.nextCutoff <= end) out.push({ date: s.nextCutoff, kind: 'card_cutoff', title: `Corte ${c.name}` });
+      at = s.nextCutoff;
+    }
+  }
+  return out;
+}
+
+/** RF-13 / FM-18: calendario de próximos ingresos, gastos fijos, cortes y fechas límite. */
+export function upcomingEvents(state: FinanceState, today: ISODate, days = 45): CalendarEvent[] {
+  const end = addDays(today, days);
+  const range = { start: today, end };
+  const incomes = incomeSchedule(state.incomes, range).map((e): CalendarEvent => ({ date: e.date, kind: 'income', title: e.name, amountCents: e.amountCents }));
+  const fixed = fixedExpenseSchedule(allFixedExpenses(state), range).map((e): CalendarEvent => ({ date: e.date, kind: 'fixed', title: e.name, amountCents: e.amountCents }));
+  const unique = new Map<string, CalendarEvent>();
+  for (const e of [...incomes, ...fixed, ...cardEvents(state, today, end)]) unique.set(`${e.date}|${e.kind}|${e.title}`, e);
+  return [...unique.values()].sort((a, b) => a.date.localeCompare(b.date) || a.kind.localeCompare(b.kind));
+}
+
+export interface Reminder {
+  id: string;
+  date: ISODate;
+  title: string;
+  body: string;
+}
+
+const REMINDER_TEXT: Record<EventKind, (e: CalendarEvent, money: (c: number) => string) => { title: string; body: string; daysBefore: number }> = {
+  income: (e, m) => ({ title: '💰 Día de pago', body: `Hoy llega ${e.title}${e.amountCents ? ` (${m(e.amountCents)})` : ''}. Regístralo y reparte.`, daysBefore: 0 }),
+  fixed: (e, m) => ({ title: '📌 Gasto fijo hoy', body: `${e.title}${e.amountCents ? `: ${m(e.amountCents)}` : ''}.`, daysBefore: 0 }),
+  card_cutoff: (e) => ({ title: '✂️ Mañana es el corte', body: `${e.title.replace('Corte ', '')} corta mañana. Lo que compres después entra al siguiente estado de cuenta.`, daysBefore: 1 }),
+  card_due: (e, m) => ({ title: '⏰ Hoy es la fecha límite', body: `Paga ${e.title.replace('Fecha límite ', '')}${e.amountCents ? `: ${m(e.amountCents)}` : ''}.`, daysBefore: 0 }),
+};
+
+/** FM-18: recordatorios locales (corte un día antes, lo demás el mismo día). Solo fechas desde hoy. */
+export function reminders(events: CalendarEvent[], today: ISODate, money: (c: number) => string): Reminder[] {
+  return events
+    .map((e) => {
+      const t = REMINDER_TEXT[e.kind](e, money);
+      return { id: `${e.kind}|${e.date}|${e.title}`, date: addDays(e.date, -t.daysBefore), title: t.title, body: t.body };
+    })
+    .filter((r) => r.date >= today);
+}

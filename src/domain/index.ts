@@ -1,6 +1,7 @@
 // Punto de entrada del dominio: TypeScript puro, sin React ni SQLite (RNF-09).
 export * from './accounts';
 export * from './budget';
+export * from './calendar';
 export * from './cards';
 export * from './dashboard';
 export * from './dates';
