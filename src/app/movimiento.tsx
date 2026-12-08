@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Alert, Switch, Text, View } from 'react-native';
 
 import { Chips, DateField, Field, FormScreen, LinkButton, MoneyField, PrimaryButton, Segmented, TextField, moneyText, moneyValue, type Option } from '@/components/form';
-import { formatMXN, msiFirstDue, msiInstallments, todayISO, type FinanceState, type MsiPlan, type Transaction, type TxType } from '@/domain';
+import { cardPayAccount, formatMXN, incomeAccount, msiFirstDue, msiInstallments, todayISO, type FinanceState, type MsiPlan, type Transaction, type TxType } from '@/domain';
 import { announce } from '@/services/a11y';
 import { useFinance } from '@/state/finance-store';
 
@@ -77,11 +77,25 @@ function initialForm(state: FinanceState, tx?: Transaction): Form {
   };
 }
 
-/** Desde el detalle de tarjeta se abre ya como pago de esa tarjeta con el saldo pendiente. */
-function withPrefill(f: Form, p: { kind?: Kind; cardId?: string; amount?: string }): Form {
+/**
+ * Cuenta ligada que se propone: la del ingreso (donde te depositan) o la de la tarjeta
+ * (desde donde la pagas). Sin vínculo se queda la que ya estaba elegida.
+ */
+function linkedPayWith(state: FinanceState, f: Pick<Form, 'kind' | 'incomeId' | 'cardId' | 'payWith'>): PayWith | undefined {
+  const income = f.kind === 'income' ? state.incomes.find((i) => i.id === f.incomeId) : undefined;
+  const card = f.kind === 'card_payment' ? state.cards.find((c) => c.id === f.cardId) : undefined;
+  const acc = (income && incomeAccount(income, state.accounts)) || (card && cardPayAccount(card, state.accounts));
+  if (acc) return `acc:${acc.id}`;
+  // Una tarjeta de crédito no sirve para recibir un ingreso ni para pagar otra tarjeta.
+  return f.kind !== 'expense' && f.payWith?.startsWith('card:') ? initialPayWith(state) : f.payWith;
+}
+
+/** Desde el detalle de tarjeta se abre ya como pago de esa tarjeta con el monto planeado. */
+function withPrefill(state: FinanceState, f: Form, p: { kind?: Kind; cardId?: string; amount?: string }): Form {
   if (p.kind !== 'card_payment') return f;
   const cents = Number(p.amount);
-  return { ...f, kind: 'card_payment', cardId: p.cardId ?? f.cardId, amount: cents > 0 ? moneyText(cents) : f.amount };
+  const next: Form = { ...f, kind: 'card_payment', cardId: p.cardId ?? f.cardId, amount: cents > 0 ? moneyText(cents) : f.amount };
+  return { ...next, payWith: linkedPayWith(state, next) };
 }
 
 /** Plan MSI que corresponde al formulario, o null si no aplica. */
@@ -166,14 +180,24 @@ function IncomeFields({ f, set, state }: { f: Form; set: SetForm; state: Finance
         <Chips
           options={[{ value: 'variable', label: 'Variable' }, ...state.incomes.map((i) => ({ value: i.id, label: i.name }))]}
           value={f.incomeId}
-          onChange={(incomeId) => set({ incomeId })}
+          onChange={(incomeId) => set({ incomeId, payWith: linkedPayWith(state, { ...f, incomeId }) })}
         />
       </Field>
-      <Field label="A la cuenta">
+      <Field
+        label="A la cuenta"
+        hint={linkedHint(
+          state.incomes.find((i) => i.id === f.incomeId),
+          state,
+        )}>
         <Chips options={accountOptions(state)} value={f.payWith} onChange={(payWith) => set({ payWith })} />
       </Field>
     </>
   );
+}
+
+function linkedHint(income: FinanceState['incomes'][number] | undefined, state: FinanceState): string | undefined {
+  const acc = income && incomeAccount(income, state.accounts);
+  return acc ? `${income.name} se deposita en ${acc.name}: su saldo sube al guardar.` : undefined;
 }
 
 function CardPaymentFields({ f, set, state }: { f: Form; set: SetForm; state: FinanceState }) {
@@ -181,16 +205,26 @@ function CardPaymentFields({ f, set, state }: { f: Form; set: SetForm; state: Fi
     <>
       <Field label="Tarjeta">
         {state.cards.length ? (
-          <Chips options={state.cards.map((c) => ({ value: c.id, label: c.name }))} value={f.cardId} onChange={(cardId) => set({ cardId })} />
+          <Chips
+            options={state.cards.map((c) => ({ value: c.id, label: c.name }))}
+            value={f.cardId}
+            onChange={(cardId) => set({ cardId, payWith: linkedPayWith(state, { ...f, cardId }) })}
+          />
         ) : (
           <Text className="text-sm text-ink2 dark:text-ink2-dark">Aún no tienes tarjetas registradas.</Text>
         )}
       </Field>
-      <Field label="Desde la cuenta">
+      <Field label="Desde la cuenta" hint={payFromHint(state, f.cardId)}>
         <Chips options={accountOptions(state)} value={f.payWith} onChange={(payWith) => set({ payWith })} />
       </Field>
     </>
   );
+}
+
+function payFromHint(state: FinanceState, cardId: string | undefined): string | undefined {
+  const card = state.cards.find((c) => c.id === cardId);
+  const acc = card && cardPayAccount(card, state.accounts);
+  return acc ? `${card.name} se paga desde ${acc.name}.` : undefined;
 }
 
 const FIELDS = { expense: ExpenseFields, income: IncomeFields, card_payment: CardPaymentFields };
@@ -204,7 +238,7 @@ export default function MovementScreen() {
   const state = useFinance((s) => s.state);
   const mutate = useFinance((s) => s.mutate);
   const editing = state.transactions.find((t) => t.id === params.id);
-  const [f, setF] = useState<Form>(() => withPrefill(initialForm(state, editing), params));
+  const [f, setF] = useState<Form>(() => withPrefill(state, initialForm(state, editing), params));
   const set: SetForm = (patch) => setF((prev) => ({ ...prev, ...patch }));
   const valid = isValid(f);
 
@@ -249,7 +283,7 @@ export default function MovementScreen() {
           headerRight: editing ? () => <LinkButton label="Borrar" tone="danger" onPress={remove} /> : undefined,
         }}
       />
-      <Segmented options={KINDS} value={f.kind} onChange={(kind) => set({ kind })} />
+      <Segmented options={KINDS} value={f.kind} onChange={(kind) => set({ kind, payWith: linkedPayWith(state, { ...f, kind }) })} />
       <MoneyField value={f.amount} onChange={(amount) => set({ amount })} large autoFocus={!editing} />
       <Fields f={f} set={set} state={state} />
       <Field label="Fecha">

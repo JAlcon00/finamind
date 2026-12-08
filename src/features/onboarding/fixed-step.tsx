@@ -13,11 +13,13 @@ const FREQS: { value: FixedFrequency; label: string }[] = [
   { value: 'semiannual', label: 'Semestral' },
   { value: 'annual', label: 'Anual' },
 ];
+const NO_CARD = 'none';
 const FREQ_LABEL = Object.fromEntries(FREQS.map((f) => [f.value, f.label.toLowerCase()]));
 
 /** RF-04: gastos fijos con monto, frecuencia y fecha de pago. */
 export function FixedStep({ next }: StepProps) {
-  const { fixedExpenses, categories } = useFinance((f) => f.state);
+  const { fixedExpenses, categories, cards } = useFinance((f) => f.state);
+  const [cardId, setCardId] = useState<string>(NO_CARD);
   const mutate = useFinance((f) => f.mutate);
   const [name, setName] = useState('');
   const [amount, setAmount] = useState('');
@@ -25,11 +27,13 @@ export function FixedStep({ next }: StepProps) {
   const [frequency, setFrequency] = useState<FixedFrequency>('monthly');
   const [anchorDate, setAnchorDate] = useState(todayISO());
   const cents = moneyValue(amount);
-  const own = fixedExpenses.filter((f) => !f.cardId);
+  // Los MSI del paso de tarjetas tienen fecha de fin; aquí solo los recurrentes.
+  const own = fixedExpenses.filter((f) => !f.endDate);
+  const cardName = (id?: string) => cards.find((c) => c.id === id)?.name;
 
   const add = async () => {
     if (!cents || !name.trim()) return;
-    await mutate((r) => r.addFixedExpense({ name: name.trim(), amountCents: cents, categoryId, frequency, anchorDate }));
+    await mutate((r) => r.addFixedExpense({ name: name.trim(), amountCents: cents, categoryId, frequency, anchorDate, cardId: cardId === NO_CARD ? undefined : cardId }));
     setName('');
     setAmount('');
   };
@@ -38,7 +42,11 @@ export function FixedStep({ next }: StepProps) {
     <FormScreen footer={<PrimaryButton label={own.length ? 'Continuar' : 'No tengo gastos fijos'} onPress={next} />}>
       <StepIntro title="Tus gastos fijos" detail="Renta, luz, internet, seguros… Si se pagan cada 2 meses o una vez al año, aparto la parte que toca en cada periodo." />
       <AddedList
-        items={own.map((f) => ({ id: f.id, title: f.name, detail: `${formatMXN(f.amountCents)} ${FREQ_LABEL[f.frequency]}` }))}
+        items={own.map((f) => ({
+          id: f.id,
+          title: f.name,
+          detail: `${formatMXN(f.amountCents)} ${FREQ_LABEL[f.frequency]}${cardName(f.cardId) ? ` · con ${cardName(f.cardId)}` : ''}`,
+        }))}
         onRemove={(id) => mutate((r) => r.deleteFixedExpense(id))}
       />
       <SubForm title="Agregar gasto fijo">
@@ -53,6 +61,11 @@ export function FixedStep({ next }: StepProps) {
         <Field label="Próxima fecha de pago">
           <DateField value={anchorDate} onChange={setAnchorDate} />
         </Field>
+        {cards.length ? (
+          <Field label="¿Cómo lo pagas?" hint="Si lo pagas con tarjeta de crédito, se aparta en su categoría y no se vuelve a contar en el pago de la tarjeta.">
+            <Chips options={[{ value: NO_CARD, label: 'Débito o efectivo' }, ...cards.map((c) => ({ value: c.id, label: c.name }))]} value={cardId} onChange={setCardId} />
+          </Field>
+        ) : null}
         <PrimaryButton label="Agregar gasto fijo" tone="plain" onPress={add} disabled={!cents || !name.trim()} />
       </SubForm>
     </FormScreen>

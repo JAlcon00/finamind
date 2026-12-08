@@ -40,6 +40,8 @@ export interface Income {
   /** Solo quincenal: días del mes en que pagan. 31 = último día del mes. */
   payDays?: number[];
   active: boolean;
+  /** Cuenta (efectivo, débito o banco) donde se deposita cada pago. */
+  accountId?: string;
 }
 
 export type CategoryKind = 'fixed' | 'variable';
@@ -103,8 +105,27 @@ export interface CreditCard extends CardLook {
   creditLimitCents: Cents;
   /** Saldo del último estado de cuenta (lo registra el usuario). */
   statementBalanceCents: Cents;
+  /**
+   * Corte al que corresponde `statementBalanceCents`. Si pasa otro corte sin actualizarlo, el saldo
+   * se arrastra con los cargos y pagos registrados después. Sin valor = el último corte.
+   */
+  statementCutoff?: ISODate;
   minPaymentCents?: Cents;
+  /** Cuánto se aparta en Fijos para pagarla. Sin valor = 'no_interest'. */
+  fixedPayment?: CardFixedPayment;
+  /** Monto elegido cuando `fixedPayment` es 'custom'. */
+  fixedPaymentCents?: Cents;
+  /** Cuenta de débito, banco o efectivo desde la que se paga. */
+  payFromAccountId?: string;
 }
+
+/**
+ * Pago de tarjeta que entra en Fijos:
+ * - no_interest: el saldo del estado de cuenta (pago para no generar intereses).
+ * - minimum: el pago mínimo.
+ * - custom: un monto que elige el usuario.
+ */
+export type CardFixedPayment = 'no_interest' | 'minimum' | 'custom';
 
 /** Compra a meses sin intereses (RF-43). */
 export interface MsiPlan {

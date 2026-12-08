@@ -29,8 +29,8 @@ function MsiForm({ cardId }: { cardId: string }) {
   return (
     <SubForm title={`MSI vigente en ${card?.name ?? 'la tarjeta'}`}>
       <Field label="Qué compraste">
-          <TextField value={name} onChangeText={setName} placeholder="Qué compraste" label="Qué compraste" />
-        </Field>
+        <TextField value={name} onChangeText={setName} placeholder="Qué compraste" label="Qué compraste" />
+      </Field>
       <MoneyField value={monthly} onChange={setMonthly} accessibilityLabel="Mensualidad" />
       <Field label="Meses restantes">
         <Stepper value={months} onChange={setMonths} min={1} max={48} label="Meses restantes" />
@@ -44,7 +44,8 @@ function MsiForm({ cardId }: { cardId: string }) {
 export function CardsStep({ next }: StepProps) {
   const { cards, fixedExpenses } = useFinance((f) => f.state);
   const mutate = useFinance((f) => f.mutate);
-  const msi = fixedExpenses.filter((f) => f.cardId);
+  // MSI vigentes: gastos fijos de tarjeta con fin. El gym o las recargas se ligan en el paso de gastos fijos.
+  const msi = fixedExpenses.filter((f) => f.cardId && f.endDate);
   return (
     <FormScreen footer={<PrimaryButton label={cards.length ? 'Continuar' : 'No tengo tarjetas'} onPress={next} />}>
       <StepIntro title="Tarjetas de crédito" detail="Opcional. Con el corte y la fecha límite te aviso cuándo pagar y cuánto." />

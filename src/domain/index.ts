@@ -21,6 +21,7 @@ export * from './period-close';
 export * from './schedule';
 export * from './spending';
 export * from './types';
+export * from './links';
 export * from './lock';
 export * from './trend';
 export * from './reorder';

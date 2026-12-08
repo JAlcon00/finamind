@@ -5,7 +5,8 @@ import { Alert, Text, View } from 'react-native';
 import { Field, FormScreen, LinkButton, MoneyField, PrimaryButton, moneyText } from '@/components/form';
 import { PaymentCard } from '@/components/payment-card';
 import { Card, CardTitle } from '@/components/screen';
-import { cardStatus, formatDate, formatMXN, msiRemaining, parseMXN, todayISO } from '@/domain';
+import { cardPlannedPending, cardStatus, formatDate, formatMXN, msiRemaining, parseMXN, todayISO } from '@/domain';
+import { CardFixedLink } from '@/features/cards/card-fixed-link';
 import { useFinance } from '@/state/finance-store';
 
 /** Detalle de tarjeta: ciclo (RF-41), pago (RF-42), MSI (RF-43) y plan para pagar todo (RF-44). */
@@ -14,11 +15,11 @@ export default function CardScreen() {
   const state = useFinance((f) => f.state);
   const mutate = useFinance((f) => f.mutate);
   const card = state.cards.find((c) => c.id === id);
-  const [balance, setBalance] = useState(card ? moneyText(card.statementBalanceCents) : '');
-  if (!card) return null;
-
   const today = todayISO();
-  const s = cardStatus(card, state.transactions, today);
+  const s = card ? cardStatus(card, state.transactions, today) : undefined;
+  const [balance, setBalance] = useState(s ? moneyText(s.statementCents) : '');
+  if (!card || !s) return null;
+
   const plans = state.msiPlans
     .filter((p) => p.cardId === card.id)
     .map((p) => ({ p, r: msiRemaining(p, today) }))
@@ -43,7 +44,9 @@ export default function CardScreen() {
       footer={
         <PrimaryButton
           label="Registrar pago"
-          onPress={() => router.push({ pathname: '/movimiento', params: { kind: 'card_payment', cardId: card.id, amount: String(s.pendingToPayCents) } })}
+          onPress={() =>
+            router.push({ pathname: '/movimiento', params: { kind: 'card_payment', cardId: card.id, amount: String(cardPlannedPending(card, s) || s.pendingToPayCents) } })
+          }
         />
       }>
       <Stack.Screen options={{ title: card.name, headerRight: () => <LinkButton label="Eliminar" tone="danger" onPress={remove} /> }} />
@@ -83,16 +86,20 @@ export default function CardScreen() {
         </Card>
       ) : null}
 
+      <CardFixedLink card={card} status={s} state={state} today={today} />
+
       <PrimaryButton label="Quiero pagar todo lo que debo" tone="plain" onPress={() => router.push({ pathname: '/pagar-todo/[cardId]', params: { cardId: card.id } })} />
 
-      <Field label="Saldo del último estado de cuenta" hint="Actualízalo cuando llegue tu estado de cuenta después del corte.">
+      <Field
+        label={`Saldo del estado de cuenta al corte del ${formatDate(s.lastCutoff)}`}
+        hint="Actualízalo cuando llegue tu estado de cuenta. Mientras, sumo tus compras con la tarjeta y resto tus pagos, sin contar dos veces lo que ya venía en el saldo.">
         <MoneyField value={balance} onChange={setBalance} accessibilityLabel="Saldo del estado de cuenta" />
       </Field>
       <PrimaryButton
         label="Guardar saldo"
         tone="plain"
-        disabled={balanceCents === null || balanceCents === card.statementBalanceCents}
-        onPress={() => balanceCents !== null && mutate((r) => r.updateCard(card.id, { statementBalanceCents: balanceCents }))}
+        disabled={balanceCents === null || balanceCents === s.statementCents}
+        onPress={() => balanceCents !== null && mutate((r) => r.updateCard(card.id, { statementBalanceCents: balanceCents, statementCutoff: s.lastCutoff }))}
       />
     </FormScreen>
   );

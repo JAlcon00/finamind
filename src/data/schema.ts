@@ -67,6 +67,8 @@ export const incomes = sqliteTable('incomes', {
   /** JSON con los días de pago quincenal, p. ej. [15,31]. */
   payDays: text('pay_days', { mode: 'json' }).$type<number[]>(),
   active: integer('active', { mode: 'boolean' }).notNull().default(true),
+  /** Cuenta donde se deposita cada pago. */
+  accountId: text('account_id').references(() => accounts.id),
   ...timestamps,
 });
 
@@ -78,11 +80,20 @@ export const cards = sqliteTable('cards', {
   paymentDay: integer('payment_day').notNull(),
   creditLimitCents: integer('credit_limit_cents').notNull().default(0),
   statementBalanceCents: integer('statement_balance_cents').notNull().default(0),
+  /** Corte al que corresponde el saldo capturado ('YYYY-MM-DD'). */
+  statementCutoff: text('statement_cutoff'),
   minPaymentCents: integer('min_payment_cents'),
   /** Apariencia de la tarjeta física: etiqueta, red y diseño. */
   label: text('label'),
   network: text('network', { enum: ['visa', 'mastercard', 'amex', 'carnet', 'other'] }),
   design: text('design'),
+  /** Cuánto se aparta en Fijos: sin intereses, mínimo o monto elegido. */
+  fixedPayment: text('fixed_payment', { enum: ['no_interest', 'minimum', 'custom'] })
+    .notNull()
+    .default('no_interest'),
+  fixedPaymentCents: integer('fixed_payment_cents'),
+  /** Cuenta desde la que se paga. */
+  payFromAccountId: text('pay_from_account_id').references(() => accounts.id),
   ...timestamps,
 });
 

@@ -29,6 +29,9 @@ const softDelete = () => ({ deletedAt: now(), updatedAt: now() });
 const lookRow = (l: CardLook) => ({ label: l.label ?? null, last4: l.last4 ?? null, network: l.network ?? null, design: l.design ?? null });
 
 /** En una edición, solo las llaves presentes; `undefined` explícito borra el valor. */
+/** Vínculos opcionales de una tarjeta: undefined no cambia nada, un valor vacío lo quita. */
+const linkPatch = (c: Partial<CreditCard>) =>
+  Object.fromEntries((['fixedPaymentCents', 'payFromAccountId', 'statementCutoff'] as const).filter((k) => k in c).map((k) => [k, c[k] ?? null]));
 const lookPatch = (l: CardLook) => Object.fromEntries((['label', 'last4', 'network', 'design'] as const).filter((k) => k in l).map((k) => [k, l[k] ?? null]));
 
 export interface OnboardingStatus {
@@ -208,8 +211,13 @@ export function createFinanceRepository(db: DB) {
 
     async addIncome(income: Omit<Income, 'id'>): Promise<string> {
       const id = randomUUID();
-      await db.insert(s.incomes).values({ ...income, id, payDays: income.payDays ?? null });
+      await db.insert(s.incomes).values({ ...income, id, payDays: income.payDays ?? null, accountId: income.accountId ?? null });
       return id;
+    },
+
+    /** Cambia la cuenta donde se deposita un ingreso (null = ninguna). */
+    async setIncomeAccount(id: string, accountId: string | null): Promise<void> {
+      await db.update(s.incomes).set({ accountId, updatedAt: now() }).where(eq(s.incomes.id, id));
     },
 
     async deleteIncome(id: string): Promise<void> {
@@ -222,13 +230,26 @@ export function createFinanceRepository(db: DB) {
       return id;
     },
 
+    /** Forma de pago de un gasto fijo: tarjeta de crédito o null (cuenta/efectivo). */
+    async setFixedExpenseCard(id: string, cardId: string | null): Promise<void> {
+      await db.update(s.fixedExpenses).set({ cardId, updatedAt: now() }).where(eq(s.fixedExpenses.id, id));
+    },
+
     async deleteFixedExpense(id: string): Promise<void> {
       await db.update(s.fixedExpenses).set(softDelete()).where(eq(s.fixedExpenses.id, id));
     },
 
     async addCard(card: Omit<CreditCard, 'id'>): Promise<string> {
       const id = randomUUID();
-      await db.insert(s.cards).values({ ...card, ...lookRow(card), id, minPaymentCents: card.minPaymentCents ?? null });
+      await db.insert(s.cards).values({
+        ...card,
+        ...lookRow(card),
+        id,
+        minPaymentCents: card.minPaymentCents ?? null,
+        fixedPaymentCents: card.fixedPaymentCents ?? null,
+        payFromAccountId: card.payFromAccountId ?? null,
+        statementCutoff: card.statementCutoff ?? null,
+      });
       return id;
     },
 
@@ -263,7 +284,7 @@ export function createFinanceRepository(db: DB) {
     async updateCard(id: string, patch: Partial<Omit<CreditCard, 'id'>>): Promise<void> {
       await db
         .update(s.cards)
-        .set({ ...patch, ...lookPatch(patch), updatedAt: now() })
+        .set({ ...patch, ...lookPatch(patch), ...linkPatch(patch), updatedAt: now() })
         .where(eq(s.cards.id, id));
     },
 
