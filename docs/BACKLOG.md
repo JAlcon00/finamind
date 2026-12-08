@@ -303,6 +303,15 @@ Formato Dado / Cuando / Entonces. Cada historia también cumple la Definición d
 - Estado del mes: "Resultado hasta hoy" = ingresos recibidos − gastos hasta hoy; "Al cierre del mes" = ingresos esperados − gastos hasta hoy − gastos por venir (gastos fijos desde tus cuentas, cargos automáticos a tarjeta y movimientos a futuro). El 5 de enero ya no dice que ganaste $10,464 sin haber cobrado.
 - El widget del estado muestra Recibido, Gastos y Resultado, más lo que falta por llegar y el cierre esperado.
 
+**FM-36 "Pagar todo" con intereses y calendario sin duplicados** (RF-13, RF-44, RN-09; auditoría del 8/12/2026)
+
+- Cada tarjeta guarda pago mínimo y tasa de interés anual sin IVA (alta y detalle de la tarjeta, junto con el saldo del estado de cuenta).
+- "Pagar todo" planea la deuda que no salió del presupuesto (FM-34); los MSI no se adelantan porque no generan intereses.
+- El plan cobra intereses con IVA cada mes sobre el saldo que queda (saldo × tasa ÷ 12 × 1.16) y muestra el total estimado; si falta la tasa lo dice.
+- Un solo disponible para todas las tarjetas: primero el mínimo de cada una y lo demás a la de tasa más alta (avalancha). Avisa si no alcanza para los mínimos y si la deuda no baja.
+- Aceptar el plan ya no reduce el disponible al volver a abrirlo.
+- Calendario y recordatorios: un gasto fijo cargado a tarjeta aparece como "Cargo automático" (no "Gasto fijo hoy") y los pagos del plan no se repiten junto a la fecha límite.
+
 ## 6. Definición de Listo (para empezar una historia)
 
 - Tiene RF y RN enlazados, criterios de aceptación y CC estimada.

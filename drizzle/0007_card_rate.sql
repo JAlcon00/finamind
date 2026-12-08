@@ -1,0 +1,1 @@
+ALTER TABLE `cards` ADD `annual_rate_bp` integer;

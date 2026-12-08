@@ -83,6 +83,8 @@ export const cards = sqliteTable('cards', {
   /** Corte al que corresponde el saldo capturado ('YYYY-MM-DD'). */
   statementCutoff: text('statement_cutoff'),
   minPaymentCents: integer('min_payment_cents'),
+  /** Tasa de interés anual sin IVA en puntos base (65.5% = 6550). */
+  annualRateBp: integer('annual_rate_bp'),
   /** Apariencia de la tarjeta física: etiqueta, red y diseño. */
   label: text('label'),
   network: text('network', { enum: ['visa', 'mastercard', 'amex', 'carnet', 'other'] }),

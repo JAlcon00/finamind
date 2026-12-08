@@ -31,7 +31,9 @@ const lookRow = (l: CardLook) => ({ label: l.label ?? null, last4: l.last4 ?? nu
 /** En una edición, solo las llaves presentes; `undefined` explícito borra el valor. */
 /** Vínculos opcionales de una tarjeta: undefined no cambia nada, un valor vacío lo quita. */
 const linkPatch = (c: Partial<CreditCard>) =>
-  Object.fromEntries((['fixedPaymentCents', 'payFromAccountId', 'statementCutoff'] as const).filter((k) => k in c).map((k) => [k, c[k] ?? null]));
+  Object.fromEntries(
+    (['fixedPaymentCents', 'payFromAccountId', 'statementCutoff', 'minPaymentCents', 'annualRateBp'] as const).filter((k) => k in c).map((k) => [k, c[k] ?? null]),
+  );
 const lookPatch = (l: CardLook) => Object.fromEntries((['label', 'last4', 'network', 'design'] as const).filter((k) => k in l).map((k) => [k, l[k] ?? null]));
 
 export interface OnboardingStatus {
@@ -261,6 +263,7 @@ export function createFinanceRepository(db: DB) {
         ...lookRow(card),
         id,
         minPaymentCents: card.minPaymentCents ?? null,
+        annualRateBp: card.annualRateBp ?? null,
         fixedPaymentCents: card.fixedPaymentCents ?? null,
         payFromAccountId: card.payFromAccountId ?? null,
         statementCutoff: card.statementCutoff ?? null,

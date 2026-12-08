@@ -2,11 +2,12 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Text, View } from 'react-native';
 
-import { Field, FormScreen, LinkButton, MoneyField, PrimaryButton, moneyText } from '@/components/form';
+import { Field, FormScreen, LinkButton, MoneyField, PrimaryButton, TextField, moneyText } from '@/components/form';
 import { PaymentCard } from '@/components/payment-card';
 import { Card, CardTitle } from '@/components/screen';
-import { cardPlannedPending, cardStatusIn, formatDate, formatMXN, msiRemaining, parseMXN, todayISO } from '@/domain';
+import { cardPlannedPending, cardStatusIn, formatDate, formatMXN, msiRemaining, parseMXN, parseRatePct, todayISO, type CreditCard } from '@/domain';
 import { CardFixedLink } from '@/features/cards/card-fixed-link';
+import { confirm } from '@/services/confirm';
 import { useFinance } from '@/state/finance-store';
 
 /** Detalle de tarjeta: ciclo (RF-41), pago (RF-42), MSI (RF-43) y plan para pagar todo (RF-44). */
@@ -17,15 +18,12 @@ export default function CardScreen() {
   const card = state.cards.find((c) => c.id === id);
   const today = todayISO();
   const s = card ? cardStatusIn(card, state, today) : undefined;
-  const [balance, setBalance] = useState(s ? moneyText(s.statementCents) : '');
   if (!card || !s) return null;
 
   const plans = state.msiPlans
     .filter((p) => p.cardId === card.id)
     .map((p) => ({ p, r: msiRemaining(p, today) }))
     .filter((x) => x.r.count > 0);
-  const balanceCents = parseMXN(balance || '0');
-
   const remove = () =>
     Alert.alert('Eliminar tarjeta', `¿Eliminar ${card.name}? Sus movimientos se conservan.`, [
       { text: 'Cancelar', style: 'cancel' },
@@ -91,17 +89,46 @@ export default function CardScreen() {
 
       <PrimaryButton label="Quiero pagar todo lo que debo" tone="plain" onPress={() => router.push({ pathname: '/pagar-todo/[cardId]', params: { cardId: card.id } })} />
 
+      <StatementFields card={card} lastCutoff={s.lastCutoff} statementCents={s.statementCents} />
+    </FormScreen>
+  );
+}
+
+/** Datos del estado de cuenta: saldo al corte, pago mínimo y tasa anual. */
+function StatementFields({ card, lastCutoff, statementCents }: { card: CreditCard; lastCutoff: string; statementCents: number }) {
+  const mutate = useFinance((f) => f.mutate);
+  const [balance, setBalance] = useState(moneyText(statementCents));
+  const [minPayment, setMinPayment] = useState(card.minPaymentCents ? moneyText(card.minPaymentCents) : '');
+  const [rate, setRate] = useState(card.annualRateBp ? String(card.annualRateBp / 100) : '');
+  const balanceCents = parseMXN(balance || '0');
+  const minCents = minPayment ? parseMXN(minPayment) : undefined;
+  const rateBp = rate ? parseRatePct(rate) : undefined;
+  const changed = balanceCents !== statementCents || minCents !== card.minPaymentCents || rateBp !== card.annualRateBp;
+
+  const save = async () => {
+    if (balanceCents === null || minCents === null || rateBp === null) return;
+    const ok = await confirm({
+      title: '¿Guardar tu estado de cuenta?',
+      message: `Saldo ${formatMXN(balanceCents)} al corte del ${formatDate(lastCutoff)}.`,
+      confirmLabel: 'Guardar',
+    });
+    if (ok) await mutate((r) => r.updateCard(card.id, { statementBalanceCents: balanceCents, statementCutoff: lastCutoff, minPaymentCents: minCents, annualRateBp: rateBp }));
+  };
+
+  return (
+    <>
       <Field
-        label={`Saldo del estado de cuenta al corte del ${formatDate(s.lastCutoff)}`}
+        label={`Saldo del estado de cuenta al corte del ${formatDate(lastCutoff)}`}
         hint="Actualízalo cuando llegue tu estado de cuenta. Mientras, sumo tus compras con la tarjeta y resto tus pagos, sin contar dos veces lo que ya venía en el saldo.">
         <MoneyField value={balance} onChange={setBalance} accessibilityLabel="Saldo del estado de cuenta" />
       </Field>
-      <PrimaryButton
-        label="Guardar saldo"
-        tone="plain"
-        disabled={balanceCents === null || balanceCents === s.statementCents}
-        onPress={() => balanceCents !== null && mutate((r) => r.updateCard(card.id, { statementBalanceCents: balanceCents, statementCutoff: s.lastCutoff }))}
-      />
-    </FormScreen>
+      <Field label="Pago mínimo" hint="Opcional. Viene en el mismo estado de cuenta.">
+        <MoneyField value={minPayment} onChange={setMinPayment} accessibilityLabel="Pago mínimo" />
+      </Field>
+      <Field label="Tasa de interés anual (sin IVA)" hint="Opcional, p. ej. 65.5. Con ella el plan para pagar todo incluye intereses.">
+        <TextField label="Tasa de interés anual en porcentaje" value={rate} onChangeText={setRate} keyboardType="decimal-pad" placeholder="%" />
+      </Field>
+      <PrimaryButton label="Guardar estado de cuenta" tone="plain" disabled={balanceCents === null || minCents === null || rateBp === null || !changed} onPress={save} />
+    </>
   );
 }

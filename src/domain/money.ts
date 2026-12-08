@@ -15,6 +15,18 @@ export function parseMXN(input: string): Cents | null {
   return negative ? -cents : cents;
 }
 
+/** "65.5" o "65.5%" → 6550 puntos base. Acepta hasta 2 decimales; null si no es un porcentaje válido (0 a 999). */
+export function parseRatePct(input: string): number | null {
+  const clean = input.replace(/[%\s]/g, '').replace(',', '.');
+  if (!/^\d{1,3}(\.\d{0,2})?$/.test(clean)) return null;
+  return Math.round(Number(clean) * 100);
+}
+
+/** 6550 → "65.5%". */
+export function formatRatePct(bp: number): string {
+  return `${(bp / 100).toLocaleString('es-MX', { maximumFractionDigits: 2 })}%`;
+}
+
 const mxn = new Intl.NumberFormat('es-MX', {
   style: 'currency',
   currency: 'MXN',

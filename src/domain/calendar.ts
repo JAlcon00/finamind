@@ -1,12 +1,12 @@
 import { cardStatus, cardStatusIn } from './cards';
 import { addDays } from './dates';
-import { fixedExpenseSchedule } from './fixed-expenses';
+import { fixedExpenseSchedule, isOneTimePayment } from './fixed-expenses';
 import { incomeSchedule } from './income';
 import { cardPlannedPending } from './links';
 import { allFixedExpenses } from './msi';
 import type { FinanceState, ISODate } from './types';
 
-export type EventKind = 'income' | 'fixed' | 'card_cutoff' | 'card_due';
+export type EventKind = 'income' | 'fixed' | 'card_charge' | 'card_cutoff' | 'card_due';
 
 export interface CalendarEvent {
   date: ISODate;
@@ -41,9 +41,22 @@ export function upcomingEvents(state: FinanceState, today: ISODate, days = 45): 
   const end = addDays(today, days);
   const range = { start: today, end };
   const incomes = incomeSchedule(state.incomes, range).map((e): CalendarEvent => ({ date: e.date, kind: 'income', title: e.name, amountCents: e.amountCents }));
-  const fixed = fixedExpenseSchedule(allFixedExpenses(state), range).map((e): CalendarEvent => ({ date: e.date, kind: 'fixed', title: e.name, amountCents: e.amountCents }));
+  // FM-36: lo que pagas desde tus cuentas es un gasto fijo; lo cargado a una tarjeta se cobra solo y se paga
+  // con la tarjeta, y los pagos del plan "pagar todo" ya van en su fecha límite: no se avisan dos veces.
+  const all = allFixedExpenses(state);
+  const own = all.filter((fe) => !fe.cardId);
+  const charged = all.filter((fe) => fe.cardId && !isOneTimePayment(fe));
+  const cardName = (id: string | undefined) => state.cards.find((c) => c.id === id)?.name ?? 'tu tarjeta';
+  const fixed = fixedExpenseSchedule(own, range).map((e): CalendarEvent => ({ date: e.date, kind: 'fixed', title: e.name, amountCents: e.amountCents }));
+  const byId = new Map(charged.map((fe) => [fe.id, fe]));
+  const charges = fixedExpenseSchedule(charged, range).map((e): CalendarEvent => ({
+    date: e.date,
+    kind: 'card_charge',
+    title: `${e.name} · ${cardName(byId.get(e.fixedExpenseId)?.cardId)}`,
+    amountCents: e.amountCents,
+  }));
   const unique = new Map<string, CalendarEvent>();
-  for (const e of [...incomes, ...fixed, ...cardEvents(state, today, end)]) unique.set(`${e.date}|${e.kind}|${e.title}`, e);
+  for (const e of [...incomes, ...fixed, ...charges, ...cardEvents(state, today, end)]) unique.set(`${e.date}|${e.kind}|${e.title}`, e);
   return [...unique.values()].sort((a, b) => a.date.localeCompare(b.date) || a.kind.localeCompare(b.kind));
 }
 
@@ -57,6 +70,7 @@ export interface Reminder {
 const REMINDER_TEXT: Record<EventKind, (e: CalendarEvent, money: (c: number) => string) => { title: string; body: string; daysBefore: number }> = {
   income: (e, m) => ({ title: 'Día de pago', body: `Hoy llega ${e.title}${e.amountCents ? ` (${m(e.amountCents)})` : ''}. Regístralo y reparte.`, daysBefore: 0 }),
   fixed: (e, m) => ({ title: 'Gasto fijo hoy', body: `${e.title}${e.amountCents ? `: ${m(e.amountCents)}` : ''}.`, daysBefore: 0 }),
+  card_charge: (e, m) => ({ title: 'Cargo automático hoy', body: `${e.title}: ${m(e.amountCents as number)}. Se cobra solo, no lo registres.`, daysBefore: 0 }),
   card_cutoff: (e) => ({
     title: 'Mañana es el corte',
     body: `${e.title.replace('Corte ', '')} corta mañana. Lo que compres después entra al siguiente estado de cuenta.`,

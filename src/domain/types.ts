@@ -111,6 +111,8 @@ export interface CreditCard extends CardLook {
    */
   statementCutoff?: ISODate;
   minPaymentCents?: Cents;
+  /** Tasa de interés anual sin IVA en puntos base (65.5% = 6550). Sin valor = desconocida. */
+  annualRateBp?: number;
   /** Cuánto se aparta en Fijos para pagarla. Sin valor = 'no_interest'. */
   fixedPayment?: CardFixedPayment;
   /** Monto elegido cuando `fixedPayment` es 'custom'. */

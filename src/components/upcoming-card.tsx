@@ -9,7 +9,13 @@ import { usePalette } from '@/theme/use-theme-sync';
 import { Icon } from './icon';
 import { Card, CardTitle } from './screen';
 
-export const EVENT_ICON: Record<EventKind, IconName> = { income: 'arrow.down.circle.fill', fixed: 'pin.fill', card_cutoff: 'scissors', card_due: 'alarm.fill' };
+export const EVENT_ICON: Record<EventKind, IconName> = {
+  income: 'arrow.down.circle.fill',
+  fixed: 'pin.fill',
+  card_charge: 'creditcard.fill',
+  card_cutoff: 'scissors',
+  card_due: 'alarm.fill',
+};
 
 export function EventRow({ e }: { e: CalendarEvent }) {
   const colors = usePalette();
