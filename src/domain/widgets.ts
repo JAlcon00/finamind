@@ -9,7 +9,7 @@
  * Funciones puras que también corren en el hilo de UI mientras arrastras (directiva 'worklet').
  */
 
-export const DASHBOARD_CARDS = ['kpis', 'statement', 'health', 'buckets', 'trend', 'upcoming', 'cards', 'donut', 'accounts'] as const;
+export const DASHBOARD_CARDS = ['paycheck', 'kpis', 'statement', 'health', 'buckets', 'trend', 'upcoming', 'cards', 'donut', 'accounts'] as const;
 export type DashboardCardKey = (typeof DASHBOARD_CARDS)[number];
 
 export const WIDGET_SIZES = ['s', 'm', 'l'] as const;
@@ -28,6 +28,7 @@ export const WIDGET_SIZE_LABEL: Record<WidgetSize, string> = { s: 'pequeño', m:
 
 /** Tamaño con el que llega cada widget la primera vez. */
 export const DEFAULT_SIZES: Record<DashboardCardKey, WidgetSize> = {
+  paycheck: 'm',
   kpis: 'm',
   statement: 'm',
   health: 's',
@@ -173,6 +174,9 @@ function isSize(v: unknown): v is WidgetSize {
   return typeof v === 'string' && (WIDGET_SIZES as readonly string[]).includes(v);
 }
 
+/** Widgets nuevos tan importantes que llegan hasta arriba de un Inicio ya acomodado. */
+const NEW_ON_TOP: readonly DashboardCardKey[] = ['paycheck'];
+
 /**
  * Normaliza un layout guardado (también los de versiones anteriores, que no tenían tamaños):
  * quita claves desconocidas, agrega al final los widgets nuevos y completa tamaños.
@@ -180,7 +184,11 @@ function isSize(v: unknown): v is WidgetSize {
 export function normalizeLayout(saved: Partial<DashboardLayout> | undefined): DashboardLayout {
   const known = new Set<string>(DASHBOARD_CARDS);
   const order = (saved?.order ?? []).filter((k, i, a) => known.has(k) && a.indexOf(k) === i);
-  for (const k of DASHBOARD_CARDS) if (!order.includes(k)) order.push(k);
+  const missing = DASHBOARD_CARDS.filter((k) => !order.includes(k));
+  // FM-38: el reparto de tu pago aparece arriba también a quien ya tenía Inicio acomodado.
+  const top = order.length ? missing.filter((k) => NEW_ON_TOP.includes(k)) : [];
+  order.unshift(...top);
+  order.push(...missing.filter((k) => !top.includes(k)));
   const sizes = { ...DEFAULT_SIZES };
   for (const k of DASHBOARD_CARDS) {
     const s = saved?.sizes?.[k];

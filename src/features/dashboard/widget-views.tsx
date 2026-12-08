@@ -9,6 +9,7 @@ import { BucketBars } from '@/components/bucket-bars';
 import { CardsCard } from '@/components/cards-card';
 import { CategoryDonut } from '@/components/category-donut';
 import { HealthCard } from '@/components/health-card';
+import { PaycheckCard } from '@/components/paycheck-card';
 import { Icon } from '@/components/icon';
 import { Kpi } from '@/components/kpis';
 import { ProgressBar } from '@/components/progress-bar';
@@ -28,6 +29,7 @@ import {
   type ISODate,
   type MonthStatement,
   type MonthTrend,
+  type PaycheckPlan,
   shortDate,
   upcomingEvents,
   type WidgetSize,
@@ -50,6 +52,8 @@ export interface WidgetData {
   trend: MonthTrend[];
   /** FM-31: estado de resultados del mes en curso. */
   statement: MonthStatement;
+  /** FM-38: reparto del pago que estás usando. */
+  paycheck: PaycheckPlan | null;
 }
 
 function Title({ icon, children, tone }: { icon: IconName; children: ReactNode; tone?: string }) {
@@ -83,6 +87,68 @@ function Empty({ icon, title, detail }: { icon: IconName; title: string; detail:
     <Pad>
       <Title icon={icon}>{title}</Title>
       <Text className="text-sm text-ink2 dark:text-ink2-dark">{detail}</Text>
+    </Pad>
+  );
+}
+
+// ----- Reparto de tu pago (FM-38) -----
+
+function PaycheckWidget({ plan, size }: { plan: PaycheckPlan | null; size: WidgetSize }) {
+  const colors = usePalette();
+  const dark = useIsDark();
+  const open = () => router.push('/reparto');
+  if (!plan) return <Empty icon="banknote.fill" title="De tu pago" detail="Agrega tu sueldo para saber cuánto apartar cada vez que te pagan." />;
+  const label = `Tu pago del ${shortDate(plan.payday.date)}, ${formatMXN(plan.payday.amountCents)}. Apártalo así: ${plan.shares.map((s) => `${s.label} ${formatMXN(s.amountCents)}`).join(', ')}. Abre el detalle`;
+  if (size === 'l')
+    return (
+      <Pressable onPress={open} accessibilityRole="button" accessibilityLabel={label} className="flex-1 overflow-hidden bg-card dark:bg-card-dark">
+        <PaycheckCard plan={plan} />
+      </Pressable>
+    );
+  const warn = plan.shortCents > 0 || plan.raisedCents > 0;
+  if (size === 's') {
+    const free = plan.shares[plan.shares.length - 1];
+    const fixed = plan.shares.find((s) => s.key === 'fixed');
+    return (
+      <Pad onPress={open} label={label}>
+        <Title icon="banknote.fill">{`De tu pago del ${shortDate(plan.payday.date)}`}</Title>
+        <View className="flex-1 justify-end gap-1">
+          <Text className="text-xs text-ink2 dark:text-ink2-dark">{free.label}</Text>
+          <Text className="text-[22px] font-bold text-ink tabular-nums dark:text-ink-dark" adjustsFontSizeToFit numberOfLines={1}>
+            {formatMXN(free.amountCents)}
+          </Text>
+          {fixed ? (
+            <Text className="text-xs tabular-nums" style={{ color: warn ? colors.warning : colors.muted }} numberOfLines={1}>
+              Pagos fijos {formatMXN(fixed.amountCents)}
+            </Text>
+          ) : null}
+        </View>
+      </Pad>
+    );
+  }
+  return (
+    <Pad onPress={open} label={label}>
+      <Title icon="banknote.fill">{`De tu pago del ${shortDate(plan.payday.date)} · ${formatMXN(plan.payday.amountCents)}`}</Title>
+      <View className="flex-1 flex-row items-end gap-3">
+        {plan.shares.slice(-4).map((s) => (
+          <View key={s.key} className="flex-1">
+            <View className="flex-row items-center gap-1">
+              <View className="h-2 w-2 rounded-full" style={{ backgroundColor: bucketGradient(s.key, false, dark)[0] }} />
+              <Text className="flex-1 text-xs text-ink2 dark:text-ink2-dark" numberOfLines={1}>
+                {s.label}
+              </Text>
+            </View>
+            <Text className="text-[15px] font-bold text-ink tabular-nums dark:text-ink-dark" adjustsFontSizeToFit numberOfLines={1}>
+              {formatMXN(s.amountCents)}
+            </Text>
+          </View>
+        ))}
+      </View>
+      {warn ? (
+        <Text className="mt-1 text-xs font-medium" style={{ color: plan.shortCents > 0 ? colors.danger : colors.warning }} numberOfLines={1}>
+          {plan.shortCents > 0 ? `No alcanza: faltan ${formatMXN(plan.shortCents)} para lo que vence` : 'Aparté más para pagos fijos: vence algo pronto'}
+        </Text>
+      ) : null}
     </Pad>
   );
 }
@@ -612,6 +678,8 @@ function AccountsWidget({ state, size }: { state: FinanceState; size: WidgetSize
 /** Dibuja el widget `k` en el tamaño pedido. */
 export function WidgetView({ k, size, data }: { k: DashboardCardKey; size: WidgetSize; data: WidgetData }) {
   switch (k) {
+    case 'paycheck':
+      return <PaycheckWidget plan={data.paycheck} size={size} />;
     case 'kpis':
       return <KpisWidget d={data.d} size={size} />;
     case 'statement':

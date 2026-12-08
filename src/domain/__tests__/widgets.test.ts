@@ -89,7 +89,8 @@ describe('FM-28 layout guardado', () => {
       hidden: ['trend', 'yy' as never],
       sizes: { kpis: 'l', health: 'gigante' as never } as never,
     });
-    expect(l.order.slice(0, 2)).toEqual(['donut', 'kpis']);
+    // El reparto de tu pago (nuevo) llega hasta arriba; lo demás que faltaba, al final.
+    expect(l.order.slice(0, 3)).toEqual(['paycheck', 'donut', 'kpis']);
     expect(l.order).toHaveLength(DASHBOARD_CARDS.length);
     expect(l.hidden).toEqual(['trend']);
     expect(l.sizes.kpis).toBe('l');
