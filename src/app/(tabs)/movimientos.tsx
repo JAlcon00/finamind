@@ -9,7 +9,8 @@ import Animated from 'react-native-reanimated';
 import { AddMovementButton } from '@/components/add-button';
 import { Chips, Segmented } from '@/components/form';
 import { EmptyState, Reveal, Screen } from '@/components/screen';
-import { filterMovements, formatDate, formatMXN, groupByDay, type FinanceState, type MovementFilter, type Transaction } from '@/domain';
+import { StatementCard } from '@/components/statement-card';
+import { addMonths, filterMovements, formatDate, formatMXN, groupByDay, monthStatement, todayISO, ymOf, type FinanceState, type MovementFilter, type Transaction } from '@/domain';
 import { useFinance } from '@/state/finance-store';
 import { haptic } from '@/services/haptics';
 import { useToast } from '@/state/toast-store';
@@ -153,6 +154,8 @@ export default function MovementsScreen() {
   const colors = usePalette();
   const [kind, setKind] = useState<FilterKind>('all');
   const [value, setValue] = useState<string>();
+  const [monthShift, setMonthShift] = useState(0);
+  const statement = useMemo(() => monthStatement(state, addMonths(ymOf(todayISO()), monthShift)), [state, monthShift]);
 
   const groups = useMemo(() => groupByDay(filterMovements(state.transactions, toFilter(kind, value), state.categories)), [state, kind, value]);
   const options = optionsFor(kind, state);
@@ -165,6 +168,7 @@ export default function MovementsScreen() {
 
   return (
     <Screen title="Movimientos" action={<AddMovementButton />}>
+      <StatementCard st={statement} onShift={(n) => setMonthShift((m) => m + n)} />
       <Segmented
         options={KINDS}
         value={kind}

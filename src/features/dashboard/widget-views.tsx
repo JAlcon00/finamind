@@ -13,6 +13,7 @@ import { Icon } from '@/components/icon';
 import { Kpi } from '@/components/kpis';
 import { ProgressBar } from '@/components/progress-bar';
 import { ScoreRing } from '@/components/score-ring';
+import { StatementCard } from '@/components/statement-card';
 import { TrendCard } from '@/components/trend-card';
 import { EventRow, UpcomingCard } from '@/components/upcoming-card';
 import {
@@ -26,6 +27,7 @@ import {
   type DashboardCardKey,
   type FinanceState,
   type ISODate,
+  type MonthStatement,
   type MonthTrend,
   type WidgetSize,
 } from '@/domain';
@@ -45,6 +47,8 @@ export interface WidgetData {
   state: FinanceState;
   today: ISODate;
   trend: MonthTrend[];
+  /** FM-31: estado de resultados del mes en curso. */
+  statement: MonthStatement;
 }
 
 function Title({ icon, children, tone }: { icon: IconName; children: ReactNode; tone?: string }) {
@@ -153,6 +157,62 @@ function KpisWidget({ d, size }: { d: Dashboard; size: WidgetSize }) {
         )}
       </View>
     </LinearGradient>
+  );
+}
+
+// ----- Estado de resultados del mes (FM-31) -----
+
+function StatementWidget({ st, size }: { st: MonthStatement; size: WidgetSize }) {
+  const colors = usePalette();
+  const open = () => router.push('/movimientos');
+  if (size === 'l')
+    return (
+      <Pressable onPress={open} accessibilityRole="button" accessibilityLabel={`Estado de resultados de ${st.label}`} className="flex-1 overflow-hidden bg-card dark:bg-card-dark">
+        <StatementCard st={st} />
+      </Pressable>
+    );
+  const tone = st.resultCents < 0 ? colors.danger : colors.positive;
+  const label = `Resultado de ${st.label}: ${formatMXN(st.resultCents)}. Ingresos ${formatMXN(st.incomeCents)}, gastos ${formatMXN(st.expenseCents)}`;
+  if (size === 's') {
+    return (
+      <Pad onPress={open} label={label}>
+        <Title icon="list.bullet.rectangle">Resultado del mes</Title>
+        <View className="flex-1 justify-end gap-1">
+          <Text className="text-[22px] font-bold tabular-nums" style={{ color: tone }} adjustsFontSizeToFit numberOfLines={1}>
+            {formatMXN(st.resultCents)}
+          </Text>
+          <Text className="text-xs text-ink2 tabular-nums dark:text-ink2-dark" numberOfLines={1}>
+            Ingresos {formatMXN(st.incomeCents)}
+          </Text>
+        </View>
+      </Pad>
+    );
+  }
+  return (
+    <Pad onPress={open} label={label}>
+      <Title icon="list.bullet.rectangle">{`Estado de ${st.label}`}</Title>
+      <View className="flex-1 flex-row items-end gap-3">
+        {(
+          [
+            ['Ingresos', st.incomeCents, colors.income],
+            ['Gastos', st.expenseCents, undefined],
+            ['Resultado', st.resultCents, tone],
+          ] as const
+        ).map(([k, v, c]) => (
+          <View key={k} className="flex-1">
+            <Text className="text-xs text-ink2 dark:text-ink2-dark">{k}</Text>
+            <Text className="text-[15px] font-bold text-ink tabular-nums dark:text-ink-dark" style={c ? { color: c } : undefined} adjustsFontSizeToFit numberOfLines={1}>
+              {formatMXN(v)}
+            </Text>
+          </View>
+        ))}
+      </View>
+      {st.pendingCents > 0 ? (
+        <Text className="mt-1 text-xs text-ink2 tabular-nums dark:text-ink2-dark" numberOfLines={1}>
+          Por llegar {formatMXN(st.pendingCents)}
+        </Text>
+      ) : null}
+    </Pad>
   );
 }
 
@@ -553,6 +613,8 @@ export function WidgetView({ k, size, data }: { k: DashboardCardKey; size: Widge
   switch (k) {
     case 'kpis':
       return <KpisWidget d={data.d} size={size} />;
+    case 'statement':
+      return <StatementWidget st={data.statement} size={size} />;
     case 'health':
       return <HealthWidget d={data.d} size={size} />;
     case 'buckets':

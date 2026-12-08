@@ -260,6 +260,14 @@ Formato Dado / Cuando / Entonces. Cada historia también cumple la Definición d
 - Dado que Fijos en pesos más las demás cubetas piden más que el ingreso, entonces no puedo guardar y se muestra el % total.
 - El monto vive en `buckets.amount_cents` (nulo = por %); el semáforo usa el % equivalente como meta de fijos.
 
+**FM-31 Estado de resultados del mes** (RF-60, RN-01, RN-03)
+
+- Dado un sueldo semanal de $2,092.80 que empezó el 3/11/2026, entonces diciembre 2026 muestra 5 pagos ($10,464.00), noviembre 4 ($8,371.20) y el promedio mensual $9,068.80 (× 52 ÷ 12), sin importar el periodo de presupuesto elegido.
+- Dado que registro cada pago ligado a mi sueldo, entonces veo "Recibido" y "Por llegar"; si registro más de lo esperado, cuenta lo recibido.
+- Ingresos del mes − gastos del mes (con compras a tarjeta y devoluciones) = Resultado; el ahorro a metas se muestra aparte, no como gasto.
+- Se ve arriba de Movimientos (con flechas para cambiar de mes) y como widget "Estado del mes" en Inicio (s, m, l).
+- Al registrar un ingreso, el formulario propone el primer ingreso fijo en vez de "Variable" para no contarlo doble.
+
 ## 6. Definición de Listo (para empezar una historia)
 
 - Tiene RF y RN enlazados, criterios de aceptación y CC estimada.

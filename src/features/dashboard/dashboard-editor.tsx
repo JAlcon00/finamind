@@ -11,6 +11,7 @@ import { usePalette } from '@/theme/use-theme-sync';
 
 export const CARD_META: Record<DashboardCardKey, { label: string; icon: IconName }> = {
   kpis: { label: 'Libre para gastar', icon: 'dollarsign.circle.fill' },
+  statement: { label: 'Estado del mes', icon: 'list.bullet.rectangle' },
   health: { label: 'Salud financiera', icon: 'heart.text.square.fill' },
   buckets: { label: 'Cubetas', icon: 'tray.2.fill' },
   trend: { label: 'Últimos 6 meses', icon: 'chart.bar.fill' },
