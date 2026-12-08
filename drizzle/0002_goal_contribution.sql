@@ -1,0 +1,1 @@
+ALTER TABLE `goals` ADD `contribution_cents` integer;

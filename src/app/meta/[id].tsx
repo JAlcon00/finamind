@@ -3,10 +3,10 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Text } from 'react-native';
 
-import { Chips, Field, FormScreen, LinkButton, MoneyField, PrimaryButton, moneyValue } from '@/components/form';
+import { Chips, Field, FormScreen, LinkButton, MoneyField, PrimaryButton, Segmented, moneyValue } from '@/components/form';
 import { GoalBar } from '@/components/goal-bar';
 import { Card } from '@/components/screen';
-import { crossedLevel, formatDate, formatMXN, goalProgress, todayISO } from '@/domain';
+import { crossedLevel, formatDate, formatMXN, goalProgress, maxWithdrawal, todayISO, withdrawalImpact, WITHDRAWAL_WARNING, type FinanceState, type Goal } from '@/domain';
 import { useFinance } from '@/state/finance-store';
 
 /** RF-52: aportar manualmente; al cruzar 25/50/75/100% la barra sube de nivel con vibración. */
@@ -17,6 +17,7 @@ export default function GoalScreen() {
   const [amount, setAmount] = useState('');
   const [accountId, setAccountId] = useState(state.accounts.find((a) => a.isDefault)?.id ?? state.accounts[0]?.id);
   const [celebrate, setCelebrate] = useState<number | null>(null);
+  const [mode, setMode] = useState<'in' | 'out'>('in');
 
   const goal = state.goals.find((g) => g.id === id);
   if (!goal) return null;
@@ -24,10 +25,33 @@ export default function GoalScreen() {
   const p = goalProgress(state, goal, today);
   const cents = moneyValue(amount);
 
+  const max = maxWithdrawal(state, goal);
+  const tooMuch = mode === 'out' && !!cents && cents > max;
+
+  const withdraw = () => {
+    if (!cents || tooMuch) return;
+    askWithdrawal(state, goal, cents, today, (keep) =>
+      mutate((r) => r.withdrawFromGoal(goal.id, cents, today, accountId, keep)).then(() => {
+        setAmount('');
+        setCelebrate(null);
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+      }),
+    );
+  };
+
   const contribute = async () => {
     if (!cents) return;
     const before = p.pct;
-    await mutate((r) => r.addTransaction({ date: today, type: 'saving', amountCents: cents, goalId: goal.id, accountId, description: `Aportación a ${goal.name}` }));
+    await mutate((r) =>
+      r.addTransaction({
+        date: today,
+        type: 'saving',
+        amountCents: cents,
+        goalId: goal.id,
+        accountId,
+        description: `Aportación a ${goal.name}`,
+      }),
+    );
     const after = goal.targetCents > 0 ? (p.savedCents + cents) / goal.targetCents : 0;
     const level = crossedLevel(before, after);
     setAmount('');
@@ -53,29 +77,86 @@ export default function GoalScreen() {
     ]);
 
   return (
-    <FormScreen footer={<PrimaryButton label="Aportar" onPress={contribute} disabled={!cents} />}>
-      <Stack.Screen options={{ title: goal.name, headerRight: () => <LinkButton label="Eliminar" tone="danger" onPress={remove} /> }} />
-      <Card className="gap-3">
-        <GoalBar pct={p.pct} level={p.level} color={goal.color} />
-        <Text className="text-2xl font-bold text-slate-900 dark:text-slate-50">
-          {formatMXN(p.savedCents)} <Text className="text-base font-normal text-slate-500">de {formatMXN(goal.targetCents)}</Text>
-        </Text>
-        {goal.deadline ? <Text className="text-sm text-slate-500 dark:text-slate-400">Fecha límite: {formatDate(goal.deadline)}</Text> : null}
-        {p.suggestedPerPeriodCents ? (
-          <Text className="text-sm text-slate-700 dark:text-slate-200">Sugerido: {formatMXN(p.suggestedPerPeriodCents)} por periodo.</Text>
-        ) : null}
-        {celebrate ? (
-          <Text className="text-base font-semibold text-green-600 dark:text-green-400">{celebrate === 4 ? '🎉 ¡Cumpliste tu meta!' : `🎉 ¡Subiste al nivel ${celebrate}!`}</Text>
-        ) : null}
-      </Card>
-      <Field label="Aportar">
-        <MoneyField value={amount} onChange={setAmount} large accessibilityLabel="Monto a aportar" />
+    <FormScreen
+      footer={
+        mode === 'in' ? (
+          <PrimaryButton label="Aportar" onPress={contribute} disabled={!cents} />
+        ) : (
+          <PrimaryButton label="Retirar" tone="danger" onPress={withdraw} disabled={!cents || tooMuch} />
+        )
+      }>
+      <Stack.Screen
+        options={{
+          title: goal.name,
+          headerRight: () => <LinkButton label="Eliminar" tone="danger" onPress={remove} />,
+        }}
+      />
+      <GoalSummary goal={goal} p={p} celebrate={celebrate} />
+      <Segmented
+        options={[
+          { value: 'in', label: 'Aportar' },
+          { value: 'out', label: 'Retirar' },
+        ]}
+        value={mode}
+        onChange={setMode}
+      />
+      <Field label={mode === 'in' ? 'Aportar' : `Retirar (máximo ${formatMXN(max)})`}>
+        <MoneyField value={amount} onChange={setAmount} large accessibilityLabel={mode === 'in' ? 'Monto a aportar' : 'Monto a retirar'} />
       </Field>
       {state.accounts.length > 0 ? (
-        <Field label="Desde la cuenta">
-          <Chips options={state.accounts.map((a) => ({ value: a.id, label: a.name }))} value={accountId} onChange={setAccountId} />
+        <Field label={mode === 'in' ? 'Desde la cuenta' : 'A la cuenta'}>
+          <Chips
+            options={state.accounts.map((a) => ({
+              value: a.id,
+              label: a.name,
+            }))}
+            value={accountId}
+            onChange={setAccountId}
+          />
         </Field>
       ) : null}
     </FormScreen>
+  );
+}
+
+/** RN-11: confirmación con aviso de responsabilidad y opción de recalcular o mantener la aportación. */
+function askWithdrawal(state: FinanceState, goal: Goal, cents: number, today: string, done: (keep: number | null) => void) {
+  const impact = withdrawalImpact(state, goal, cents, today);
+  const choose = () => {
+    if (!impact.keepCents || !impact.recalculatedCents) return done(null);
+    Alert.alert(
+      '¿Ajustamos tu aportación?',
+      `Para llegar a tiempo tendrías que apartar ${formatMXN(impact.recalculatedCents)} por periodo en lugar de ${formatMXN(impact.keepCents)}.`,
+      [
+        {
+          text: `Recalcular a ${formatMXN(impact.recalculatedCents)}`,
+          onPress: () => done(null),
+        },
+        {
+          text: `Mantener ${formatMXN(impact.keepCents)}`,
+          onPress: () => done(impact.keepCents),
+        },
+      ],
+    );
+  };
+  Alert.alert(`Retirar ${formatMXN(cents)}`, `${WITHDRAWAL_WARNING}. Tu avance bajará de ${Math.round(impact.pctBefore * 100)}% a ${Math.round(impact.pctAfter * 100)}%.`, [
+    { text: 'Cancelar', style: 'cancel' },
+    { text: 'Retirar', style: 'destructive', onPress: choose },
+  ]);
+}
+
+function GoalSummary({ goal, p, celebrate }: { goal: Goal; p: ReturnType<typeof goalProgress>; celebrate: number | null }) {
+  return (
+    <Card className="gap-3">
+      <GoalBar pct={p.pct} level={p.level} color={goal.color} />
+      <Text className="text-2xl font-bold text-slate-900 dark:text-slate-50">
+        {formatMXN(p.savedCents)} <Text className="text-base font-normal text-slate-500">de {formatMXN(goal.targetCents)}</Text>
+      </Text>
+      {goal.deadline ? <Text className="text-sm text-slate-500 dark:text-slate-400">Fecha límite: {formatDate(goal.deadline)}</Text> : null}
+      {p.suggestedPerPeriodCents ? <Text className="text-sm text-slate-700 dark:text-slate-200">Sugerido: {formatMXN(p.suggestedPerPeriodCents)} por periodo.</Text> : null}
+      {celebrate ? (
+        <Text className="text-base font-semibold text-green-600 dark:text-green-400">{celebrate === 4 ? '🎉 ¡Cumpliste tu meta!' : `🎉 ¡Subiste al nivel ${celebrate}!`}</Text>
+      ) : null}
+    </Card>
   );
 }

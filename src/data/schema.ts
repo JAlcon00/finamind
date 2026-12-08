@@ -88,6 +88,8 @@ export const goals = sqliteTable('goals', {
   initialCents: integer('initial_cents').notNull().default(0),
   deadline: text('deadline'),
   color: text('color').notNull(),
+  /** Aportación fija que el usuario decidió mantener tras un retiro (RN-11). */
+  contributionCents: integer('contribution_cents'),
   ...timestamps,
 });
 
