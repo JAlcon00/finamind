@@ -1,31 +1,70 @@
 import type { ReactNode } from 'react';
-import { ScrollView, Text, View } from 'react-native';
-import Animated from 'react-native-reanimated';
+import { Pressable, Text, View } from 'react-native';
+import Animated, { useAnimatedRef, useScrollOffset, useSharedValue } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { enterCard, layoutSpring } from '@/theme/motion';
 
-import { ScrollLockProvider } from './scroll-lock';
+import { ScrollHostContext, ScrollLockProvider, type ScrollHost } from './scroll-lock';
 
-export function Screen({ title, subtitle, action, children }: { title: string; subtitle?: string; action?: ReactNode; children: ReactNode }) {
+const CONTENT = { paddingHorizontal: 16, paddingBottom: 128, gap: 16 };
+
+/**
+ * Pantalla con título grande y contenido desplazable.
+ * `onPressBackground`: tocar cualquier parte vacía de la pantalla (por ejemplo, para salir del modo edición de Inicio).
+ */
+export function Screen({
+  title,
+  subtitle,
+  action,
+  onPressBackground,
+  children,
+}: {
+  title: string;
+  subtitle?: string;
+  action?: ReactNode;
+  onPressBackground?: () => void;
+  children: ReactNode;
+}) {
+  const ref = useAnimatedRef<Animated.ScrollView>();
+  const host: ScrollHost = { ref, offset: useScrollOffset(ref), contentHeight: useSharedValue(0) };
+  const content = (
+    <>
+      <View className="flex-row items-start justify-between pt-2">
+        <View className="flex-1">
+          <Text accessibilityRole="header" className="text-[34px] font-bold leading-[41px] tracking-tight text-ink dark:text-ink-dark">
+            {title}
+          </Text>
+          {subtitle ? <Text className="mt-0.5 text-sm text-ink2 dark:text-ink2-dark">{subtitle}</Text> : null}
+        </View>
+        {action}
+      </View>
+      {children}
+    </>
+  );
   return (
     <SafeAreaView edges={['top']} className="flex-1 bg-canvas dark:bg-canvas-dark">
-      <ScrollLockProvider>
-        {(scrollEnabled) => (
-          <ScrollView scrollEnabled={scrollEnabled} contentContainerClassName="px-4 pb-32 gap-4" contentInsetAdjustmentBehavior="automatic">
-            <View className="flex-row items-start justify-between pt-2">
-              <View className="flex-1">
-                <Text accessibilityRole="header" className="text-[34px] font-bold leading-[41px] tracking-tight text-ink dark:text-ink-dark">
-                  {title}
-                </Text>
-                {subtitle ? <Text className="mt-0.5 text-sm text-ink2 dark:text-ink2-dark">{subtitle}</Text> : null}
-              </View>
-              {action}
-            </View>
-            {children}
-          </ScrollView>
-        )}
-      </ScrollLockProvider>
+      <ScrollHostContext.Provider value={host}>
+        <ScrollLockProvider>
+          {(scrollEnabled) => (
+            <Animated.ScrollView
+              ref={ref}
+              scrollEnabled={scrollEnabled}
+              onContentSizeChange={(_, h) => host.contentHeight.set(h)}
+              // Animated.ScrollView no pasa por NativeWind: estilos directos (px-4 pb-32 gap-4).
+              contentContainerStyle={onPressBackground ? { flexGrow: 1 } : CONTENT}
+              contentInsetAdjustmentBehavior="automatic">
+              {onPressBackground ? (
+                <Pressable onPress={onPressBackground} accessible={false} className="flex-grow gap-4 px-4 pb-32">
+                  {content}
+                </Pressable>
+              ) : (
+                content
+              )}
+            </Animated.ScrollView>
+          )}
+        </ScrollLockProvider>
+      </ScrollHostContext.Provider>
     </SafeAreaView>
   );
 }
