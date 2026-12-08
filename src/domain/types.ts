@@ -138,6 +138,16 @@ export interface Goal {
   color: string;
 }
 
+/** Cierre de periodo: a dónde fue el sobrante de Libre (RN-12). */
+export interface PeriodClose {
+  id: string;
+  periodStart: ISODate;
+  periodEnd: ISODate;
+  leftoverCents: Cents;
+  destination: 'savings' | 'free';
+  goalId?: string;
+}
+
 export type BucketKey = 'fixed' | 'savings' | (string & {});
 
 export interface BucketConfig {
@@ -167,4 +177,5 @@ export interface FinanceState {
   transactions: Transaction[];
   goals: Goal[];
   budget: BudgetSettings;
+  periodCloses: PeriodClose[];
 }

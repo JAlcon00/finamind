@@ -1,5 +1,5 @@
 import { cardStatus } from './cards';
-import { inRange } from './dates';
+import { addDays, inRange } from './dates';
 import { fixedReserveForPeriod } from './fixed-expenses';
 import { periodIncome } from './income';
 import { formatMXN, sum } from './money';
@@ -23,6 +23,8 @@ export interface BudgetResult {
   range: DateRange;
   incomeCents: number;
   fixedCommitmentsCents: number;
+  /** RN-12: sobrante de Libre del periodo anterior que se quedó en Libre. */
+  carryOverCents: number;
   buckets: BucketAllocation[];
   free: BucketAllocation;
   warnings: string[];
@@ -76,18 +78,25 @@ export function computeBudget(state: FinanceState, range: DateRange, today: ISOD
     return { key: b.key, label: b.label, pct: b.pct, targetCents, allocatedCents, spentCents: spentOf(b.key, spent), shortfallCents: targetCents - allocatedCents };
   });
 
+  const carryOverCents = carryOver(state, range);
   const free: BucketAllocation = {
     key: 'free',
     label: 'Libre',
     pct: income > 0 ? (remaining / income) * 100 : 0,
-    targetCents: remaining,
-    allocatedCents: remaining,
+    targetCents: remaining + carryOverCents,
+    allocatedCents: remaining + carryOverCents,
     spentCents: spent.free,
     shortfallCents: 0,
   };
 
   warnings.push(...budgetWarnings(state, buckets, commitments, income));
-  return { range, incomeCents: income, fixedCommitmentsCents: commitments, buckets, free, warnings };
+  return { range, incomeCents: income, fixedCommitmentsCents: commitments, carryOverCents, buckets, free, warnings };
+}
+
+/** RN-12: lo que se dejó en Libre al cerrar el periodo inmediato anterior. */
+export function carryOver(state: FinanceState, range: DateRange): number {
+  const prevEnd = addDays(range.start, -1);
+  return sum(state.periodCloses.filter((c) => c.destination === 'free' && c.periodEnd === prevEnd).map((c) => c.leftoverCents));
 }
 
 function budgetWarnings(state: FinanceState, buckets: BucketAllocation[], commitments: number, income: number): string[] {
