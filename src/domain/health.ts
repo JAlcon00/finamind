@@ -112,7 +112,7 @@ export function healthScore(state: FinanceState, range: DateRange, today: ISODat
   const b = computeBudget(state, range, today);
   const elapsed = elapsedFraction(range, today);
   const statuses = state.cards.map((c) => cardStatusIn(c, state, today));
-  const totals = periodTotals(state.transactions, range);
+  const totals = periodTotals(state.transactions, range, state);
   const income = Math.max(totals.incomeCents, b.incomeCents);
   // Si Fijos se capturó en pesos, su meta es el % equivalente sobre el ingreso del periodo.
   const fixedPct = Math.round(b.buckets.find((x) => x.key === 'fixed')?.pct ?? 50);

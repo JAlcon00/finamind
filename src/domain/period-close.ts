@@ -21,7 +21,8 @@ export function pendingPeriodClose(state: FinanceState, today: ISODate): Pending
   if (state.periodCloses.some((c) => c.periodStart === prev.start)) return null;
   if (!usedDuring(state, prev)) return null;
   const b = computeBudget(state, prev, prev.end);
-  const leftoverCents = b.free.allocatedCents - b.free.spentCents;
+  // FM-34: sobrante real = Libre que quedó (ya descontado lo que Fijos gastó de más) + lo que Fijos no necesita guardar.
+  const leftoverCents = b.freeAvailableCents + b.fixedExcessCents;
   return leftoverCents > 0 ? { range: prev, leftoverCents } : null;
 }
 

@@ -83,7 +83,7 @@ export function monthStatement(state: FinanceState, ymOrDate: YM | ISODate): Mon
   const variableCents = sum(txs.filter((t) => !t.incomeId || !known.has(t.incomeId)).map((t) => t.amountCents));
   const fixedCents = sum(incomes.map((l) => l.amountForMonthCents));
   const fixedReceived = sum(incomes.map((l) => l.receivedCents));
-  const totals = periodTotals(state.transactions, range);
+  const totals = periodTotals(state.transactions, range, state);
   const incomeCents = fixedCents + variableCents;
 
   return {

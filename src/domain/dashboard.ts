@@ -25,9 +25,9 @@ export function buildDashboard(state: FinanceState, range: DateRange, today: ISO
     range,
     budget,
     health: healthScore(state, range, today),
-    totals: periodTotals(state.transactions, range),
+    totals: periodTotals(state.transactions, range, state),
     incomeCents: budget.incomeCents,
-    freeAvailableCents: Math.max(0, budget.free.allocatedCents - budget.free.spentCents),
+    freeAvailableCents: Math.max(0, budget.freeAvailableCents),
     byCategory,
     top5: byCategory.slice(0, 5),
   };

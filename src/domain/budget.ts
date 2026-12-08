@@ -1,9 +1,10 @@
 import { addDays } from './dates';
-import { fixedReserveForPeriod } from './fixed-expenses';
+import { activeFixedExpenses, fixedReserveForPeriod } from './fixed-expenses';
 import { periodIncome } from './income';
 import { cardCommitments } from './links';
 import { formatMXN, sum } from './money';
 import { allFixedExpenses } from './msi';
+import { shiftPeriod } from './period';
 import { bucketSpending } from './spending';
 import type { BucketConfig, BucketKey, DateRange, FinanceState, ISODate } from './types';
 
@@ -17,6 +18,8 @@ export interface BucketAllocation {
   allocatedCents: number;
   spentCents: number;
   shortfallCents: number;
+  /** FM-34: solo Fijos. Apartado que se acumuló en periodos anteriores (ya incluido en `allocatedCents`). */
+  carryInCents: number;
 }
 
 export interface BudgetResult {
@@ -27,6 +30,14 @@ export interface BudgetResult {
   carryOverCents: number;
   buckets: BucketAllocation[];
   free: BucketAllocation;
+  /** FM-34: lo que Fijos gastó de más sobre lo asignado y lo acumulado (salió de Libre). */
+  fixedOverCents: number;
+  /** FM-34: lo que Fijos guarda para el siguiente periodo (hasta su tope). */
+  fixedCarryOutCents: number;
+  /** FM-34: lo que no se usó de Fijos y pasa de su tope: vuelve como sobrante. */
+  fixedExcessCents: number;
+  /** Libre que de verdad queda: asignado − gastado − lo que Fijos gastó de más. */
+  freeAvailableCents: number;
   warnings: string[];
 }
 
@@ -87,11 +98,99 @@ function spentOf(key: BucketKey, spent: ReturnType<typeof bucketSpending>): numb
  * Si los compromisos superan el % de Fijos, Fijos toma el monto real y se avisa dónde se recortó.
  * Una cubeta desactivada no pide nada, así que su % pasa a Libre.
  */
-export function computeBudget(state: FinanceState, range: DateRange, today: ISODate): BudgetResult {
+function allocate(state: FinanceState, range: DateRange, today: ISODate) {
   const income = periodIncome(state.incomes, state.transactions, range, state.settings).total;
   const commitments = fixedCommitments(state, range, today);
   const spent = bucketSpending(state, range);
   const active = enabledBuckets(state.budget.buckets);
+  let remaining = income;
+  const buckets = active.map((b): BucketAllocation => {
+    const pctTarget = bucketTargetCents(b, income);
+    const covers = b.key === 'fixed' && state.budget.fixedCoversCommitments && commitments > pctTarget;
+    const targetCents = covers ? commitments : pctTarget;
+    const allocatedCents = Math.max(0, Math.min(targetCents, remaining));
+    remaining -= allocatedCents;
+    return {
+      key: b.key,
+      label: b.label,
+      pct: bucketPct(b, income),
+      targetCents,
+      allocatedCents,
+      spentCents: spentOf(b.key, spent),
+      shortfallCents: targetCents - allocatedCents,
+      carryInCents: 0,
+    };
+  });
+  return { income, commitments, spent, active, buckets, remaining };
+}
+
+/**
+ * FM-34: tope del apartado de Fijos = un pago completo de cada gasto fijo vigente. Es lo máximo que
+ * hace falta juntar (justo antes de que venzan todos); lo que pase de ahí vuelve como sobrante.
+ */
+export function fixedCarryCap(state: FinanceState, range: DateRange): number {
+  return sum(activeFixedExpenses(allFixedExpenses(state), range).map((fe) => fe.amountCents));
+}
+
+interface FixedFlow {
+  carryOut: number;
+  over: number;
+  excess: number;
+}
+
+function fixedFlow(state: FinanceState, range: DateRange, carryIn: number, fixed: BucketAllocation | undefined): FixedFlow {
+  const available = carryIn + (fixed?.allocatedCents ?? 0);
+  const spent = fixed?.spentCents ?? 0;
+  const left = available - spent;
+  const cap = fixed ? fixedCarryCap(state, range) : 0;
+  return { carryOut: Math.min(Math.max(0, left), cap), over: Math.max(0, -left), excess: Math.max(0, left - cap) };
+}
+
+/** Periodos que se revisan hacia atrás para acumular el apartado de Fijos (dos años semanales). */
+const MAX_CARRY_PERIODS = 104;
+const carryCache = new WeakMap<FinanceState, Map<string, number>>();
+
+/**
+ * Primer movimiento registrado: antes de eso no usabas la app y no hay nada que acumular
+ * (la fecha de inicio de un sueldo puede ser de mucho antes).
+ */
+function firstDataDate(state: FinanceState): ISODate | null {
+  const dates = state.transactions.map((t) => t.date);
+  return dates.length ? dates.reduce((a, d) => (d < a ? d : a)) : null;
+}
+
+/**
+ * FM-34: apartado de Fijos que llega a `range`: lo que sobró de Fijos en cada periodo anterior
+ * (asignado − gastado), sin pasar del tope. Si un periodo gastó de más, ese periodo empieza el siguiente en 0.
+ */
+export function fixedCarryIn(state: FinanceState, range: DateRange): number {
+  const cache = carryCache.get(state) ?? new Map<string, number>();
+  carryCache.set(state, cache);
+  const hit = cache.get(range.start);
+  if (hit !== undefined) return hit;
+  const first = firstDataDate(state);
+  const fixedOn = state.budget.buckets.some((b) => b.key === 'fixed' && b.enabled);
+  let carry = 0;
+  if (first && fixedOn && first < range.start) {
+    const periods: DateRange[] = [];
+    for (let p = shiftPeriod(range, -1, state.settings); p.end >= first && periods.length < MAX_CARRY_PERIODS; p = shiftPeriod(p, -1, state.settings)) periods.unshift(p);
+    for (const p of periods) {
+      const cached = cache.get(addDays(p.end, 1));
+      if (cached !== undefined) {
+        carry = cached;
+        continue;
+      }
+      const fixed = allocate(state, p, p.end).buckets.find((b) => b.key === 'fixed');
+      carry = fixedFlow(state, p, carry, fixed).carryOut;
+      cache.set(addDays(p.end, 1), carry);
+    }
+  }
+  cache.set(range.start, carry);
+  return carry;
+}
+
+export function computeBudget(state: FinanceState, range: DateRange, today: ISODate): BudgetResult {
+  const { income, commitments, spent, active, buckets: raw, remaining } = allocate(state, range, today);
   const warnings: string[] = [];
 
   const demand = bucketsDemand(active, income);
@@ -100,15 +199,14 @@ export function computeBudget(state: FinanceState, range: DateRange, today: ISOD
     warnings.push(byAmount ? `Tus cubetas piden ${Math.round(demand.pct)}% de tu ingreso del periodo.` : 'Los porcentajes de tus cubetas suman más de 100%.');
   }
 
-  let remaining = income;
-  const buckets = active.map((b): BucketAllocation => {
-    const pctTarget = bucketTargetCents(b, income);
-    const covers = b.key === 'fixed' && state.budget.fixedCoversCommitments && commitments > pctTarget;
-    const targetCents = covers ? commitments : pctTarget;
-    const allocatedCents = Math.max(0, Math.min(targetCents, remaining));
-    remaining -= allocatedCents;
-    return { key: b.key, label: b.label, pct: bucketPct(b, income), targetCents, allocatedCents, spentCents: spentOf(b.key, spent), shortfallCents: targetCents - allocatedCents };
-  });
+  const carryIn = fixedCarryIn(state, range);
+  const buckets = raw.map((b) => (b.key === 'fixed' ? { ...b, allocatedCents: b.allocatedCents + carryIn, carryInCents: carryIn } : b));
+  const flow = fixedFlow(
+    state,
+    range,
+    carryIn,
+    raw.find((b) => b.key === 'fixed'),
+  );
 
   const carryOverCents = carryOver(state, range);
   const free: BucketAllocation = {
@@ -119,10 +217,24 @@ export function computeBudget(state: FinanceState, range: DateRange, today: ISOD
     allocatedCents: remaining + carryOverCents,
     spentCents: spent.free,
     shortfallCents: 0,
+    carryInCents: 0,
   };
 
   warnings.push(...budgetWarnings(state, buckets, commitments, income));
-  return { range, incomeCents: income, fixedCommitmentsCents: commitments, carryOverCents, buckets, free, warnings };
+  if (flow.over > 0) warnings.push(`Fijos gastó ${formatMXN(flow.over)} más de lo apartado; se descuenta de Libre.`);
+  return {
+    range,
+    incomeCents: income,
+    fixedCommitmentsCents: commitments,
+    carryOverCents,
+    buckets,
+    free,
+    fixedOverCents: flow.over,
+    fixedCarryOutCents: flow.carryOut,
+    fixedExcessCents: flow.excess,
+    freeAvailableCents: free.allocatedCents - free.spentCents - flow.over,
+    warnings,
+  };
 }
 
 /** RN-12: lo que se dejó en Libre al cerrar el periodo inmediato anterior. */

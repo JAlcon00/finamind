@@ -25,9 +25,9 @@ describe('Sin doble conteo con tarjeta de crédito', () => {
     const s = base([compra, pago]);
     expect(comida(s)).toBe(50000);
     const b = computeBudget(s, DEC, '2026-12-09');
-    // Libre no paga la compra con tarjeta; Fijos registra el pago (el dinero que salió de tu cuenta).
-    expect(b.free.spentCents).toBe(0);
-    expect(b.buckets.find((x) => x.key === 'fixed')?.spentCents).toBe(300000);
+    // FM-34: la compra gasta Libre el día que se hace; pagar la tarjeta no vuelve a gastar nada.
+    expect(b.free.spentCents).toBe(50000);
+    expect(b.buckets.find((x) => x.key === 'fixed')?.spentCents).toBe(0);
   });
 
   it('pagar la tarjeta es una transferencia: baja tu cuenta y la deuda, no es gasto nuevo', () => {

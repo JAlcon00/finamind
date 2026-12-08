@@ -1,8 +1,10 @@
+import { lastCutoffOn, paymentDueAfter } from './card-cycle';
 import { cardStatusIn, type CardStatus } from './cards';
 import { inRange } from './dates';
-import { activeFixedExpenses, isOneTimePayment, MONTHS_BETWEEN_PAYMENTS } from './fixed-expenses';
+import { isOneTimePayment } from './fixed-expenses';
 import { sum } from './money';
-import { allFixedExpenses } from './msi';
+import { msiTransactionIds } from './msi';
+import { autoCharges, signedAmount } from './spending';
 import type { Account, CreditCard, DateRange, FinanceState, Income, ISODate } from './types';
 
 /** Cuenta ligada que todavía existe (una cuenta borrada deja el vínculo sin efecto). */
@@ -38,42 +40,77 @@ export function cardPlannedPending(card: CreditCard, status: Pick<CardStatus, 'p
 }
 
 /**
- * Cargo mensual de los gastos fijos que se pagan con la tarjeta (gym, recargas, MSI, plan para pagar todo).
- * Ya se apartan en Fijos por su cuenta, así que no se vuelven a apartar en el pago de la tarjeta.
+ * Pagos del plan "pagar todo" de la tarjeta que vencen en el periodo. Ya se apartan en Fijos como pagos
+ * únicos, así que se restan de lo que la tarjeta pide por su deuda sin presupuestar.
  */
-export function cardLinkedMonthlyCents(state: FinanceState, cardId: string, range: DateRange): number {
-  // Los que empiezan después del periodo todavía no vienen en este estado de cuenta.
-  const mine = activeFixedExpenses(allFixedExpenses(state), range).filter((fe) => fe.cardId === cardId && fe.anchorDate <= range.end);
-  return Math.round(sum(mine.map((fe) => (isOneTimePayment(fe) ? fe.amountCents : fe.amountCents / MONTHS_BETWEEN_PAYMENTS[fe.frequency]))));
+export function cardPlanPaymentsCents(state: FinanceState, cardId: string, range: DateRange): number {
+  return sum(state.fixedExpenses.filter((fe) => fe.cardId === cardId && isOneTimePayment(fe) && inRange(fe.anchorDate, range.start, range.end)).map((fe) => fe.amountCents));
+}
+
+/** Cargos de la tarjeta que ya salieron de tu presupuesto (compras registradas y cargos automáticos) menos pagos. */
+function budgetedBalance(state: FinanceState, card: CreditCard, cutoff: ISODate): number {
+  const msi = msiTransactionIds(state.msiPlans);
+  const mine = state.transactions.filter((t) => t.cardId === card.id && !msi.has(t.id) && t.date <= cutoff);
+  const txs = sum(mine.map((t) => (t.type === 'card_payment' ? -t.amountCents : signedAmount(t))));
+  // Un cargo entra al estado si es del ciclo; una mensualidad, si vence en su fecha límite.
+  const due = paymentDueAfter(cutoff, card.paymentDay);
+  const auto = autoCharges(state, { start: '0000-01-01', end: due }).filter((c) => c.cardId === card.id && (c.installment || c.date <= cutoff));
+  return txs + sum(auto.map((c) => c.amountCents));
+}
+
+/**
+ * FM-34: deuda de la tarjeta que no salió de tu presupuesto (lo que debías antes de usar la app,
+ * intereses y comisiones). Las compras registradas ya gastaron su cubeta y los cargos automáticos
+ * (MSI, gastos fijos con tarjeta) se apartan en Fijos; lo demás del saldo capturado sí hay que apartarlo.
+ * Los pagos se aplican primero a esta deuda, como hace el banco con lo más antiguo.
+ */
+export function cardUnbudgetedDebt(card: CreditCard, state: FinanceState, today: ISODate): number {
+  const cutoff = card.statementCutoff ?? lastCutoffOn(card.cutoffDay, today);
+  const atCutoff = Math.max(0, card.statementBalanceCents - budgetedBalance(state, card, cutoff));
+  const paidAfter = sum(state.transactions.filter((t) => t.cardId === card.id && t.type === 'card_payment' && t.date > cutoff && t.date <= today).map((t) => t.amountCents));
+  return Math.max(0, atCutoff - paidAfter);
 }
 
 export interface CardCommitment {
   cardId: string;
   name: string;
   dueDate: ISODate;
-  /** Lo que se aparta en Fijos por el pago de la tarjeta (sin contar sus gastos fijos ligados). */
+  /** Lo que se aparta en Fijos por la tarjeta: su deuda sin presupuestar, hasta el pago elegido. */
   amountCents: number;
-  /** Pago planeado completo (sin intereses, mínimo o monto elegido). */
+  /** Pago planeado al banco (sin intereses, mínimo o monto elegido); informativo. */
   plannedCents: number;
-  /** Parte del pago que ya cubren sus gastos fijos ligados. */
+  /** Deuda de la tarjeta que no salió de tu presupuesto. */
+  unbudgetedCents: number;
+  /** Parte que ya cubren los pagos del plan "pagar todo" de ese periodo. */
   linkedCents: number;
   /** Cuenta desde la que se paga (si está ligada). */
   accountId?: string;
 }
 
 /**
- * Pagos de tarjeta que vencen en el periodo, como compromisos de Fijos. Los gastos fijos
- * cargados a la tarjeta se restan para no contarlos dos veces.
+ * FM-34: la tarjeta solo entra a Fijos por la deuda que no salió de tu presupuesto. Pagar lo que
+ * compraste con ella es una transferencia: cada compra ya gastó su cubeta el día que la hiciste.
  */
 export function cardCommitments(state: FinanceState, range: DateRange, today: ISODate): CardCommitment[] {
   return state.cards.flatMap((c) => {
     const s = cardStatusIn(c, state, today);
     if (!inRange(s.paymentDue, range.start, range.end)) return [];
     const plannedCents = cardPlannedPayment(c, s.statementCents);
-    if (plannedCents <= 0) return [];
-    const linkedCents = Math.min(plannedCents, cardLinkedMonthlyCents(state, c.id, range));
+    const unbudgetedCents = cardUnbudgetedDebt(c, state, today);
+    const due = Math.min(plannedCents, unbudgetedCents);
+    if (due <= 0) return [];
+    const linkedCents = Math.min(due, cardPlanPaymentsCents(state, c.id, range));
     return [
-      { cardId: c.id, name: c.name, dueDate: s.paymentDue, amountCents: plannedCents - linkedCents, plannedCents, linkedCents, accountId: cardPayAccount(c, state.accounts)?.id },
+      {
+        cardId: c.id,
+        name: c.name,
+        dueDate: s.paymentDue,
+        amountCents: due - linkedCents,
+        plannedCents,
+        unbudgetedCents,
+        linkedCents,
+        accountId: cardPayAccount(c, state.accounts)?.id,
+      },
     ];
   });
 }
