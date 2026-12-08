@@ -19,18 +19,19 @@ import { usePreferences } from '@/state/preferences-store';
 import { usePreferencesHydrated } from '@/state/use-hydrated';
 import { palette } from '@/theme/colors';
 import { useThemeSync } from '@/theme/use-theme-sync';
+import { SheetTitle } from '@/components/sheet-title';
 import { UndoToast } from '@/components/undo-toast';
 import migrations from '../../drizzle/migrations';
 
 SplashScreen.preventAutoHideAsync();
 
-// Hojas de iOS a pantalla completa con la rayita (grabber) arriba: se cierran deslizando hacia abajo.
+// Hojas modales de iOS (pageSheet): se cierran deslizando hacia abajo y llevan la rayita en el título.
+// No usar 'formSheet': con un campo autoFocus (Movimiento, Nueva meta) la hoja desaparece al abrir el teclado.
 const modal: NativeStackNavigationOptions = {
-  presentation: 'formSheet',
+  presentation: 'modal',
   headerShown: true,
-  sheetGrabberVisible: true,
-  sheetAllowedDetents: [1],
   gestureEnabled: true,
+  headerTitle: ({ children }) => <SheetTitle>{children}</SheetTitle>,
 };
 
 // Encabezados y fondos de navegación con los mismos roles que el resto de la app.
