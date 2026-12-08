@@ -20,6 +20,7 @@ export const toCategory = (r: Row<typeof s.categories>): Category => ({
   color: r.color,
   icon: r.icon,
   hidden: r.hidden,
+  bucketKey: opt(r.bucketKey),
 });
 
 export const toAccount = (r: Row<typeof s.accounts>): Account => ({

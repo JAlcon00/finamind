@@ -74,6 +74,7 @@ export default function RootLayout() {
           <Stack.Screen name="pagar-todo/[cardId]" options={{ ...modal, title: 'Pagar todo' }} />
           <Stack.Screen name="calendario" options={{ ...modal, title: 'Próximos pagos' }} />
           <Stack.Screen name="cierre" options={{ ...modal, title: 'Cierre de periodo' }} />
+          <Stack.Screen name="categorias" options={{ ...modal, title: 'Categorías y cubetas' }} />
         </Stack.Protected>
       </Stack>
     </ThemeProvider>

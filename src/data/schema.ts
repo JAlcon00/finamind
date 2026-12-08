@@ -30,6 +30,8 @@ export const categories = sqliteTable('categories', {
   color: text('color').notNull(),
   icon: text('icon').notNull(),
   hidden: integer('hidden', { mode: 'boolean' }).notNull().default(false),
+  /** Cubeta extra a la que se carga (RF-32). */
+  bucketKey: text('bucket_key'),
   sortOrder: integer('sort_order').notNull().default(0),
   ...timestamps,
 });

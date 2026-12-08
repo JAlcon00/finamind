@@ -14,6 +14,8 @@ export interface BucketSpending {
   fixed: number;
   free: number;
   savings: number;
+  /** Cubetas extra (RF-32), por clave. */
+  extra: Record<string, number>;
 }
 
 /**
@@ -24,20 +26,26 @@ export interface BucketSpending {
  * Los cargos con tarjeta no consumen cubeta el día de la compra: se pagan después desde Fijos.
  */
 export function bucketSpending(state: FinanceState, range: DateRange): BucketSpending {
-  const kind = new Map(state.categories.map((c) => [c.id, c.kind]));
-  const out: BucketSpending = { fixed: 0, free: 0, savings: 0 };
+  const cats = new Map(state.categories.map((c) => [c.id, c]));
+  const out: BucketSpending = { fixed: 0, free: 0, savings: 0, extra: {} };
   for (const t of txsInRange(state.transactions, range)) {
-    const key = bucketOfTx(t, kind);
-    if (key) out[key] += key === 'savings' && t.type === 'goal_withdrawal' ? -t.amountCents : signedAmount(t);
+    const key = bucketOfTx(t, cats);
+    if (!key) continue;
+    const amount = t.type === 'goal_withdrawal' ? -t.amountCents : signedAmount(t);
+    if (key === 'fixed' || key === 'free' || key === 'savings') out[key] += amount;
+    else out.extra[key] = (out.extra[key] ?? 0) + amount;
   }
   return out;
 }
 
-function bucketOfTx(t: Transaction, kind: Map<string, Category['kind']>): keyof BucketSpending | null {
+/** Cubeta que consume un movimiento: Fijos, Libre, Ahorro o una cubeta extra de su categoría. */
+function bucketOfTx(t: Transaction, cats: Map<string, Category>): string | null {
   if (t.type === 'card_payment') return 'fixed';
   if (t.type === 'saving' || t.type === 'goal_withdrawal') return 'savings';
   if (t.type !== 'expense' || t.cardId) return null;
-  return kind.get(t.categoryId ?? '') === 'fixed' ? 'fixed' : 'free';
+  const c = cats.get(t.categoryId ?? '');
+  if (c?.bucketKey) return c.bucketKey;
+  return c?.kind === 'fixed' ? 'fixed' : 'free';
 }
 
 export interface CategorySpending {

@@ -103,6 +103,7 @@ export default function SettingsScreen() {
       <AccountsCard state={state} onPressAccount={accountMenu} />
       <PrimaryButton label="Nueva cuenta" tone="plain" onPress={() => router.push('/cuenta-nueva')} />
       <PrimaryButton label="Nueva tarjeta" tone="plain" onPress={() => router.push('/tarjeta-nueva')} />
+      <PrimaryButton label="Categorías y cubetas" tone="plain" onPress={() => router.push('/categorias')} />
       <Card className="gap-3">
         <CardTitle>Respaldo</CardTitle>
         <Text className="text-sm text-slate-600 dark:text-slate-300">Tus datos solo viven en este teléfono. Exporta un respaldo de vez en cuando y guárdalo en Archivos o iCloud Drive.</Text>

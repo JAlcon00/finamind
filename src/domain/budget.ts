@@ -51,7 +51,8 @@ export function enabledBuckets(buckets: BucketConfig[]): BucketConfig[] {
 
 function spentOf(key: BucketKey, spent: ReturnType<typeof bucketSpending>): number {
   if (key === 'fixed') return spent.fixed;
-  return key === 'savings' ? spent.savings : 0;
+  if (key === 'savings') return spent.savings;
+  return spent.extra[key] ?? 0;
 }
 
 /**
