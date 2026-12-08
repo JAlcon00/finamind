@@ -31,7 +31,10 @@ export function GoalsStep({ finish }: { finish: () => void }) {
   return (
     <FormScreen footer={<PrimaryButton label="Terminar" onPress={finish} />}>
       <StepIntro title="Tus metas" detail="Opcional. ¿Para qué estás ahorrando? Si ya llevas algo guardado, anótalo." />
-      <AddedList items={goals.map((g) => ({ id: g.id, title: g.name, detail: `${formatMXN(g.initialCents)} de ${formatMXN(g.targetCents)}` }))} onRemove={(id) => mutate((r) => r.deleteGoal(id))} />
+      <AddedList
+        items={goals.map((g) => ({ id: g.id, title: g.name, detail: `${formatMXN(g.initialCents)} de ${formatMXN(g.targetCents)}` }))}
+        onRemove={(id) => mutate((r) => r.deleteGoal(id))}
+      />
       <SubForm title="Agregar meta">
         <Field label="Nombre">
           <TextField value={name} onChangeText={setName} placeholder="Fondo de emergencia" label="Nombre de la meta" />
@@ -39,7 +42,7 @@ export function GoalsStep({ finish }: { finish: () => void }) {
         <Field label="Objetivo">
           <MoneyField value={target} onChange={setTarget} accessibilityLabel="Objetivo" />
         </Field>
-        <Field label="Ya ahorrado">
+        <Field label="Ya ahorrado" hint="Solo lo que tienes guardado aparte, no lo que ya pusiste en el saldo de una cuenta.">
           <MoneyField value={initial} onChange={setInitial} accessibilityLabel="Ya ahorrado" />
         </Field>
         <Field label="Fecha límite">

@@ -296,6 +296,13 @@ Formato Dado / Cuando / Entonces. Cada historia también cumple la Definición d
 - Fijos se acumula: con renta de $3,500 y sueldo semanal de $2,092.80, cada semana guarda lo que no usa y la semana de la renta lo usa. Si no alcanza, lo que falta se descuenta de Libre y se avisa. El tope es un pago completo de cada gasto fijo; lo que pasa del tope vuelve como sobrante.
 - El cierre de periodo ofrece solo el sobrante real (Libre que quedó − lo que Fijos gastó de más + lo que Fijos no necesita guardar).
 
+**FM-35 Ahorro sin doble conteo y estado del mes honesto** (RF-25, RF-60, RN-13; auditoría del 8/12/2026)
+
+- Dado que aporto $1,000 a una meta desde Débito, entonces Débito baja $1,000 y la meta sube $1,000; retirar regresa el dinero a la cuenta.
+- El monto inicial de una meta es solo lo que está guardado aparte (el formulario lo explica).
+- Estado del mes: "Resultado hasta hoy" = ingresos recibidos − gastos hasta hoy; "Al cierre del mes" = ingresos esperados − gastos hasta hoy − gastos por venir (gastos fijos desde tus cuentas, cargos automáticos a tarjeta y movimientos a futuro). El 5 de enero ya no dice que ganaste $10,464 sin haber cobrado.
+- El widget del estado muestra Recibido, Gastos y Resultado, más lo que falta por llegar y el cierre esperado.
+
 ## 6. Definición de Listo (para empezar una historia)
 
 - Tiene RF y RN enlazados, criterios de aceptación y CC estimada.

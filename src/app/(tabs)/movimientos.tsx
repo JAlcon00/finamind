@@ -155,7 +155,7 @@ export default function MovementsScreen() {
   const [kind, setKind] = useState<FilterKind>('all');
   const [value, setValue] = useState<string>();
   const [monthShift, setMonthShift] = useState(0);
-  const statement = useMemo(() => monthStatement(state, addMonths(ymOf(todayISO()), monthShift)), [state, monthShift]);
+  const statement = useMemo(() => monthStatement(state, addMonths(ymOf(todayISO()), monthShift), todayISO()), [state, monthShift]);
 
   const groups = useMemo(() => groupByDay(filterMovements(state.transactions, toFilter(kind, value), state.categories)), [state, kind, value]);
   const options = optionsFor(kind, state);
