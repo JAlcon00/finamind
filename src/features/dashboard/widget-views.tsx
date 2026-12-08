@@ -24,6 +24,7 @@ import {
   type DashboardCardKey,
   type FinanceState,
   formatMXN,
+  FREE_LABEL,
   type ISODate,
   type MonthStatement,
   type MonthTrend,
@@ -99,11 +100,11 @@ function KpisWidget({ d, size }: { d: Dashboard; size: WidgetSize }) {
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={{ flex: 1, padding: 20, justifyContent: 'center', gap: 4, borderRadius: 24 }}>
-          <View accessible accessibilityLabel={`Libre para gastar hoy: ${formatMXN(d.freeAvailableCents)}`}>
+          <View accessible accessibilityLabel={`Puedes gastar hoy: ${formatMXN(d.freeAvailableCents)}`}>
             <View className="flex-row items-center gap-1.5">
               <Icon name="dollarsign.circle.fill" color={hero.label} size={14} weight="semibold" />
               <Text className="text-[15px] font-medium" style={{ color: hero.label }}>
-                Libre para gastar hoy
+                Puedes gastar hoy
               </Text>
             </View>
             <Text className="text-[44px] font-bold tracking-tight text-white tabular-nums" adjustsFontSizeToFit numberOfLines={1}>
@@ -112,22 +113,22 @@ function KpisWidget({ d, size }: { d: Dashboard; size: WidgetSize }) {
           </View>
         </LinearGradient>
         <View className="flex-row gap-3">
-          <Kpi label="Ingreso" cents={d.incomeCents} icon="arrow.down.circle.fill" tone={colors.income} />
-          <Kpi label="Gasto" cents={d.totals.expenseCents} icon="arrow.up.circle.fill" tone={colors.expense} />
-          <Kpi label="Ahorro" cents={d.totals.savingCents} icon="leaf.fill" tone={colors.brand} />
+          <Kpi label="Te entra" cents={d.incomeCents} icon="arrow.down.circle.fill" tone={colors.income} />
+          <Kpi label="Gastaste" cents={d.totals.expenseCents} icon="arrow.up.circle.fill" tone={colors.expense} />
+          <Kpi label="Ahorraste" cents={d.totals.savingCents} icon="leaf.fill" tone={colors.brand} />
         </View>
       </View>
     );
   }
   const small = size === 's';
-  const label = `Libre para gastar hoy: ${formatMXN(d.freeAvailableCents)}. Ingreso ${formatMXN(d.incomeCents)}, gasto ${formatMXN(d.totals.expenseCents)}`;
+  const label = `Puedes gastar hoy: ${formatMXN(d.freeAvailableCents)}. Te entra ${formatMXN(d.incomeCents)}, gastaste ${formatMXN(d.totals.expenseCents)}`;
   return (
     <LinearGradient colors={[hero.from, hero.to]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ flex: 1, padding: 16, justifyContent: 'space-between' }}>
       <View accessible accessibilityLabel={label} className="flex-1 justify-between">
         <View className="flex-row items-center gap-1.5">
           <Icon name="dollarsign.circle.fill" color={hero.label} size={14} weight="semibold" />
           <Text className="text-[13px] font-medium" style={{ color: hero.label }}>
-            {small ? 'Libre hoy' : 'Libre para gastar hoy'}
+            {small ? 'Para gastar hoy' : 'Puedes gastar hoy'}
           </Text>
         </View>
         <Text className={`${small ? 'text-[28px]' : 'text-[36px]'} font-bold tracking-tight text-white tabular-nums`} adjustsFontSizeToFit numberOfLines={1}>
@@ -160,29 +161,29 @@ function KpisWidget({ d, size }: { d: Dashboard; size: WidgetSize }) {
   );
 }
 
-// ----- Estado de resultados del mes (FM-31) -----
+// ----- Lo que entró y salió en el mes (FM-31) -----
 
 function StatementWidget({ st, size }: { st: MonthStatement; size: WidgetSize }) {
   const colors = usePalette();
   const open = () => router.push('/movimientos');
   if (size === 'l')
     return (
-      <Pressable onPress={open} accessibilityRole="button" accessibilityLabel={`Estado de resultados de ${st.label}`} className="flex-1 overflow-hidden bg-card dark:bg-card-dark">
+      <Pressable onPress={open} accessibilityRole="button" accessibilityLabel={`Lo que entró y salió en ${st.label}`} className="flex-1 overflow-hidden bg-card dark:bg-card-dark">
         <StatementCard st={st} />
       </Pressable>
     );
   const tone = st.resultCents < 0 ? colors.danger : colors.positive;
-  const label = `Resultado de ${st.label} hasta hoy: ${formatMXN(st.resultCents)}. Recibido ${formatMXN(st.receivedCents)}, gastos ${formatMXN(st.expenseCents)}. Al cierre del mes: ${formatMXN(st.expectedResultCents)}`;
+  const label = `${st.resultCents < 0 ? 'Te faltan' : 'Te quedan'} hasta hoy en ${st.label}: ${formatMXN(Math.abs(st.resultCents))}. Te entró ${formatMXN(st.receivedCents)}, gastaste ${formatMXN(st.expenseCents)}. Al terminar el mes: ${formatMXN(st.expectedResultCents)}`;
   if (size === 's') {
     return (
       <Pad onPress={open} label={label}>
-        <Title icon="list.bullet.rectangle">Resultado del mes</Title>
+        <Title icon="list.bullet.rectangle">{st.resultCents < 0 ? 'Te faltan' : 'Te quedan'}</Title>
         <View className="flex-1 justify-end gap-1">
           <Text className="text-[22px] font-bold tabular-nums" style={{ color: tone }} adjustsFontSizeToFit numberOfLines={1}>
-            {formatMXN(st.resultCents)}
+            {formatMXN(Math.abs(st.resultCents))}
           </Text>
           <Text className="text-xs text-ink2 tabular-nums dark:text-ink2-dark" numberOfLines={1}>
-            Al cierre {formatMXN(st.expectedResultCents)}
+            Al final del mes {formatMXN(st.expectedResultCents)}
           </Text>
         </View>
       </Pad>
@@ -190,13 +191,13 @@ function StatementWidget({ st, size }: { st: MonthStatement; size: WidgetSize })
   }
   return (
     <Pad onPress={open} label={label}>
-      <Title icon="list.bullet.rectangle">{`Estado de ${st.label}`}</Title>
+      <Title icon="list.bullet.rectangle">{`Tu ${st.label}`}</Title>
       <View className="flex-1 flex-row items-end gap-3">
         {(
           [
-            ['Recibido', st.receivedCents, colors.income],
-            ['Gastos', st.expenseCents, undefined],
-            ['Resultado', st.resultCents, tone],
+            ['Te entró', st.receivedCents, colors.income],
+            ['Gastaste', st.expenseCents, undefined],
+            ['Te queda', st.resultCents, tone],
           ] as const
         ).map(([k, v, c]) => (
           <View key={k} className="flex-1">
@@ -209,7 +210,7 @@ function StatementWidget({ st, size }: { st: MonthStatement; size: WidgetSize })
       </View>
       {st.pendingCents > 0 ? (
         <Text className="mt-1 text-xs text-ink2 tabular-nums dark:text-ink2-dark" numberOfLines={1}>
-          Por llegar {formatMXN(st.pendingCents)} · al cierre {formatMXN(st.expectedResultCents)}
+          Falta que te llegue {formatMXN(st.pendingCents)} · al final del mes {formatMXN(st.expectedResultCents)}
         </Text>
       ) : null}
     </Pad>
@@ -228,11 +229,11 @@ function HealthWidget({ d, size }: { d: Dashboard; size: WidgetSize }) {
       </Full>
     );
   const color = healthColor(level.key, dark);
-  const label = `Salud financiera: ${level.label}, ${level.text}, ${score} de 100`;
+  const label = `Cómo vas con tu dinero: ${level.text}, ${score} de 100, ${level.label}`;
   if (size === 's') {
     return (
       <Pad>
-        <Title icon="heart.text.square.fill">Semáforo</Title>
+        <Title icon="heart.text.square.fill">¿Cómo vas?</Title>
         <View accessible accessibilityLabel={label} className="flex-1 justify-between">
           <ScoreRing score={score} color={color} icon={toIconName(level.icon)} size={52} />
           <Text className="text-[15px] font-bold text-ink dark:text-ink-dark" numberOfLines={2}>
@@ -244,7 +245,7 @@ function HealthWidget({ d, size }: { d: Dashboard; size: WidgetSize }) {
   }
   return (
     <Pad>
-      <Title icon="heart.text.square.fill">Semáforo</Title>
+      <Title icon="heart.text.square.fill">¿Cómo vas?</Title>
       <View accessible accessibilityLabel={label} className="flex-1 flex-row items-center gap-4">
         <ScoreRing score={score} color={color} icon={toIconName(level.icon)} size={72} />
         <View className="flex-1">
@@ -265,7 +266,7 @@ function HealthWidget({ d, size }: { d: Dashboard; size: WidgetSize }) {
   );
 }
 
-// ----- Cubetas -----
+// ----- Apartados (cubetas) -----
 
 function BucketsWidget({ d, size }: { d: Dashboard; size: WidgetSize }) {
   const dark = useIsDark();
@@ -283,8 +284,8 @@ function BucketsWidget({ d, size }: { d: Dashboard; size: WidgetSize }) {
     const ratio = ratioOf(f.spentCents, f.allocatedCents);
     return (
       <Pad>
-        <Title icon="tray.2.fill">Libre</Title>
-        <View accessible accessibilityLabel={`Libre: usado ${formatMXN(f.spentCents)} de ${formatMXN(f.allocatedCents)}`} className="flex-1 justify-end gap-2">
+        <Title icon="tray.2.fill">{FREE_LABEL}</Title>
+        <View accessible accessibilityLabel={`${FREE_LABEL}: usaste ${formatMXN(f.spentCents)} de ${formatMXN(f.allocatedCents)}`} className="flex-1 justify-end gap-2">
           <Text className="text-xs text-ink2 dark:text-ink2-dark">{left >= 0 ? 'Te quedan' : 'Te pasaste'}</Text>
           <Text
             className={`text-xl font-bold tabular-nums ${left < 0 ? 'text-danger dark:text-danger-dark' : 'text-ink dark:text-ink-dark'}`}
@@ -300,7 +301,7 @@ function BucketsWidget({ d, size }: { d: Dashboard; size: WidgetSize }) {
   const rows = [...budget.buckets, budget.free].slice(0, 4);
   return (
     <Pad>
-      <Title icon="tray.2.fill">Reparto · {formatMXN(budget.incomeCents)}</Title>
+      <Title icon="tray.2.fill">Tus apartados · {formatMXN(budget.incomeCents)}</Title>
       <View className="flex-1 justify-around">
         {rows.map((b) => {
           const ratio = ratioOf(b.spentCents, b.allocatedCents);
@@ -464,7 +465,7 @@ function CardsWidget({ state, today, size }: { state: FinanceState; today: ISODa
   const rows = state.cards
     .map((c) => ({ c, s: cardStatusIn(c, state, today) }))
     .sort((a, b) => (b.s.pendingToPayCents > 0 ? 1 : 0) - (a.s.pendingToPayCents > 0 ? 1 : 0) || a.s.daysToPayment - b.s.daysToPayment);
-  const line = (r: (typeof rows)[number]) => (r.s.pendingToPayCents > 0 ? `${formatMXN(r.s.pendingToPayCents)} en ${r.s.daysToPayment} días` : 'Sin saldo por pagar');
+  const line = (r: (typeof rows)[number]) => (r.s.pendingToPayCents > 0 ? `${formatMXN(r.s.pendingToPayCents)} en ${r.s.daysToPayment} días` : 'No debes nada');
   const open = (id: string) => router.push({ pathname: '/tarjeta/[id]', params: { id } });
   if (size === 's') {
     const r = rows[0];
@@ -518,7 +519,7 @@ function DonutWidget({ d, size }: { d: Dashboard; size: WidgetSize }) {
       </Full>
     );
   const total = d.byCategory.reduce((a, c) => a + c.amountCents, 0);
-  if (total <= 0) return <Empty icon="chart.pie.fill" title="¿En qué gastas?" detail="Aún no hay gastos en este periodo." />;
+  if (total <= 0) return <Empty icon="chart.pie.fill" title="¿En qué gastas?" detail="Aún no hay gastos en estos días." />;
   const small = size === 's';
   const radius = small ? 38 : 50;
   const pie = (

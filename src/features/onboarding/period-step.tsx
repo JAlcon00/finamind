@@ -28,7 +28,7 @@ export function PeriodStep({ next }: StepProps) {
 
   return (
     <FormScreen footer={<PrimaryButton label="Continuar" onPress={save} />}>
-      <StepIntro title="¡Bienvenido a FinaMind!" detail="Primero, ¿cada cuánto quieres planear tu dinero? Usa el mismo ritmo con el que te pagan." />
+      <StepIntro title="¡Bienvenido a FinaMind!" detail="Primero, ¿cada cuánto te pagan? Así organizo tu dinero al mismo ritmo." />
       <Segmented options={PERIODS} value={period} onChange={setPeriod} />
       {period === 'weekly' ? (
         <Field label="Tu semana empieza el">

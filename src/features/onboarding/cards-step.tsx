@@ -21,21 +21,21 @@ function MsiForm({ cardId }: { cardId: string }) {
     // La siguiente mensualidad entra en el próximo estado de cuenta; se paga en la fecha límite que sigue.
     const s = cardStatusIn(card, state, todayISO());
     const firstDue = s.paymentDue >= todayISO() ? s.paymentDue : cardStatus(card, [], s.nextCutoff).paymentDue;
-    await mutate((r) => r.addFixedExpense(msiAsFixedExpense(name.trim() || `MSI ${card.name}`, cents, months, firstDue, 'otros', card.id)));
+    await mutate((r) => r.addFixedExpense(msiAsFixedExpense(name.trim() || `Compra a meses ${card.name}`, cents, months, firstDue, 'otros', card.id)));
     setName('');
     setMonthly('');
   };
 
   return (
-    <SubForm title={`MSI vigente en ${card?.name ?? 'la tarjeta'}`}>
+    <SubForm title={`¿Tienes compras a meses en ${card?.name ?? 'la tarjeta'}?`}>
       <Field label="Qué compraste">
         <TextField value={name} onChangeText={setName} placeholder="Qué compraste" label="Qué compraste" />
       </Field>
       <MoneyField value={monthly} onChange={setMonthly} accessibilityLabel="Mensualidad" />
-      <Field label="Meses restantes">
-        <Stepper value={months} onChange={setMonths} min={1} max={48} label="Meses restantes" />
+      <Field label="¿Cuántos pagos te faltan?">
+        <Stepper value={months} onChange={setMonths} min={1} max={48} label="Pagos que te faltan" />
       </Field>
-      <PrimaryButton label="Agregar MSI" tone="plain" onPress={add} disabled={!cents} />
+      <PrimaryButton label="Agregar compra a meses" tone="plain" onPress={add} disabled={!cents} />
     </SubForm>
   );
 }
@@ -48,11 +48,15 @@ export function CardsStep({ next }: StepProps) {
   const msi = fixedExpenses.filter((f) => f.cardId && f.endDate);
   return (
     <FormScreen footer={<PrimaryButton label={cards.length ? 'Continuar' : 'No tengo tarjetas'} onPress={next} />}>
-      <StepIntro title="Tarjetas de crédito" detail="Opcional. Con el corte y la fecha límite te aviso cuándo pagar y cuánto." />
+      <StepIntro title="Tarjetas de crédito" detail="Opcional. Con el día en que cierra y el último día para pagar, te aviso cuándo y cuánto pagar para no pagar intereses." />
       <AddedList
         items={[
-          ...cards.map((c) => ({ id: c.id, title: c.name, detail: `Corte ${c.cutoffDay} · pago ${c.paymentDay} · por pagar ${formatMXN(c.statementBalanceCents)}` })),
-          ...msi.map((m) => ({ id: m.id, title: m.name, detail: `MSI ${formatMXN(m.amountCents)} al mes hasta ${m.endDate}` })),
+          ...cards.map((c) => ({
+            id: c.id,
+            title: c.name,
+            detail: `Cierra el ${c.cutoffDay} · pagas a más tardar el ${c.paymentDay} · debes ${formatMXN(c.statementBalanceCents)}`,
+          })),
+          ...msi.map((m) => ({ id: m.id, title: m.name, detail: `A meses: ${formatMXN(m.amountCents)} al mes hasta ${m.endDate}` })),
         ]}
         onRemove={(id) => mutate((r) => (cards.some((c) => c.id === id) ? r.deleteCard(id) : r.deleteFixedExpense(id)))}
       />

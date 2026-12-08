@@ -22,7 +22,18 @@ function perfect(): FinanceState {
 describe('FM-04 semáforo de 6 niveles (RN-15)', () => {
   it('niveles por puntaje', () => {
     expect([100, 85, 84, 70, 69, 55, 54, 40, 39, 25, 24, 0].map((n) => levelFor(n).key)).toEqual([
-      'dark_green', 'dark_green', 'light_green', 'light_green', 'yellow', 'yellow', 'orange', 'orange', 'light_red', 'light_red', 'dark_red', 'dark_red',
+      'dark_green',
+      'dark_green',
+      'light_green',
+      'light_green',
+      'yellow',
+      'yellow',
+      'orange',
+      'orange',
+      'light_red',
+      'light_red',
+      'dark_red',
+      'dark_red',
     ]);
     expect(levelFor(-5).key).toBe('dark_red');
   });
@@ -42,7 +53,7 @@ describe('FM-04 semáforo de 6 niveles (RN-15)', () => {
     const h = healthScore(s, DEC, '2026-12-15');
     expect(h.score).toBeLessThanOrEqual(39);
     expect(h.level.key).toBe('light_red');
-    expect(h.caps).toContain('Tienes un pago de tarjeta vencido.');
+    expect(h.caps).toContain('Se te pasó el pago de una tarjeta.');
   });
   it('gastar más de lo que ganas limita a Naranja', () => {
     const s = perfect();
@@ -54,7 +65,7 @@ describe('FM-04 semáforo de 6 niveles (RN-15)', () => {
   it('sin cubeta de Fijos usa 50% como meta de fijos', () => {
     const s = perfect();
     s.budget.buckets = s.budget.buckets.filter((b) => b.key !== 'fixed');
-    expect(healthScore(s, DEC, TODAY).components.find((c) => c.key === 'fixed')?.reason).toContain('meta 50%');
+    expect(healthScore(s, DEC, TODAY).components.find((c) => c.key === 'fixed')?.reason).toContain('lo ideal: 50%');
   });
   it('los pesos suman 100 y cada componente explica su razón', () => {
     const h = healthScore(demoState('2026-12-07'), periodOf('2026-12-07', { period: 'weekly', weekStartsOn: 1 }), '2026-12-07');
@@ -72,7 +83,7 @@ describe('componentes del semáforo', () => {
     expect(savingsScore(budget(off), 1)[0]).toBe(0);
     const full = perfect();
     full.fixedExpenses = [{ id: 'f', name: 'Renta', amountCents: 1000000, categoryId: 'vivienda', frequency: 'monthly', anchorDate: '2026-01-01' }];
-    expect(savingsScore(budget(full), 1)).toEqual([0, 'No alcanza para ahorrar este periodo.']);
+    expect(savingsScore(budget(full), 1)).toEqual([0, 'Esta vez no alcanza para ahorrar.']);
     expect(savingsScore(budget(stateWith()), 1)[0]).toBe(1);
     expect(savingsScore(budget(perfect()), 0.5)[0]).toBe(1);
     expect(savingsScore(budget(perfect()), 1)[0]).toBe(1);
@@ -94,12 +105,11 @@ describe('componentes del semáforo', () => {
   });
   it('tarjetas: sin tarjetas, uso bajo, uso alto y vencida', () => {
     const card = { id: 'c', name: 'TDC', cutoffDay: 20, paymentDay: 10, creditLimitCents: 1000000, statementBalanceCents: 0 };
-    const st = (u: number, state: 'ok' | 'overdue' = 'ok') =>
-      ({ card, utilization: u, state }) as Parameters<typeof cardsScore>[0][number];
+    const st = (u: number, state: 'ok' | 'overdue' = 'ok') => ({ card, utilization: u, state }) as Parameters<typeof cardsScore>[0][number];
     expect(cardsScore([])[0]).toBe(1);
     expect(cardsScore([st(0.2)])[0]).toBe(1);
     expect(cardsScore([st(0.65)])[0]).toBeCloseTo(0.5);
-    expect(cardsScore([st(0.2), st(0.1, 'overdue')])).toEqual([0.5, 'Pago vencido: TDC.']);
+    expect(cardsScore([st(0.2), st(0.1, 'overdue')])).toEqual([0.5, 'Se te pasó el pago de: TDC.']);
   });
   it('flujo: sin ingreso, bajo 80% y arriba de 100%', () => {
     expect(flowScore(0, 0)[0]).toBe(1);

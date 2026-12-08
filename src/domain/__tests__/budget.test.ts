@@ -1,5 +1,6 @@
 import { bucketPct, bucketsDemand, bucketTargetCents, cardPaymentsDue, computeBudget, fixedCommitments, withBucketAmount, withBucketPct } from '../budget';
-import { periodOf } from '../period';
+import { periodOf, thisPeriod } from '../period';
+import { bucketLabel } from '../defaults';
 import type { FinanceState } from '../types';
 import { MONTHLY, inc, stateWith } from './helpers';
 
@@ -28,7 +29,7 @@ describe('FM-05 reparto por prioridades (RN-05)', () => {
     ]);
     expect(b.free.allocatedCents).toBe(600000);
     expect(b.warnings).toHaveLength(1);
-    expect(b.warnings[0]).toContain('Se recortó de: Libre');
+    expect(b.warnings[0]).toContain('Lo tomé de: Para gastar');
   });
   it('si fijos se comen todo, Ahorro queda corto y se avisa', () => {
     const s = base(1000000);
@@ -36,8 +37,8 @@ describe('FM-05 reparto por prioridades (RN-05)', () => {
     const b = computeBudget(s, MARCH, '2026-03-05');
     expect(b.buckets[1]).toMatchObject({ key: 'savings', allocatedCents: 100000, shortfallCents: 100000 });
     expect(b.free.allocatedCents).toBe(0);
-    expect(b.warnings[0]).toContain('Se recortó de: Ahorro');
-    expect(b.warnings[1]).toContain('A "Ahorro" le faltan $1,000.00');
+    expect(b.warnings[0]).toContain('Lo tomé de: Ahorro');
+    expect(b.warnings[1]).toContain('A “Ahorro” le faltan $1,000.00');
   });
   it('con Ahorro en prioridad 1, el ahorro se protege', () => {
     const s = base(1000000);
@@ -53,7 +54,7 @@ describe('FM-05 reparto por prioridades (RN-05)', () => {
     s.fixedExpenses = [{ id: 'f', name: 'Renta', amountCents: 600000, categoryId: 'vivienda', frequency: 'monthly', anchorDate: '2026-01-01' }];
     const b = computeBudget(s, MARCH, '2026-03-05');
     expect(b.buckets[0].allocatedCents).toBe(500000);
-    expect(b.warnings[0]).toContain('Fijos no alcanza');
+    expect(b.warnings[0]).toContain('no alcanza para pagarlos');
   });
   it('al desactivar Ahorro, su % pasa a Libre', () => {
     const s = base(1000000);
@@ -121,11 +122,11 @@ describe('Fijos capturado en pesos', () => {
     s.fixedExpenses = [renta];
     const b = computeBudget(s, MARCH, '2026-03-05');
     expect(b.buckets[0].allocatedCents).toBe(1200000);
-    expect(b.warnings[0]).toBe('Tus compromisos fijos ($12,000.00) superan lo que asignaste a Fijos ($10,000.00). Se recortó de: Libre.');
+    expect(b.warnings[0]).toBe('Tus pagos fijos ($12,000.00) son más que lo que apartaste para ellos ($10,000.00). Lo tomé de: Para gastar.');
   });
   it('si las cubetas piden más que el ingreso, lo avisa en %', () => {
     const b = computeBudget(withFixedAmount(base(1000000), 900000), MARCH, '2026-03-05');
-    expect(b.warnings[0]).toBe('Tus cubetas piden 110% de tu ingreso del periodo.');
+    expect(b.warnings[0]).toBe('Tus apartados piden 110% de lo que ganas este mes.');
   });
 });
 
@@ -149,5 +150,16 @@ describe('helpers de cubetas en pesos o %', () => {
     expect(withBucketAmount(fixed, 2000000, 1000000).pct).toBe(100);
     expect(withBucketAmount(fixed, -5, 0)).toEqual({ ...fixed, amountCents: 0, pct: 50 });
     expect(withBucketPct({ ...fixed, amountCents: 1 }, 40)).toEqual({ ...fixed, pct: 40 });
+  });
+});
+
+describe('FM-37 lenguaje sencillo', () => {
+  it('Fijos guardado con el nombre viejo se muestra como "Pagos fijos"; los demás no cambian', () => {
+    expect(bucketLabel('fixed', 'Fijos')).toBe('Pagos fijos');
+    expect(bucketLabel('fixed', 'Renta y servicios')).toBe('Renta y servicios');
+    expect(bucketLabel('savings', 'Fijos')).toBe('Fijos');
+  });
+  it('el periodo se dice con palabras de todos los días', () => {
+    expect([thisPeriod('weekly'), thisPeriod('semimonthly'), thisPeriod('monthly')]).toEqual(['esta semana', 'esta quincena', 'este mes']);
   });
 });

@@ -4,9 +4,12 @@ import { periodIncome } from './income';
 import { cardCommitments } from './links';
 import { formatMXN, sum } from './money';
 import { allFixedExpenses } from './msi';
-import { shiftPeriod } from './period';
+import { shiftPeriod, thisPeriod } from './period';
 import { bucketSpending } from './spending';
 import type { BucketConfig, BucketKey, DateRange, FinanceState, ISODate } from './types';
+
+/** Nombre del apartado que recibe lo que sobra (antes "Libre"). */
+export const FREE_LABEL = 'Para gastar';
 
 export interface BucketAllocation {
   key: BucketKey | 'free';
@@ -196,7 +199,9 @@ export function computeBudget(state: FinanceState, range: DateRange, today: ISOD
   const demand = bucketsDemand(active, income);
   if (demand.over) {
     const byAmount = active.some((b) => b.amountCents !== undefined);
-    warnings.push(byAmount ? `Tus cubetas piden ${Math.round(demand.pct)}% de tu ingreso del periodo.` : 'Los porcentajes de tus cubetas suman más de 100%.');
+    warnings.push(
+      byAmount ? `Tus apartados piden ${Math.round(demand.pct)}% de lo que ganas ${thisPeriod(state.settings.period)}.` : 'Tus apartados suman más de 100% de lo que ganas.',
+    );
   }
 
   const carryIn = fixedCarryIn(state, range);
@@ -211,7 +216,7 @@ export function computeBudget(state: FinanceState, range: DateRange, today: ISOD
   const carryOverCents = carryOver(state, range);
   const free: BucketAllocation = {
     key: 'free',
-    label: 'Libre',
+    label: FREE_LABEL,
     pct: income > 0 ? (remaining / income) * 100 : 0,
     targetCents: remaining + carryOverCents,
     allocatedCents: remaining + carryOverCents,
@@ -221,7 +226,7 @@ export function computeBudget(state: FinanceState, range: DateRange, today: ISOD
   };
 
   warnings.push(...budgetWarnings(state, buckets, commitments, income));
-  if (flow.over > 0) warnings.push(`Fijos gastó ${formatMXN(flow.over)} más de lo apartado; se descuenta de Libre.`);
+  if (flow.over > 0) warnings.push(`Tus pagos fijos costaron ${formatMXN(flow.over)} más de lo que apartaste; lo tomé de “${FREE_LABEL}”.`);
   return {
     range,
     incomeCents: income,
@@ -252,11 +257,12 @@ function budgetWarnings(state: FinanceState, buckets: BucketAllocation[], commit
   if (fixed && fixedCfg && commitments > fixedTarget) {
     // Fijos no se recorta a sí mismo: se nombran las otras cubetas que cedieron.
     const others = cut.filter((b) => b.key !== 'fixed');
-    const where = others.length ? others.map((b) => b.label).join(', ') : 'Libre';
-    const verb = state.budget.fixedCoversCommitments ? `Se recortó de: ${where}.` : 'Fijos no alcanza a cubrirlos.';
-    const assigned = fixedCfg.amountCents !== undefined ? `lo que asignaste a Fijos (${formatMXN(fixedTarget)})` : `el ${fixed.pct}% de Fijos (${formatMXN(fixedTarget)})`;
-    out.push(`Tus compromisos fijos (${formatMXN(commitments)}) superan ${assigned}. ${verb}`);
+    const where = others.length ? others.map((b) => b.label).join(', ') : FREE_LABEL;
+    const verb = state.budget.fixedCoversCommitments ? `Lo tomé de: ${where}.` : 'Lo que apartaste no alcanza para pagarlos.';
+    const assigned =
+      fixedCfg.amountCents !== undefined ? `lo que apartaste para ellos (${formatMXN(fixedTarget)})` : `el ${fixed.pct}% que apartaste para ellos (${formatMXN(fixedTarget)})`;
+    out.push(`Tus pagos fijos (${formatMXN(commitments)}) son más que ${assigned}. ${verb}`);
   }
-  for (const b of cut) out.push(`A "${b.label}" le faltan ${formatMXN(b.shortfallCents)} en este periodo.`);
+  for (const b of cut) out.push(`A “${b.label}” le faltan ${formatMXN(b.shortfallCents)} ${thisPeriod(state.settings.period)}.`);
   return out;
 }

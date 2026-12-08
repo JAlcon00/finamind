@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { cardLookFromInput, lastCutoffOn, nextDesignKey, parseMXN, parseRatePct, todayISO } from '@/domain';
 import { useFinance } from '@/state/finance-store';
@@ -51,26 +51,31 @@ export function CardForm({ onSaved }: { onSaved?: () => void }) {
   return (
     <SubForm title="Agregar tarjeta de crédito">
       <CardLookFields previewId="nueva-tarjeta" kind="credit" value={look} onChange={setLook} />
-      <Field label="Límite de crédito">
+      <Field label="¿Cuánto te presta la tarjeta?" hint="Tu límite de crédito: lo máximo que puedes gastar con ella.">
         <MoneyField value={limit} onChange={setLimit} accessibilityLabel="Límite de crédito" />
       </Field>
-      <Field label="Saldo por pagar del último estado de cuenta">
-        <MoneyField value={balance} onChange={setBalance} accessibilityLabel="Saldo por pagar" />
+      <Field label="¿Cuánto debes hoy?" hint="Viene en tu último estado de cuenta (el resumen que te manda el banco cada mes) como «pago para no generar intereses».">
+        <MoneyField value={balance} onChange={setBalance} accessibilityLabel="Cuánto debes" />
       </Field>
-      <Field label="Pago mínimo del estado de cuenta" hint="Opcional. Viene en tu estado de cuenta.">
+      <Field label="Pago mínimo" hint="Opcional. Lo menos que puedes pagar para que no te multen. Ojo: lo que no pagues te cobra intereses.">
         <MoneyField value={minPayment} onChange={setMinPayment} accessibilityLabel="Pago mínimo" />
       </Field>
-      <Field label="Tasa de interés anual" hint="Opcional, sin IVA (p. ej. 65.5). Viene en tu estado de cuenta; sirve para calcular cuánto te cuestan los intereses.">
+      <Field
+        label="¿Cuánto interés te cobra al año?"
+        hint="Opcional. Búscalo en tu estado de cuenta como «tasa de interés anual» (p. ej. 65.5). Con él te digo cuánto te cuesta deber.">
         <TextField label="Tasa de interés anual en porcentaje" value={rate} onChangeText={setRate} keyboardType="decimal-pad" placeholder="%" />
       </Field>
       <View className="flex-row justify-between">
         <Field label="Día de corte">
           <Stepper value={cutoffDay} onChange={setCutoffDay} min={1} max={31} label="Día de corte" />
         </Field>
-        <Field label="Día límite de pago">
-          <Stepper value={paymentDay} onChange={setPaymentDay} min={1} max={31} label="Día límite de pago" />
+        <Field label="Último día para pagar">
+          <Stepper value={paymentDay} onChange={setPaymentDay} min={1} max={31} label="Último día para pagar" />
         </Field>
       </View>
+      <Text className="text-[13px] text-ink2 dark:text-ink2-dark">
+        Día de corte: el día que el banco cierra tus compras del mes y te manda la cuenta. Último día para pagar: si pagas todo antes, no te cobran intereses.
+      </Text>
       <PrimaryButton label="Guardar tarjeta" tone="plain" onPress={add} disabled={!valid} />
     </SubForm>
   );

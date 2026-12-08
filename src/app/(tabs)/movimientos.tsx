@@ -10,7 +10,20 @@ import { AddMovementButton } from '@/components/add-button';
 import { Chips, Segmented } from '@/components/form';
 import { EmptyState, Reveal, Screen } from '@/components/screen';
 import { StatementCard } from '@/components/statement-card';
-import { addMonths, filterMovements, formatDate, formatMXN, groupByDay, monthStatement, todayISO, ymOf, type FinanceState, type MovementFilter, type Transaction } from '@/domain';
+import {
+  addMonths,
+  filterMovements,
+  formatDate,
+  formatMXN,
+  FREE_LABEL,
+  groupByDay,
+  monthStatement,
+  todayISO,
+  ymOf,
+  type FinanceState,
+  type MovementFilter,
+  type Transaction,
+} from '@/domain';
 import { useFinance } from '@/state/finance-store';
 import { haptic } from '@/services/haptics';
 import { useToast } from '@/state/toast-store';
@@ -24,13 +37,13 @@ const KINDS: { value: FilterKind; label: string }[] = [
   { value: 'all', label: 'Todo' },
   { value: 'category', label: 'Categoría' },
   { value: 'account', label: 'Cuenta' },
-  { value: 'bucket', label: 'Cubeta' },
+  { value: 'bucket', label: 'Apartado' },
   { value: 'card', label: 'Tarjeta' },
 ];
 
 const BUCKETS = [
-  { value: 'fixed', label: 'Fijos' },
-  { value: 'free', label: 'Libre' },
+  { value: 'fixed', label: 'Pagos fijos' },
+  { value: 'free', label: FREE_LABEL },
   { value: 'savings', label: 'Ahorro' },
 ];
 

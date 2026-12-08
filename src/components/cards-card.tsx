@@ -8,9 +8,9 @@ import { Card, CardTitle } from './screen';
 
 const STATE_TEXT: Record<CardState, { label: string; className: string }> = {
   paid: { label: 'Pagada', className: 'text-positive dark:text-positive-dark' },
-  ok: { label: 'Al corriente', className: 'text-ink2 dark:text-ink2-dark' },
+  ok: { label: 'Al día', className: 'text-ink2 dark:text-ink2-dark' },
   soon: { label: 'Paga pronto', className: 'text-warning dark:text-warning-dark' },
-  overdue: { label: 'Vencida', className: 'text-danger dark:text-danger-dark' },
+  overdue: { label: 'Se pasó la fecha', className: 'text-danger dark:text-danger-dark' },
 };
 
 /** RF-41: cuenta regresiva a corte y fecha límite, saldo por pagar y uso de línea. */
@@ -41,10 +41,10 @@ export function CardsCard({ state, today, limit }: { state: FinanceState; today:
                 <Text className={`text-sm font-semibold ${st.className}`}>{st.label}</Text>
               </View>
               <Text className="text-sm text-ink2 dark:text-ink2-dark">
-                {s.pendingToPayCents > 0 ? `Paga ${formatMXN(s.pendingToPayCents)} antes del ${formatDate(s.paymentDue)} (${s.daysToPayment} días)` : 'Sin saldo por pagar'}
+                {s.pendingToPayCents > 0 ? `Paga ${formatMXN(s.pendingToPayCents)} antes del ${formatDate(s.paymentDue)} (${s.daysToPayment} días)` : 'No debes nada'}
               </Text>
               <Text className="text-xs text-ink2 dark:text-ink2-dark">
-                Corte en {s.daysToCutoff} días · uso de línea {Math.round(s.utilization * 100)}%
+                Cierra en {s.daysToCutoff} días · llevas usado {Math.round(s.utilization * 100)}% de lo que te prestan
               </Text>
             </Pressable>
           );

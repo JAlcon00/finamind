@@ -28,5 +28,5 @@ export function pendingPeriodClose(state: FinanceState, today: ISODate): Pending
 
 /** RN-12: mandar el sobrante a Ahorro es una aportación con fecha del último día del periodo. */
 export function closeToSavingsTx(pending: PendingClose, goalId?: string): Omit<Transaction, 'id'> {
-  return { date: pending.range.end, type: 'saving', amountCents: pending.leftoverCents, goalId, description: 'Sobrante de Libre' };
+  return { date: pending.range.end, type: 'saving', amountCents: pending.leftoverCents, goalId, description: 'Lo que te sobró' };
 }

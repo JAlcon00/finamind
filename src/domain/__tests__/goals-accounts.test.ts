@@ -43,7 +43,10 @@ describe('FM-12 metas (RN-10)', () => {
     expect(crossedLevel(0.6, 1)).toBe(4);
   });
   it('avisa si las aportaciones sugeridas no caben en Ahorro', () => {
-    const s = stateWith({ settings: MONTHLY, goals: [goal({ targetCents: 1200000, deadline: '2027-05-01' }), goal({ id: 'h', targetCents: 500000, deadline: '2027-01-01' }), goal({ id: 'k' })] });
+    const s = stateWith({
+      settings: MONTHLY,
+      goals: [goal({ targetCents: 1200000, deadline: '2027-05-01' }), goal({ id: 'h', targetCents: 500000, deadline: '2027-01-01' }), goal({ id: 'k' })],
+    });
     expect(goalsFitInSavings(s, 600000, '2026-12-07')).toEqual({ neededCents: 240000 + 500000, availableCents: 600000, missingCents: 140000 });
     expect(goalsFitInSavings(s, 900000, '2026-12-07').missingCents).toBe(0);
   });
@@ -76,7 +79,7 @@ describe('FM-17 retiro de meta (RN-11)', () => {
   it('retirar $5,000 del fondo baja el avance y ofrece recalcular la aportación', () => {
     const r = withdrawalImpact(s, s.goals[0], 500000, '2026-12-07');
     expect(r).toEqual({ keepCents: 1000000, recalculatedCents: 1125000, pctBefore: 2000000 / 6000000, pctAfter: 1500000 / 6000000 });
-    expect(WITHDRAWAL_WARNING).toBe('Retirar de tu meta es bajo tu responsabilidad y retrasa tu objetivo');
+    expect(WITHDRAWAL_WARNING).toBe('Sacar dinero de tu meta es tu decisión, pero tardarás más en lograrla');
     expect(maxWithdrawal(s, s.goals[0])).toBe(2000000);
   });
   it('si decide mantener, la aportación fija se respeta mientras falte dinero', () => {

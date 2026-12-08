@@ -39,8 +39,11 @@ export function FixedStep({ next }: StepProps) {
   };
 
   return (
-    <FormScreen footer={<PrimaryButton label={own.length ? 'Continuar' : 'No tengo gastos fijos'} onPress={next} />}>
-      <StepIntro title="Tus gastos fijos" detail="Renta, luz, internet, seguros… Si se pagan cada 2 meses o una vez al año, aparto la parte que toca en cada periodo." />
+    <FormScreen footer={<PrimaryButton label={own.length ? 'Continuar' : 'No tengo pagos fijos'} onPress={next} />}>
+      <StepIntro
+        title="Tus pagos fijos"
+        detail="Lo que pagas siempre: renta, luz, internet, seguros… Si algo se paga cada 2 meses o una vez al año, voy guardando un poquito cada vez para que no te agarre desprevenido."
+      />
       <AddedList
         items={own.map((f) => ({
           id: f.id,
@@ -49,9 +52,9 @@ export function FixedStep({ next }: StepProps) {
         }))}
         onRemove={(id) => mutate((r) => r.deleteFixedExpense(id))}
       />
-      <SubForm title="Agregar gasto fijo">
+      <SubForm title="Agregar pago fijo">
         <Field label="Nombre">
-          <TextField value={name} onChangeText={setName} placeholder="Renta" label="Nombre del gasto fijo" />
+          <TextField value={name} onChangeText={setName} placeholder="Renta" label="Nombre del pago fijo" />
         </Field>
         <MoneyField value={amount} onChange={setAmount} accessibilityLabel="Monto de cada pago" />
         <Chips options={FREQS} value={frequency} onChange={setFrequency} />
@@ -62,11 +65,11 @@ export function FixedStep({ next }: StepProps) {
           <DateField value={anchorDate} onChange={setAnchorDate} />
         </Field>
         {cards.length ? (
-          <Field label="¿Cómo lo pagas?" hint="Si lo pagas con tarjeta de crédito, se aparta en su categoría y no se vuelve a contar en el pago de la tarjeta.">
+          <Field label="¿Cómo lo pagas?" hint="Si lo pagas con tarjeta de crédito, lo cuento una sola vez: no se suma otra vez cuando pagues la tarjeta.">
             <Chips options={[{ value: NO_CARD, label: 'Débito o efectivo' }, ...cards.map((c) => ({ value: c.id, label: c.name }))]} value={cardId} onChange={setCardId} />
           </Field>
         ) : null}
-        <PrimaryButton label="Agregar gasto fijo" tone="plain" onPress={add} disabled={!cents || !name.trim()} />
+        <PrimaryButton label="Agregar pago fijo" tone="plain" onPress={add} disabled={!cents || !name.trim()} />
       </SubForm>
     </FormScreen>
   );

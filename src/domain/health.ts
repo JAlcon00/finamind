@@ -59,18 +59,18 @@ export interface HealthResult {
 /** Ahorro: lo aportado contra lo esperado a esta altura del periodo. */
 export function savingsScore(b: BudgetResult, elapsed: number): [number, string] {
   const sav = b.buckets.find((x) => x.key === 'savings');
-  if (!sav) return [0, 'Ahorro está desactivado.'];
+  if (!sav) return [0, 'Apagaste el apartado de Ahorro.'];
   const expected = sav.allocatedCents * elapsed;
-  if (expected <= 0) return [sav.targetCents > 0 ? 0 : 1, sav.targetCents > 0 ? 'No alcanza para ahorrar este periodo.' : 'Sin ahorro programado aún.'];
-  return [clamp01(sav.spentCents / expected), `Llevas ${formatMXN(sav.spentCents)} de ${formatMXN(sav.allocatedCents)}.`];
+  if (expected <= 0) return [sav.targetCents > 0 ? 0 : 1, sav.targetCents > 0 ? 'Esta vez no alcanza para ahorrar.' : 'Aún no apartas nada para ahorrar.'];
+  return [clamp01(sav.spentCents / expected), `Ahorro: llevas ${formatMXN(sav.spentCents)} de ${formatMXN(sav.allocatedCents)}.`];
 }
 
 /** Libre: usar más rápido de lo que avanza el periodo baja la calificación; pasarse de 100% la hunde. */
 export function freeScore(b: BudgetResult, elapsed: number): [number, string] {
   const { allocatedCents, spentCents } = b.free;
-  if (allocatedCents <= 0) return [0, 'Fijos y ahorro consumen todo tu ingreso.'];
+  if (allocatedCents <= 0) return [0, 'Tus pagos fijos y tu ahorro se llevan todo lo que ganas: no queda nada para gastar.'];
   const used = spentCents / allocatedCents;
-  const reason = `Usado ${Math.round(used * 100)}% (${formatMXN(spentCents)} de ${formatMXN(allocatedCents)}).`;
+  const reason = `Para gastar: ya usaste ${Math.round(used * 100)}% (${formatMXN(spentCents)} de ${formatMXN(allocatedCents)}).`;
   if (used <= elapsed) return [1, reason];
   if (used <= 1) return [1 - (0.5 * (used - elapsed)) / Math.max(1 - elapsed, 1e-6), reason];
   return [clamp01(0.5 - (used - 1)), reason];
@@ -78,10 +78,10 @@ export function freeScore(b: BudgetResult, elapsed: number): [number, string] {
 
 /** Fijos: proporción del ingreso comprometida contra el % elegido. */
 export function fixedScore(b: BudgetResult, fixedPct: number): [number, string] {
-  if (b.incomeCents <= 0) return [0, 'Sin ingreso registrado en el periodo.'];
+  if (b.incomeCents <= 0) return [0, 'Aún no registras lo que ganas.'];
   const r = b.fixedCommitmentsCents / b.incomeCents;
   const t = fixedPct / 100;
-  const reason = `Comprometen ${Math.round(r * 100)}% de tu ingreso (meta ${fixedPct}%).`;
+  const reason = `Tus pagos fijos se llevan ${Math.round(r * 100)}% de lo que ganas (lo ideal: ${fixedPct}% o menos).`;
   if (r <= t) return [1, reason];
   return [clamp01(1 - (r - t) / Math.max(1 - t, 1e-6)), reason];
 }
@@ -94,15 +94,15 @@ function oneCardScore(s: CardStatus): number {
 
 /** Tarjetas: pago vencido = 0; uso de línea arriba de 30% baja la calificación. */
 export function cardsScore(statuses: CardStatus[]): [number, string] {
-  if (!statuses.length) return [1, 'Sin tarjetas registradas.'];
+  if (!statuses.length) return [1, 'No tienes tarjetas de crédito registradas.'];
   const avg = statuses.reduce((a, s) => a + oneCardScore(s), 0) / statuses.length;
   const overdue = statuses.filter((s) => s.state === 'overdue').map((s) => s.card.name);
-  return [avg, overdue.length ? `Pago vencido: ${overdue.join(', ')}.` : 'Tarjetas al corriente.'];
+  return [avg, overdue.length ? `Se te pasó el pago de: ${overdue.join(', ')}.` : 'Tus tarjetas van al día.'];
 }
 
 /** Flujo: gastar hasta 80% del ingreso = 1; 100% o más = 0. */
 export function flowScore(expenseCents: number, incomeCents: number): [number, string] {
-  if (incomeCents <= 0) return [expenseCents > 0 ? 0 : 1, expenseCents > 0 ? 'Gastas sin ingreso registrado.' : 'Sin movimientos.'];
+  if (incomeCents <= 0) return [expenseCents > 0 ? 0 : 1, expenseCents > 0 ? 'Registraste gastos pero no lo que ganas.' : 'Aún no registras nada.'];
   const ratio = expenseCents / incomeCents;
   return [clamp01((1 - ratio) / 0.2), `Gastas ${Math.round(ratio * 100)}% de lo que ganas.`];
 }
@@ -130,7 +130,7 @@ export function healthScore(state: FinanceState, range: DateRange, today: ISODat
   const caps: string[] = [];
   if (statuses.some((s) => s.state === 'overdue')) {
     score = Math.min(score, CAP_OVERDUE_CARD);
-    caps.push('Tienes un pago de tarjeta vencido.');
+    caps.push('Se te pasó el pago de una tarjeta.');
   }
   if (totals.expenseCents > income) {
     score = Math.min(score, CAP_SPENDING_OVER_INCOME);

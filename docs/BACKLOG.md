@@ -312,6 +312,14 @@ Formato Dado / Cuando / Entonces. Cada historia también cumple la Definición d
 - Aceptar el plan ya no reduce el disponible al volver a abrirlo.
 - Calendario y recordatorios: un gasto fijo cargado a tarjeta aparece como "Cargo automático" (no "Gasto fijo hoy") y los pagos del plan no se repiten junto a la fecha límite.
 
+**FM-37 Lenguaje sencillo para gente que no sabe de finanzas** (RNF-06, RNF-07; pedido del 8/12/2026)
+
+- Ningún texto visible dice cubeta, Libre, Fijos, periodo, semáforo, estado de resultados, aportación, MSI, uso de línea, liquidar, ingreso proyectado ni transferencia. Diccionario y reglas en `docs/LENGUAJE.md`.
+- Dado un presupuesto semanal, cuando un aviso habla del periodo, entonces dice "esta semana" (quincenal: "esta quincena"; mensual: "este mes").
+- Dado un usuario que ya tenía el apartado "Fijos", cuando abre la app, entonces lo ve como "Pagos fijos" sin perder datos.
+- Día de corte, pago mínimo, estado de cuenta y tasa de interés se quedan (vienen en los papeles del banco) pero siempre con su explicación al lado.
+- Ajustes › Ayuda › "¿Qué significa?" explica 18 palabras con ejemplos en pesos.
+
 ## 6. Definición de Listo (para empezar una historia)
 
 - Tiene RF y RN enlazados, criterios de aceptación y CC estimada.

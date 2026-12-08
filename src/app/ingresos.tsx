@@ -30,7 +30,7 @@ export default function IncomesScreen() {
       <Text className="px-1 text-sm text-ink2 dark:text-ink2-dark">
         Elige dónde te depositan cada ingreso. Las tarjetas de crédito no aparecen: un ingreso solo llega a efectivo, débito o banco.
       </Text>
-      {incomes.length === 0 ? <Text className="px-1 text-base text-ink dark:text-ink-dark">Aún no tienes ingresos fijos.</Text> : null}
+      {incomes.length === 0 ? <Text className="px-1 text-base text-ink dark:text-ink-dark">Aún no anotas tu sueldo ni otros pagos que llegan siempre.</Text> : null}
       {incomes.map((i) => (
         <Card key={i.id} className="gap-2">
           <View>

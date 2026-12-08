@@ -38,12 +38,12 @@ export default function NewGoalScreen() {
       </Field>
       <Field
         label="¿Cuánto llevas ahorrado?"
-        hint="Opcional: lo que ya tienes guardado aparte para esta meta. Si ese dinero está en una de tus cuentas, regístralo como aportación desde esa cuenta para no contarlo dos veces.">
+        hint="Opcional: lo que ya tienes guardado aparte para esta meta. Si ese dinero está en una de tus cuentas, mejor regístralo como dinero guardado desde esa cuenta, para no contarlo dos veces.">
         <MoneyField value={initial} onChange={setInitial} accessibilityLabel="Monto inicial" />
       </Field>
-      <Field label="Fecha límite">
+      <Field label="¿Para cuándo?">
         <View className="flex-row items-center justify-between rounded-xl bg-card px-4 py-2 dark:bg-card-dark">
-          <Switch value={hasDeadline} onValueChange={setHasDeadline} accessibilityLabel="Tiene fecha límite" />
+          <Switch value={hasDeadline} onValueChange={setHasDeadline} accessibilityLabel="Tiene fecha" />
         </View>
         {hasDeadline ? <DateField value={deadline} onChange={setDeadline} minimumDate={addDays(todayISO(), 1)} /> : null}
       </Field>

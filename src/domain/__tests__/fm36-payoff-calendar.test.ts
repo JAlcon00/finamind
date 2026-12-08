@@ -130,7 +130,7 @@ describe('FM-36 calendario sin duplicados', () => {
     expect(ev.map((e) => [e.date, e.kind, e.title])).toEqual([
       ['2026-12-05', 'card_charge', 'Gym · Oro'],
       ['2026-12-05', 'card_charge', 'Recargas · tu tarjeta'],
-      ['2026-12-10', 'card_due', 'Fecha límite Oro'],
+      ['2026-12-10', 'card_due', 'Último día para pagar Oro'],
       ['2026-12-12', 'fixed', 'Luz'],
     ]);
   });

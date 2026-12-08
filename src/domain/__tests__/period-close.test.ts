@@ -37,7 +37,7 @@ describe('FM-16 cierre de periodo (RF-33, RN-12)', () => {
       type: 'saving',
       amountCents: 150000,
       goalId: 'g',
-      description: 'Sobrante de Libre',
+      description: 'Lo que te sobró',
     });
   });
   it('a Libre: se suma al Libre del siguiente periodo', () => {

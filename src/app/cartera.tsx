@@ -17,7 +17,7 @@ export default function WalletScreen() {
     return {
       ...c,
       kind: 'credit',
-      detail: s.pendingToPayCents > 0 ? `${formatMXN(s.pendingToPayCents)} por pagar` : 'Sin saldo por pagar',
+      detail: s.pendingToPayCents > 0 ? `${formatMXN(s.pendingToPayCents)} por pagar` : 'No debes nada',
       accessibilityHint: 'Abre el detalle y el pago de la tarjeta',
       onPress: () => router.push({ pathname: '/tarjeta/[id]', params: { id: c.id } }),
     };

@@ -15,13 +15,13 @@ export function BucketBars({ budget }: { budget: BudgetResult }) {
   const rows = [...budget.buckets, budget.free];
   return (
     <Card>
-      <CardTitle>Reparto del periodo · {formatMXN(budget.incomeCents)}</CardTitle>
+      <CardTitle>Tus apartados · {formatMXN(budget.incomeCents)}</CardTitle>
       <View className="gap-3">
         {rows.map((b) => {
           const ratio = b.allocatedCents > 0 ? b.spentCents / b.allocatedCents : b.spentCents > 0 ? 1 : 0;
           const over = ratio > 1;
           return (
-            <View key={b.key} accessible accessibilityLabel={`${b.label}: usado ${formatMXN(b.spentCents)} de ${formatMXN(b.allocatedCents)}${over ? ', excedido' : ''}`}>
+            <View key={b.key} accessible accessibilityLabel={`${b.label}: usaste ${formatMXN(b.spentCents)} de ${formatMXN(b.allocatedCents)}${over ? ', te pasaste' : ''}`}>
               <View className="mb-1 flex-row justify-between">
                 <Text className="text-sm font-medium text-ink dark:text-ink-dark">
                   {b.label} <Text className="text-xs text-ink2 dark:text-ink2-dark">{Math.round(b.pct)}%</Text>
@@ -34,9 +34,7 @@ export function BucketBars({ budget }: { budget: BudgetResult }) {
                 </View>
               </View>
               <ProgressBar ratio={ratio} colors={bucketGradient(b.key, over, dark)} />
-              {b.carryInCents > 0 ? (
-                <Text className="mt-1 text-xs text-ink2 dark:text-ink2-dark">Incluye {formatMXN(b.carryInCents)} apartados en periodos anteriores.</Text>
-              ) : null}
+              {b.carryInCents > 0 ? <Text className="mt-1 text-xs text-ink2 dark:text-ink2-dark">Incluye {formatMXN(b.carryInCents)} que ya habías apartado antes.</Text> : null}
             </View>
           );
         })}

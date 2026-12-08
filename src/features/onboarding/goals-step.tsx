@@ -39,13 +39,13 @@ export function GoalsStep({ finish }: { finish: () => void }) {
         <Field label="Nombre">
           <TextField value={name} onChangeText={setName} placeholder="Fondo de emergencia" label="Nombre de la meta" />
         </Field>
-        <Field label="Objetivo">
+        <Field label="¿Cuánto quieres juntar?">
           <MoneyField value={target} onChange={setTarget} accessibilityLabel="Objetivo" />
         </Field>
-        <Field label="Ya ahorrado" hint="Solo lo que tienes guardado aparte, no lo que ya pusiste en el saldo de una cuenta.">
+        <Field label="¿Cuánto llevas?" hint="Solo lo que tienes guardado aparte, no lo que ya anotaste en una de tus cuentas.">
           <MoneyField value={initial} onChange={setInitial} accessibilityLabel="Ya ahorrado" />
         </Field>
-        <Field label="Fecha límite">
+        <Field label="¿Para cuándo?">
           <DateField value={deadline} onChange={setDeadline} minimumDate={addDays(todayISO(), 1)} />
         </Field>
         <PrimaryButton label="Agregar meta" tone="plain" onPress={add} disabled={!valid} />

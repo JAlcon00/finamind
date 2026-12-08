@@ -42,7 +42,7 @@ export function IncomesStep({ next }: StepProps) {
 
   return (
     <FormScreen footer={<PrimaryButton label="Continuar" onPress={next} disabled={incomes.length === 0} />}>
-      <StepIntro title="Tus ingresos fijos" detail="Sueldo y otros pagos que llegan siempre. Aguinaldo, PTU y extras los registras cuando lleguen." />
+      <StepIntro title="¿Cuánto te pagan?" detail="Tu sueldo y otros pagos que llegan siempre. El aguinaldo, las utilidades y otros extras los anotas cuando lleguen." />
       <AddedList
         items={incomes.map((i) => ({ id: i.id, title: i.name, detail: `${formatMXN(i.amountCents)} ${FREQ_LABEL[i.frequency] ?? ''}` }))}
         onRemove={(id) => mutate((r) => r.deleteIncome(id))}
@@ -57,7 +57,7 @@ export function IncomesStep({ next }: StepProps) {
           <DateField value={startDate} onChange={setStartDate} />
         </Field>
         {accounts.length ? (
-          <Field label="¿Dónde te lo depositan?" hint="Al registrar el pago, el saldo de esa cuenta sube.">
+          <Field label="¿Dónde te lo depositan?" hint="Cuando anotes el pago, sube lo que tienes en esa cuenta.">
             <AccountChips accounts={accounts} value={accountId} onChange={setAccountId} noneLabel="Después" />
           </Field>
         ) : null}
