@@ -6,6 +6,7 @@ import m0001 from './0001_msi_plans.sql';
 import m0002 from './0002_goal_contribution.sql';
 import m0003 from './0003_category_bucket.sql';
 import m0004 from './0004_card_look.sql';
+import m0005 from './0005_bucket_amount.sql';
 
   export default {
     journal,
@@ -14,7 +15,8 @@ import m0004 from './0004_card_look.sql';
 m0001,
 m0002,
 m0003,
-m0004
+m0004,
+m0005
     }
   }
   

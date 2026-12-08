@@ -36,6 +36,13 @@
       "when": 1796697186322,
       "tag": "0004_card_look",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1796698045768,
+      "tag": "0005_bucket_amount",
+      "breakpoints": true
     }
   ]
 }

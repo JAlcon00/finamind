@@ -6,15 +6,28 @@ import { Alert, Pressable, Switch, Text, View } from 'react-native';
 import { Chips, Field, FormScreen, PrimaryButton, Segmented, TextField } from '@/components/form';
 import { Card, CardTitle } from '@/components/screen';
 import { SortableList } from '@/components/sortable-list';
-import { bucketKeyFrom, CATEGORY_COLORS, CATEGORY_ICONS, SUGGESTED_BUCKETS, type BucketConfig, type Category, type CategoryKind } from '@/domain';
+import { bucketKeyFrom, bucketsDemand, CATEGORY_COLORS, CATEGORY_ICONS, SUGGESTED_BUCKETS, type BucketConfig, type Category, type CategoryKind } from '@/domain';
+import { FixedBucketFields } from '@/features/budget/fixed-bucket-fields';
 import { Stepper } from '@/features/onboarding/shared';
+import { useCurrentPeriod } from '@/hooks/use-period';
 import { confirm } from '@/services/confirm';
 import { useFinance } from '@/state/finance-store';
 import { usePalette } from '@/theme/use-theme-sync';
 
 const BASE = new Set(['fixed', 'savings']);
 
-function BucketRow({ b, onChange, onRemove }: { b: BucketConfig; onChange: (p: Partial<BucketConfig>) => void; onRemove: () => void }) {
+function BucketRow({
+  b,
+  onChange,
+  onReplace,
+  onRemove,
+}: {
+  b: BucketConfig;
+  onChange: (p: Partial<BucketConfig>) => void;
+  onReplace: (b: BucketConfig) => void;
+  onRemove: () => void;
+}) {
+  const { budget, state } = useCurrentPeriod();
   return (
     <View className="mb-2 gap-2 rounded-2xl bg-canvas p-3 dark:bg-fill-dark">
       <View className="flex-row items-center justify-between">
@@ -26,7 +39,11 @@ function BucketRow({ b, onChange, onRemove }: { b: BucketConfig; onChange: (p: P
         </View>
         {b.key !== 'fixed' ? <Switch value={b.enabled} onValueChange={(enabled) => onChange({ enabled })} accessibilityLabel={`${b.label} activada`} /> : null}
       </View>
-      {b.enabled ? <Stepper value={b.pct} onChange={(pct) => onChange({ pct })} min={0} max={100} step={5} suffix="%" label={`Porcentaje de ${b.label}`} /> : null}
+      {b.key === 'fixed' ? (
+        <FixedBucketFields bucket={b} onChange={onReplace} incomeCents={budget.incomeCents} commitmentsCents={budget.fixedCommitmentsCents} period={state.settings.period} />
+      ) : b.enabled ? (
+        <Stepper value={b.pct} onChange={(pct) => onChange({ pct })} min={0} max={100} step={5} suffix="%" label={`Porcentaje de ${b.label}`} />
+      ) : null}
       {!BASE.has(b.key) ? (
         <Pressable onPress={onRemove} hitSlop={6} accessibilityRole="button" accessibilityLabel={`Quitar cubeta ${b.label}`}>
           <Text className="text-sm text-danger dark:text-danger-dark">Quitar cubeta</Text>
@@ -46,10 +63,13 @@ function BucketsEditor() {
   const mutate = useFinance((f) => f.mutate);
   const [list, setList] = useState(() => renumber([...budget.buckets].sort((a, b) => a.priority - b.priority)));
   const [custom, setCustom] = useState('');
-  const total = list.filter((b) => b.enabled).reduce((a, b) => a + b.pct, 0);
+  const income = useCurrentPeriod().budget.incomeCents;
+  const demand = bucketsDemand(list, income);
+  const total = Math.round(demand.pct);
   const missing = SUGGESTED_BUCKETS.filter((s) => !list.some((b) => b.key === s.key));
 
   const change = (key: string, p: Partial<BucketConfig>) => setList((l) => l.map((b) => (b.key === key ? { ...b, ...p } : b)));
+  const replace = (next: BucketConfig) => setList((l) => l.map((b) => (b.key === next.key ? { ...next, priority: b.priority } : b)));
   const reorder = (keys: string[]) => setList((l) => renumber(keys.map((k) => l.find((b) => b.key === k)!).filter(Boolean)));
   const add = (key: string, label: string) =>
     key && setList((l) => (l.some((b) => b.key === key) ? l : renumber([...l, { key, label, pct: 5, priority: l.length + 1, enabled: true }])));
@@ -75,7 +95,7 @@ function BucketsEditor() {
         keyOf={(b) => b.key}
         labelOf={(b) => b.label}
         onReorder={reorder}
-        renderItem={(b) => <BucketRow b={b} onChange={(p) => change(b.key, p)} onRemove={() => remove(b.key)} />}
+        renderItem={(b) => <BucketRow b={b} onChange={(p) => change(b.key, p)} onReplace={replace} onRemove={() => remove(b.key)} />}
       />
       {missing.length ? (
         <Chips options={missing.map((m) => ({ value: m.key, label: `+ ${m.label}` }))} value={undefined} onChange={(k) => add(k, missing.find((m) => m.key === k)!.label)} />
@@ -94,10 +114,10 @@ function BucketsEditor() {
           }}
         />
       </View>
-      {total > 100 ? <Text className="text-sm text-danger dark:text-danger-dark">Los porcentajes suman {total}%: bájalos a 100% o menos.</Text> : null}
+      {demand.over ? <Text className="text-sm text-danger dark:text-danger-dark">Tus cubetas piden {total}% de tu ingreso: bájalas a 100% o menos.</Text> : null}
       <PrimaryButton
         label="Guardar cubetas"
-        disabled={total > 100}
+        disabled={demand.over}
         onPress={async () => {
           const ok = await confirm({ title: '¿Guardar cubetas?', message: 'El reparto nuevo se aplica a tu presupuesto desde ahora.', confirmLabel: 'Guardar' });
           if (!ok) return;

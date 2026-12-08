@@ -1,4 +1,4 @@
-import { cardPaymentsDue, computeBudget, fixedCommitments } from '../budget';
+import { bucketPct, bucketsDemand, bucketTargetCents, cardPaymentsDue, computeBudget, fixedCommitments, withBucketAmount, withBucketPct } from '../budget';
 import { periodOf } from '../period';
 import type { FinanceState } from '../types';
 import { MONTHLY, inc, stateWith } from './helpers';
@@ -100,5 +100,54 @@ describe('FM-05 reparto por prioridades (RN-05)', () => {
     expect(cardPaymentsDue(s, dec, '2026-12-01')).toBe(250000);
     expect(cardPaymentsDue(s, MARCH, '2026-12-01')).toBe(0);
     expect(fixedCommitments(s, dec, '2026-12-01')).toBe(250000);
+  });
+});
+
+describe('Fijos capturado en pesos', () => {
+  const renta = { id: 'f', name: 'Renta', amountCents: 1200000, categoryId: 'vivienda', frequency: 'monthly' as const, anchorDate: '2026-01-01' };
+  const withFixedAmount = (s: FinanceState, amountCents: number) => {
+    s.budget.buckets = s.budget.buckets.map((b) => (b.key === 'fixed' ? { ...b, amountCents } : b));
+    return s;
+  };
+
+  it('Fijos pide su monto y muestra el % equivalente; Libre recibe el resto', () => {
+    const b = computeBudget(withFixedAmount(base(), 1200000), MARCH, '2026-03-05');
+    expect(b.buckets[0]).toMatchObject({ key: 'fixed', targetCents: 1200000, allocatedCents: 1200000, pct: 40 });
+    expect(b.free.allocatedCents).toBe(3000000 - 1200000 - 600000);
+    expect(b.warnings).toEqual([]);
+  });
+  it('si los fijos reales superan lo asignado en pesos, avisa con el monto', () => {
+    const s = withFixedAmount(base(), 1000000);
+    s.fixedExpenses = [renta];
+    const b = computeBudget(s, MARCH, '2026-03-05');
+    expect(b.buckets[0].allocatedCents).toBe(1200000);
+    expect(b.warnings[0]).toBe('Tus compromisos fijos ($12,000.00) superan lo que asignaste a Fijos ($10,000.00). Se recortó de: Libre.');
+  });
+  it('si las cubetas piden más que el ingreso, lo avisa en %', () => {
+    const b = computeBudget(withFixedAmount(base(1000000), 900000), MARCH, '2026-03-05');
+    expect(b.warnings[0]).toBe('Tus cubetas piden 110% de tu ingreso del periodo.');
+  });
+});
+
+describe('helpers de cubetas en pesos o %', () => {
+  const fixed = { key: 'fixed', label: 'Fijos', pct: 50, priority: 1, enabled: true };
+  it('target y % por monto o por porcentaje', () => {
+    expect(bucketTargetCents(fixed, 1000000)).toBe(500000);
+    expect(bucketTargetCents({ ...fixed, amountCents: 300000 }, 1000000)).toBe(300000);
+    expect(bucketPct(fixed, 0)).toBe(50);
+    expect(bucketPct({ ...fixed, amountCents: 300000 }, 1000000)).toBe(30);
+    expect(bucketPct({ ...fixed, amountCents: 300000 }, 0)).toBe(0);
+  });
+  it('demanda total: por % o por pesos, ignorando cubetas apagadas', () => {
+    const savings = { key: 'savings', label: 'Ahorro', pct: 60, priority: 2, enabled: true };
+    expect(bucketsDemand([fixed, savings], 1000000)).toEqual({ pct: 110, over: true });
+    expect(bucketsDemand([fixed, { ...savings, enabled: false }], 1000000)).toEqual({ pct: 50, over: false });
+    expect(bucketsDemand([{ ...fixed, amountCents: 400000 }, savings], 1000000)).toEqual({ pct: 100, over: false });
+  });
+  it('cambiar entre pesos y %', () => {
+    expect(withBucketAmount(fixed, 333300, 1000000)).toEqual({ ...fixed, amountCents: 333300, pct: 33 });
+    expect(withBucketAmount(fixed, 2000000, 1000000).pct).toBe(100);
+    expect(withBucketAmount(fixed, -5, 0)).toEqual({ ...fixed, amountCents: 0, pct: 50 });
+    expect(withBucketPct({ ...fixed, amountCents: 1 }, 40)).toEqual({ ...fixed, pct: 40 });
   });
 });

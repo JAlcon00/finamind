@@ -45,6 +45,38 @@ export function fixedCommitments(state: FinanceState, range: DateRange, today: I
   return fixedReserveForPeriod(allFixedExpenses(state), range, state.settings) + cardPaymentsDue(state, range, today);
 }
 
+/** Lo que pide una cubeta en el periodo: su monto fijo o su % del ingreso. */
+export function bucketTargetCents(b: BucketConfig, incomeCents: number): number {
+  return b.amountCents !== undefined ? b.amountCents : Math.round((incomeCents * b.pct) / 100);
+}
+
+/** % del ingreso que representa una cubeta; si se capturó en pesos, su equivalente. */
+export function bucketPct(b: BucketConfig, incomeCents: number): number {
+  if (b.amountCents === undefined) return b.pct;
+  return incomeCents > 0 ? (b.amountCents / incomeCents) * 100 : 0;
+}
+
+/** Cuánto piden en total las cubetas activas y si rebasa el ingreso. */
+export function bucketsDemand(buckets: BucketConfig[], incomeCents: number): { pct: number; over: boolean } {
+  const active = buckets.filter((b) => b.enabled);
+  const pct = sum(active.map((b) => bucketPct(b, incomeCents)));
+  const byAmount = active.some((b) => b.amountCents !== undefined);
+  return { pct, over: byAmount ? sum(active.map((b) => bucketTargetCents(b, incomeCents))) > incomeCents : pct > 100 };
+}
+
+/** Captura en pesos: guarda el monto y deja el % entero equivalente como respaldo. */
+export function withBucketAmount(b: BucketConfig, amountCents: number, incomeCents: number): BucketConfig {
+  const amount = Math.max(0, Math.round(amountCents));
+  const pct = incomeCents > 0 ? Math.min(100, Math.round((amount / incomeCents) * 100)) : b.pct;
+  return { ...b, amountCents: amount, pct };
+}
+
+/** Captura en %: quita el monto fijo. */
+export function withBucketPct(b: BucketConfig, pct: number): BucketConfig {
+  const { amountCents: _drop, ...rest } = b;
+  return { ...rest, pct };
+}
+
 export function enabledBuckets(buckets: BucketConfig[]): BucketConfig[] {
   return buckets.filter((b) => b.enabled).sort((a, b) => a.priority - b.priority);
 }
@@ -67,16 +99,20 @@ export function computeBudget(state: FinanceState, range: DateRange, today: ISOD
   const active = enabledBuckets(state.budget.buckets);
   const warnings: string[] = [];
 
-  if (sum(active.map((b) => b.pct)) > 100) warnings.push('Los porcentajes de tus cubetas suman más de 100%.');
+  const demand = bucketsDemand(active, income);
+  if (demand.over) {
+    const byAmount = active.some((b) => b.amountCents !== undefined);
+    warnings.push(byAmount ? `Tus cubetas piden ${Math.round(demand.pct)}% de tu ingreso del periodo.` : 'Los porcentajes de tus cubetas suman más de 100%.');
+  }
 
   let remaining = income;
   const buckets = active.map((b): BucketAllocation => {
-    const pctTarget = Math.round((income * b.pct) / 100);
+    const pctTarget = bucketTargetCents(b, income);
     const covers = b.key === 'fixed' && state.budget.fixedCoversCommitments && commitments > pctTarget;
     const targetCents = covers ? commitments : pctTarget;
     const allocatedCents = Math.max(0, Math.min(targetCents, remaining));
     remaining -= allocatedCents;
-    return { key: b.key, label: b.label, pct: b.pct, targetCents, allocatedCents, spentCents: spentOf(b.key, spent), shortfallCents: targetCents - allocatedCents };
+    return { key: b.key, label: b.label, pct: bucketPct(b, income), targetCents, allocatedCents, spentCents: spentOf(b.key, spent), shortfallCents: targetCents - allocatedCents };
   });
 
   const carryOverCents = carryOver(state, range);
@@ -103,12 +139,14 @@ export function carryOver(state: FinanceState, range: DateRange): number {
 function budgetWarnings(state: FinanceState, buckets: BucketAllocation[], commitments: number, income: number): string[] {
   const out: string[] = [];
   const fixed = buckets.find((b) => b.key === 'fixed');
-  const fixedPctTarget = fixed ? Math.round((income * fixed.pct) / 100) : 0;
+  const fixedCfg = state.budget.buckets.find((b) => b.key === 'fixed');
+  const fixedTarget = fixedCfg ? bucketTargetCents(fixedCfg, income) : 0;
   const cut = buckets.filter((b) => b.shortfallCents > 0);
-  if (fixed && commitments > fixedPctTarget) {
+  if (fixed && fixedCfg && commitments > fixedTarget) {
     const where = cut.length ? cut.map((b) => b.label).join(', ') : 'Libre';
     const verb = state.budget.fixedCoversCommitments ? `Se recortó de: ${where}.` : 'Fijos no alcanza a cubrirlos.';
-    out.push(`Tus compromisos fijos (${formatMXN(commitments)}) superan el ${fixed.pct}% de Fijos (${formatMXN(fixedPctTarget)}). ${verb}`);
+    const assigned = fixedCfg.amountCents !== undefined ? `lo que asignaste a Fijos (${formatMXN(fixedTarget)})` : `el ${fixed.pct}% de Fijos (${formatMXN(fixedTarget)})`;
+    out.push(`Tus compromisos fijos (${formatMXN(commitments)}) superan ${assigned}. ${verb}`);
   }
   for (const b of cut) out.push(`A "${b.label}" le faltan ${formatMXN(b.shortfallCents)} en este periodo.`);
   return out;

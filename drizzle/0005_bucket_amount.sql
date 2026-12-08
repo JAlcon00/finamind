@@ -1,0 +1,1 @@
+ALTER TABLE `buckets` ADD `amount_cents` integer;

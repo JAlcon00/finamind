@@ -98,6 +98,7 @@ export const toBucket = (r: Row<typeof s.buckets>): BucketConfig => ({
   key: r.key,
   label: r.label,
   pct: r.pct,
+  amountCents: opt(r.amountCents),
   priority: r.priority,
   enabled: r.enabled,
 });
