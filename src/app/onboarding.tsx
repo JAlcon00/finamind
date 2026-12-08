@@ -41,7 +41,7 @@ export default function OnboardingScreen() {
           </Text>
         </View>
         <View className="h-1.5 overflow-hidden rounded-full bg-fill dark:bg-fill-dark">
-          <View className="h-1.5 rounded-full bg-brand" style={{ width: `${((step + 1) / TOTAL) * 100}%` }} />
+          <View className="h-1.5 rounded-full bg-brand dark:bg-brand-dark" style={{ width: `${((step + 1) / TOTAL) * 100}%` }} />
         </View>
       </View>
       {Step ? <Step next={() => go(step + 1)} /> : <GoalsStep finish={finish} />}

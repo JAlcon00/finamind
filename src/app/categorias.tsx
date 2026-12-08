@@ -17,8 +17,8 @@ function BucketRow({ b, onChange, onRemove }: { b: BucketConfig; onChange: (p: P
     <View className="mb-2 gap-2 rounded-2xl bg-canvas p-3 dark:bg-fill-dark">
       <View className="flex-row items-center justify-between">
         <View className="flex-row items-center gap-2">
-          <View className="h-6 min-w-6 items-center justify-center rounded-full bg-brand px-1.5">
-            <Text className="text-xs font-bold text-on-brand">{b.priority}</Text>
+          <View className="h-6 min-w-6 items-center justify-center rounded-full bg-brand dark:bg-brand-dark px-1.5">
+            <Text className="text-xs font-bold text-on-brand dark:text-on-brand-dark">{b.priority}</Text>
           </View>
           <Text className="text-base font-medium text-ink dark:text-ink-dark">{b.label}</Text>
         </View>
@@ -133,8 +133,8 @@ function NewCategory() {
             accessibilityRole="radio"
             accessibilityState={{ selected: i === icon }}
             accessibilityLabel={`Ícono ${i.split('.')[0]}`}
-            className={`h-10 w-10 items-center justify-center rounded-full ${i === icon ? 'bg-brand' : 'bg-fill dark:bg-fill-dark'}`}>
-            <SymbolView name={i as SFSymbol} tintColor={i === icon ? '#FFFFFF' : colors.text} size={18} />
+            className={`h-10 w-10 items-center justify-center rounded-full ${i === icon ? 'bg-brand dark:bg-brand-dark' : 'bg-fill dark:bg-fill-dark'}`}>
+            <SymbolView name={i as SFSymbol} tintColor={i === icon ? colors.onBrand : colors.text} size={18} />
           </Pressable>
         ))}
       </View>

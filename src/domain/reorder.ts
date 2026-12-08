@@ -1,5 +1,5 @@
 /**
- * Reordenar arrastrando (FM-26). Funciones puras que también corren en el hilo de UI
+ * Reordenar arrastrando (FM-27). Funciones puras que también corren en el hilo de UI
  * (por eso llevan la directiva 'worklet'; en pruebas y en JS normal es solo un string).
  */
 

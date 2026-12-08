@@ -111,7 +111,7 @@ function SortableItem({ id, index, count, gap, drag, ready, label, onCommit, onM
     if (drag.heights.value[id] !== h) drag.heights.set({ ...drag.heights.value, [id]: h });
   };
 
-  // VoiceOver: el arrastre tiene equivalente con acciones "Subir" y "Bajar" (FM-26, RNF-06).
+  // VoiceOver: el arrastre tiene equivalente con acciones "Subir" y "Bajar" (FM-27, RNF-06).
   const actions = [...(index > 0 ? [{ name: 'moveUp', label: 'Subir' }] : []), ...(index < count - 1 ? [{ name: 'moveDown', label: 'Bajar' }] : [])];
 
   return (
@@ -141,7 +141,7 @@ function SortableItem({ id, index, count, gap, drag, ready, label, onCommit, onM
 }
 
 /**
- * Lista que se reordena manteniendo presionada una fila y arrastrándola (FM-26).
+ * Lista que se reordena manteniendo presionada una fila y arrastrándola (FM-27).
  * Las filas se colocan en posición absoluta para que el cambio de orden se anime sin saltos.
  */
 export function SortableList<T>({

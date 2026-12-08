@@ -173,9 +173,9 @@ export function Chips<T extends string>({
             }}
             accessibilityRole="radio"
             accessibilityState={{ selected }}
-            className={`min-h-11 flex-row items-center gap-1.5 rounded-full px-3.5 py-2 ${selected ? 'bg-brand' : 'bg-card dark:bg-card-dark'}`}>
+            className={`min-h-11 flex-row items-center gap-1.5 rounded-full px-3.5 py-2 ${selected ? 'bg-brand dark:bg-brand-dark' : 'bg-card dark:bg-card-dark'}`}>
             {color ? <View className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: color }} /> : null}
-            <Text className={`text-sm ${selected ? 'font-semibold text-on-brand' : 'text-ink dark:text-ink-dark'}`}>{o.label}</Text>
+            <Text className={`text-sm ${selected ? 'font-semibold text-on-brand dark:text-on-brand-dark' : 'text-ink dark:text-ink-dark'}`}>{o.label}</Text>
           </PressableScale>
         );
       })}
@@ -205,8 +205,8 @@ export function DateField({ value, onChange, minimumDate }: { value: ISODate; on
 }
 
 export function PrimaryButton({ label, onPress, disabled, tone = 'brand' }: { label: string; onPress: () => void; disabled?: boolean; tone?: 'brand' | 'danger' | 'plain' }) {
-  const bg = { brand: 'bg-brand', danger: 'bg-danger', plain: 'bg-brand-soft dark:bg-brand-soft-dark' }[tone];
-  const fg = tone === 'plain' ? 'text-brand dark:text-brand-dark' : 'text-on-brand';
+  const bg = { brand: 'bg-brand dark:bg-brand-dark', danger: 'bg-danger', plain: 'bg-brand-soft dark:bg-brand-soft-dark' }[tone];
+  const fg = tone === 'plain' ? 'text-brand dark:text-brand-dark' : 'text-on-brand dark:text-on-brand-dark';
   return (
     <PressableScale
       onPress={onPress}

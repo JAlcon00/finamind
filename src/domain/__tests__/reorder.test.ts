@@ -1,6 +1,6 @@
 import { dropIndex, moveItem, slotTops, stackHeight } from '../reorder';
 
-describe('FM-26 reordenar arrastrando', () => {
+describe('FM-27 reordenar arrastrando', () => {
   it('moveItem mueve hacia abajo, hacia arriba y acota el destino', () => {
     expect(moveItem(['a', 'b', 'c', 'd'], 0, 2)).toEqual(['b', 'c', 'a', 'd']);
     expect(moveItem(['a', 'b', 'c', 'd'], 3, 1)).toEqual(['a', 'd', 'b', 'c']);

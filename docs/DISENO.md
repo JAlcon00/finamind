@@ -1,40 +1,41 @@
-# Sistema de diseño de FinaMind (FM-26)
+# Sistema de diseño de FinaMind (FM-27)
 
 Fuente única de color: `src/theme/tokens.json`. De ahí salen las clases de NativeWind (`tailwind.config.js`) y los valores en JS (`src/theme/colors.ts`). No uses grises ni colores de Tailwind sueltos (`slate-500`, `red-700`…): usa el rol.
 
 ## Roles de color
 
-Cada rol tiene versión clara y oscura: `text-ink dark:text-ink-dark`.
+La identidad es **Emerald Wealth** (docs/IDENTIDAD.md, FM-26). Aquí están sus valores como roles. Cada rol tiene versión clara y oscura: `text-ink dark:text-ink-dark`. Un relleno de marca lleva `bg-brand dark:bg-brand-dark` y su texto `text-on-brand dark:text-on-brand-dark`.
 
-| Rol | Claro | Oscuro | Para qué | Contraste medido |
-|---|---|---|---|---|
-| `canvas` | #F2F2F7 | #000000 | Fondo de pantalla (agrupado iOS) | — |
-| `card` | #FFFFFF | #1C1C1E | Tarjetas y listas | — |
-| `fill` | #E5E5EA | #2C2C2E | Pistas de barras, segmentos, filas presionadas | — |
-| `raised` | #FFFFFF | #48484A | Segmento seleccionado | — |
-| `line` | #D8D8DE | #38383A | Separadores | — |
-| `ink` | #111114 | #F5F5F7 | Texto principal | 18.9:1 / 15.6:1 |
-| `ink2` | #5C5C66 | #A8A8B3 | Texto secundario, etiquetas | 6.6:1 (5.3 sobre fill) / 7.2:1 |
-| `brand` | #4F46E5 | #9D9BFF | Acento único: acción principal, selección, links | 6.3:1 / 6.9:1 |
-| `brand-soft` | #ECEBFF | #26244F | Fondo de botones secundarios y chips de marca | brand encima 5.4:1 / 5.9:1 |
-| `positive` | #15803D | #4ADE80 | Ingresos, ahorro, pagado | 5.0:1 / 9.8:1 |
-| `danger` | #C4251C | #FF6B63 | Borrar, excedido, vencido (solo eso) | 5.8:1 / 6.1:1 |
-| `warning` | #9A5700 | #FFB340 | Avisos | 5.6:1 / 9.5:1 |
-| `income` / `expense` | #0E9F6E / #D97706 | #34D399 / #FBBF24 | Gráficas: verde azulado contra ámbar, distinguibles con daltonismo rojo-verde | ≥3.2:1 / ≥8.8:1 |
+| Rol                  | Claro             | Oscuro            | Para qué                                       | Contraste medido                              |
+| -------------------- | ----------------- | ----------------- | ---------------------------------------------- | --------------------------------------------- |
+| `canvas`             | #F5F7F5 (mineral) | #000000           | Fondo de pantalla                              | —                                             |
+| `card`               | #FFFFFF           | #1C1C1E           | Tarjetas y listas                              | —                                             |
+| `fill`               | #E7ECE9           | #2C2C2E           | Pistas de barras, segmentos, filas presionadas | —                                             |
+| `raised`             | #FFFFFF           | #48484A           | Segmento seleccionado                          | —                                             |
+| `line`               | #D9E0DC           | #38383A           | Separadores                                    | —                                             |
+| `ink`                | #0F172A           | #F8FAFC           | Texto principal                                | ≥15:1                                         |
+| `ink2`               | #475569           | #A3B0C2           | Texto secundario                               | 7.0:1 sobre mineral, 6.3:1 sobre fill / 7.7:1 |
+| `brand`              | #064E3B           | #34D399           | Acento único y Ahorro                          | 9.0:1 sobre mineral / 8.9:1                   |
+| `on-brand`           | #FFFFFF           | #022C22           | Texto sobre relleno de marca                   | 9.7:1 / 7.9:1                                 |
+| `brand-soft`         | #DCECE4 (salvia)  | #0E2B22           | Botones secundarios, fondos de realce          | brand encima 7.9:1 / 7.9:1                    |
+| `petroleo`           | #102D40           | #8FB3CC           | Cubeta Fijos                                   | 14.3:1 / 6.3:1 sobre fill                     |
+| `gold-text`          | #7A6230           | #D4BC8A           | Texto dorado (Libre)                           | 5.8:1                                         |
+| `positive`           | #15803D           | #4ADE80           | Ingresos, metas cumplidas                      | 5.0:1 / 9.8:1                                 |
+| `danger`             | #B91C1C           | #F87171           | Borrar, excedido, vencido (solo eso)           | 6.5:1 / 6.2:1                                 |
+| `warning`            | #B45309           | #FBBF24           | Avisos                                         | 4.5:1 sobre su fondo suave                    |
+| `income` / `expense` | #15803D / #64748B | #4ADE80 / #94A3B8 | Gráficas: gasto en neutral, no en rojo         | 5.0:1 / 4.8:1                                 |
 
-Reglas: el rojo es solo para lo destructivo y lo excedido; un gasto normal va en `ink`, no en rojo. El color nunca va solo: siempre con ícono o texto. Medido con `contrast_check.py` (WCAG 2.x).
-
-Otros grupos en `tokens.json`: `buckets` (degradados de cubetas: Fijos azul, Ahorro verde, Libre índigo, excedido rojo), `health` (semáforo con ≥3.4:1 en cada modo), `tiles` (cuadros de íconos de Ajustes, decorativos) y `hero` (tarjeta "Libre para gastar hoy", texto ≥5:1).
+Otros grupos en `tokens.json`: `buckets` (Fijos petróleo, Ahorro esmeralda, Libre dorado, excedido rojo; degradado sutil del mismo tono, por modo), `health` (semáforo con ≥3.4:1 en cada modo), `tiles` (cuadros de íconos de Ajustes, decorativos) y `hero` (tarjeta "Libre para gastar hoy": esmeralda → petróleo con texto blanco 9.7:1 y etiqueta dorada 5.3:1).
 
 ## Movimiento (`src/theme/motion.ts`)
 
-| Token | Uso |
-|---|---|
-| `spring.snappy` | Respuesta al toque: escalar botones, levantar una fila |
-| `spring.smooth` | Barras, anillo del semáforo, filas que se acomodan |
-| `spring.bouncy` | Celebraciones (subir de nivel en metas) |
-| `enterCard(i)` | Entrada escalonada de tarjetas (45 ms entre cada una) |
-| `layoutSpring` | Reacomodo cuando algo aparece, desaparece o cambia de tamaño |
+| Token           | Uso                                                          |
+| --------------- | ------------------------------------------------------------ |
+| `spring.snappy` | Respuesta al toque: escalar botones, levantar una fila       |
+| `spring.smooth` | Barras, anillo del semáforo, filas que se acomodan           |
+| `spring.bouncy` | Celebraciones (subir de nivel en metas)                      |
+| `enterCard(i)`  | Entrada escalonada de tarjetas (45 ms entre cada una)        |
+| `layoutSpring`  | Reacomodo cuando algo aparece, desaparece o cambia de tamaño |
 
 "Reducir movimiento" del iPhone: Reanimated lo respeta por defecto; montos y reordenamiento saltan directo al valor final.
 

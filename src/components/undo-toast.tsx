@@ -44,7 +44,7 @@ export function UndoToast() {
             }}
             accessibilityRole="button"
             className="min-h-11 justify-center rounded-xl px-3 active:bg-white/10">
-            <Text className="text-[15px] font-semibold text-[#A5B4FC]">Deshacer</Text>
+            <Text className="text-[15px] font-semibold text-[#6EE7B7]">Deshacer</Text>
           </Pressable>
         ) : null}
       </Animated.View>

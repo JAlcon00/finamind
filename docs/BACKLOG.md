@@ -11,16 +11,18 @@ Tres herramientas, cada una con un trabajo distinto:
 3. **RICE desempata** y ordena lo que entre como Could.
 
 ### Criticidad por CC
-| Banda | CC | Cobertura exigida |
-|---|---|---|
-| Crítica | 15 o más | 100% de ramas |
-| Alta | 10 a 14 | 90% |
-| Media | 5 a 9 | 80% |
-| Baja | menos de 5 | Prueba de humo |
+
+| Banda   | CC         | Cobertura exigida |
+| ------- | ---------- | ----------------- |
+| Crítica | 15 o más   | 100% de ramas     |
+| Alta    | 10 a 14    | 90%               |
+| Media   | 5 a 9      | 80%               |
+| Baja    | menos de 5 | Prueba de humo    |
 
 **Origen de la CC.** "Medido" sale de correr la regla `complexity` de ESLint sobre el borrador del motor (por ejemplo `healthSignals` = 21, `payDatesInMonth` = 17, `bucketSpending` = 9). "Est." es una estimación por puntos de decisión de lo que aún no existe. Se vuelve a medir al terminar cada historia y se actualiza esta tabla.
 
 ### RICE (adaptado a uso personal)
+
 - Reach: veces al mes que usarás la función.
 - Impact: 3 enorme, 2 alto, 1 medio, 0.5 bajo.
 - Confidence: 100%, 80% o 50%.
@@ -31,73 +33,74 @@ Tres herramientas, cada una con un trabajo distinto:
 
 ## 2. Backlog en orden de construcción
 
-| # | ID | Historia | MoSCoW | CC | Criticidad | RICE | Horas | Horas acumuladas | Depende de |
-|---|---|---|---|---|---|---|---|---|---|
-| 1 | FM-01 | Proyecto Expo + TS + NativeWind, tabs nativas y tema claro/oscuro/auto | Must | 2 (est.) | Baja | 30.0 | 1.0 | 1.0 | - |
-| 2 | FM-02 | SQLite + Drizzle: esquema, migraciones, repositorios y catálogos | Must | 3 (est.) | Baja | 32.0 | 1.5 | 2.5 | FM-01 |
-| 3 | FM-03 | Motor: calendario de ingresos y conversión al periodo elegido | Must | 21 (17 medido + 4) | Crítica | 90.0 | 1.0 | 3.5 | FM-02 |
-| 4 | FM-07 | Gastos fijos con frecuencia y fechas (mensual a anual) y prorrateo | Must | 12 (est.) | Alta | 12.8 | 1.0 | 4.5 | FM-03 |
-| 5 | FM-05 | Motor: reparto por prioridades con compromisos fijos | Must | 16 (14 medido + 2) | Crítica | 90.0 | 1.0 | 5.5 | FM-03, FM-07 |
-| 6 | FM-06 | Motor: ciclo de tarjeta (corte, fecha límite, saldo por pagar) | Must | 9 (9 medido) | Media | 40.0 | 0.75 | 6.25 | FM-02 |
-| 7 | FM-04 | Motor: semáforo de 6 niveles con topes | Must | 23 (21 medido + 2) | Crítica | 48.0 | 1.0 | 7.25 | FM-05, FM-06 |
-| 8 | FM-12 | Metas con aportación sugerida y barra de progreso gamificada | Must | 8 (4 medido + 4) | Media | 16.0 | 1.0 | 8.25 | FM-05 |
-| 9 | FM-09 | Capturar movimiento en 3 toques con cuenta y forma de pago | Must | 7 (est.) | Media | 144.0 | 1.25 | 9.5 | FM-02 |
-| 10 | FM-10 | Lista de movimientos: filtros, edición y devoluciones | Must | 6 (est.) | Media | 32.0 | 1.0 | 10.5 | FM-09 |
-| 11 | FM-11 | Saldos por cuenta como etiquetas (efectivo, débito, banco) | Must | 5 (est.) | Media | 21.3 | 0.75 | 11.25 | FM-02 |
-| 12 | FM-08 | Onboarding obligatorio en el primer arranque | Must | 10 (est.) | Alta | 1.5 | 2.0 | 13.25 | FM-03, FM-07, FM-11 |
-| 13 | FM-13 | Dashboard: indicadores, dona, top 5, cubetas y semáforo | Must | 4 (est.) | Baja | 60.0 | 1.5 | 14.75 | FM-04, FM-05 |
-| 14 | FM-14 | Compras a meses sin intereses agendadas como gasto fijo | Should | 10 (est.) | Alta | 2.4 | 2.0 | 16.75 | FM-06, FM-07 |
-| 15 | FM-15 | Plan "quiero pagar todo lo que debo" por tarjeta | Should | 14 (est.) | Alta | 1.5 | 2.0 | 18.75 | FM-05, FM-06, FM-14 |
-| 16 | FM-18 | Recordatorios locales y calendario de próximos pagos | Should | 7 (est.) | Media | 6.4 | 2.0 | 20.75 | FM-03, FM-06, FM-07 |
-| 17 | FM-16 | Cierre de periodo: sobrante a Ahorro o a Libre | Should | 6 (est.) | Media | 6.4 | 1.0 | 21.75 | FM-05 |
-| 18 | FM-21 | Respaldo: exportar e importar JSON con validación | Should | 6 (est.) | Media | 3.0 | 1.0 | 22.75 | FM-02 |
-| 19 | FM-17 | Retiro de una meta con aviso y recálculo opcional | Should | 5 (est.) | Media | 0.5 | 0.75 | 23.5 | FM-12 |
-| 20 | FM-20 | Categorías propias y cubetas extra | Should | 4 (est.) | Baja | 1.6 | 1.0 | 24.5 | FM-05 |
-| 21 | FM-22 | Bloqueo con Face ID o código | Should | 3 (est.) | Baja | 20.0 | 0.75 | 25.25 | FM-01 |
-| 22 | FM-19 | Dashboard reordenable y tendencia de 6 meses | Should | 3 (est.) | Baja | 6.0 | 2.0 | 27.25 | FM-13 |
-| 23 | FM-24 | Compilar en tu Mac e instalar en tu iPhone | Should | 1 (est.) | Baja | 48.0 | 1.0 | 28.25 | FM-13 |
-| 24 | FM-23 | Revisión de accesibilidad y flujos E2E con Maestro | Should | 1 (est.) | Baja | 15.0 | 1.0 | 29.25 | todas |
+| #   | ID    | Historia                                                               | MoSCoW | CC                 | Criticidad | RICE  | Horas | Horas acumuladas | Depende de          |
+| --- | ----- | ---------------------------------------------------------------------- | ------ | ------------------ | ---------- | ----- | ----- | ---------------- | ------------------- |
+| 1   | FM-01 | Proyecto Expo + TS + NativeWind, tabs nativas y tema claro/oscuro/auto | Must   | 2 (est.)           | Baja       | 30.0  | 1.0   | 1.0              | -                   |
+| 2   | FM-02 | SQLite + Drizzle: esquema, migraciones, repositorios y catálogos       | Must   | 3 (est.)           | Baja       | 32.0  | 1.5   | 2.5              | FM-01               |
+| 3   | FM-03 | Motor: calendario de ingresos y conversión al periodo elegido          | Must   | 21 (17 medido + 4) | Crítica    | 90.0  | 1.0   | 3.5              | FM-02               |
+| 4   | FM-07 | Gastos fijos con frecuencia y fechas (mensual a anual) y prorrateo     | Must   | 12 (est.)          | Alta       | 12.8  | 1.0   | 4.5              | FM-03               |
+| 5   | FM-05 | Motor: reparto por prioridades con compromisos fijos                   | Must   | 16 (14 medido + 2) | Crítica    | 90.0  | 1.0   | 5.5              | FM-03, FM-07        |
+| 6   | FM-06 | Motor: ciclo de tarjeta (corte, fecha límite, saldo por pagar)         | Must   | 9 (9 medido)       | Media      | 40.0  | 0.75  | 6.25             | FM-02               |
+| 7   | FM-04 | Motor: semáforo de 6 niveles con topes                                 | Must   | 23 (21 medido + 2) | Crítica    | 48.0  | 1.0   | 7.25             | FM-05, FM-06        |
+| 8   | FM-12 | Metas con aportación sugerida y barra de progreso gamificada           | Must   | 8 (4 medido + 4)   | Media      | 16.0  | 1.0   | 8.25             | FM-05               |
+| 9   | FM-09 | Capturar movimiento en 3 toques con cuenta y forma de pago             | Must   | 7 (est.)           | Media      | 144.0 | 1.25  | 9.5              | FM-02               |
+| 10  | FM-10 | Lista de movimientos: filtros, edición y devoluciones                  | Must   | 6 (est.)           | Media      | 32.0  | 1.0   | 10.5             | FM-09               |
+| 11  | FM-11 | Saldos por cuenta como etiquetas (efectivo, débito, banco)             | Must   | 5 (est.)           | Media      | 21.3  | 0.75  | 11.25            | FM-02               |
+| 12  | FM-08 | Onboarding obligatorio en el primer arranque                           | Must   | 10 (est.)          | Alta       | 1.5   | 2.0   | 13.25            | FM-03, FM-07, FM-11 |
+| 13  | FM-13 | Dashboard: indicadores, dona, top 5, cubetas y semáforo                | Must   | 4 (est.)           | Baja       | 60.0  | 1.5   | 14.75            | FM-04, FM-05        |
+| 14  | FM-14 | Compras a meses sin intereses agendadas como gasto fijo                | Should | 10 (est.)          | Alta       | 2.4   | 2.0   | 16.75            | FM-06, FM-07        |
+| 15  | FM-15 | Plan "quiero pagar todo lo que debo" por tarjeta                       | Should | 14 (est.)          | Alta       | 1.5   | 2.0   | 18.75            | FM-05, FM-06, FM-14 |
+| 16  | FM-18 | Recordatorios locales y calendario de próximos pagos                   | Should | 7 (est.)           | Media      | 6.4   | 2.0   | 20.75            | FM-03, FM-06, FM-07 |
+| 17  | FM-16 | Cierre de periodo: sobrante a Ahorro o a Libre                         | Should | 6 (est.)           | Media      | 6.4   | 1.0   | 21.75            | FM-05               |
+| 18  | FM-21 | Respaldo: exportar e importar JSON con validación                      | Should | 6 (est.)           | Media      | 3.0   | 1.0   | 22.75            | FM-02               |
+| 19  | FM-17 | Retiro de una meta con aviso y recálculo opcional                      | Should | 5 (est.)           | Media      | 0.5   | 0.75  | 23.5             | FM-12               |
+| 20  | FM-20 | Categorías propias y cubetas extra                                     | Should | 4 (est.)           | Baja       | 1.6   | 1.0   | 24.5             | FM-05               |
+| 21  | FM-22 | Bloqueo con Face ID o código                                           | Should | 3 (est.)           | Baja       | 20.0  | 0.75  | 25.25            | FM-01               |
+| 22  | FM-19 | Dashboard reordenable y tendencia de 6 meses                           | Should | 3 (est.)           | Baja       | 6.0   | 2.0   | 27.25            | FM-13               |
+| 23  | FM-24 | Compilar en tu Mac e instalar en tu iPhone                             | Should | 1 (est.)           | Baja       | 48.0  | 1.0   | 28.25            | FM-13               |
+| 24  | FM-23 | Revisión de accesibilidad y flujos E2E con Maestro                     | Should | 1 (est.)           | Baja       | 15.0  | 1.0   | 29.25            | todas               |
 
 **Fundación primero:** FM-01 y FM-02 tienen CC baja, pero todo depende de ellas.
 
 ## 3. Detalle RICE
 
-| ID | Reach (usos/mes) | Impact | Confidence | Effort (h) | RICE |
-|---|---|---|---|---|---|
-| FM-09 | 60 | 3 | 100% | 1.25 | 144.0 |
-| FM-03 | 30 | 3 | 100% | 1.0 | 90.0 |
-| FM-05 | 30 | 3 | 100% | 1.0 | 90.0 |
-| FM-13 | 30 | 3 | 100% | 1.5 | 60.0 |
-| FM-04 | 30 | 2 | 80% | 1.0 | 48.0 |
-| FM-24 | 30 | 2 | 80% | 1.0 | 48.0 |
-| FM-06 | 10 | 3 | 100% | 0.75 | 40.0 |
-| FM-02 | 30 | 2 | 80% | 1.5 | 32.0 |
-| FM-10 | 20 | 2 | 80% | 1.0 | 32.0 |
-| FM-01 | 30 | 1 | 100% | 1.0 | 30.0 |
-| FM-11 | 20 | 1 | 80% | 0.75 | 21.3 |
-| FM-22 | 30 | 0.5 | 100% | 0.75 | 20.0 |
-| FM-12 | 8 | 2 | 100% | 1.0 | 16.0 |
-| FM-23 | 30 | 1 | 50% | 1.0 | 15.0 |
-| FM-07 | 8 | 2 | 80% | 1.0 | 12.8 |
-| FM-16 | 4 | 2 | 80% | 1.0 | 6.4 |
-| FM-18 | 8 | 2 | 80% | 2.0 | 6.4 |
-| FM-19 | 30 | 0.5 | 80% | 2.0 | 6.0 |
-| FM-21 | 1 | 3 | 100% | 1.0 | 3.0 |
-| FM-14 | 3 | 2 | 80% | 2.0 | 2.4 |
-| FM-20 | 2 | 1 | 80% | 1.0 | 1.6 |
-| FM-08 | 1 | 3 | 100% | 2.0 | 1.5 |
-| FM-15 | 2 | 3 | 50% | 2.0 | 1.5 |
-| FM-17 | 0.5 | 1 | 80% | 0.75 | 0.5 |
+| ID    | Reach (usos/mes) | Impact | Confidence | Effort (h) | RICE  |
+| ----- | ---------------- | ------ | ---------- | ---------- | ----- |
+| FM-09 | 60               | 3      | 100%       | 1.25       | 144.0 |
+| FM-03 | 30               | 3      | 100%       | 1.0        | 90.0  |
+| FM-05 | 30               | 3      | 100%       | 1.0        | 90.0  |
+| FM-13 | 30               | 3      | 100%       | 1.5        | 60.0  |
+| FM-04 | 30               | 2      | 80%        | 1.0        | 48.0  |
+| FM-24 | 30               | 2      | 80%        | 1.0        | 48.0  |
+| FM-06 | 10               | 3      | 100%       | 0.75       | 40.0  |
+| FM-02 | 30               | 2      | 80%        | 1.5        | 32.0  |
+| FM-10 | 20               | 2      | 80%        | 1.0        | 32.0  |
+| FM-01 | 30               | 1      | 100%       | 1.0        | 30.0  |
+| FM-11 | 20               | 1      | 80%        | 0.75       | 21.3  |
+| FM-22 | 30               | 0.5    | 100%       | 0.75       | 20.0  |
+| FM-12 | 8                | 2      | 100%       | 1.0        | 16.0  |
+| FM-23 | 30               | 1      | 50%        | 1.0        | 15.0  |
+| FM-07 | 8                | 2      | 80%        | 1.0        | 12.8  |
+| FM-16 | 4                | 2      | 80%        | 1.0        | 6.4   |
+| FM-18 | 8                | 2      | 80%        | 2.0        | 6.4   |
+| FM-19 | 30               | 0.5    | 80%        | 2.0        | 6.0   |
+| FM-21 | 1                | 3      | 100%       | 1.0        | 3.0   |
+| FM-14 | 3                | 2      | 80%        | 2.0        | 2.4   |
+| FM-20 | 2                | 1      | 80%        | 1.0        | 1.6   |
+| FM-08 | 1                | 3      | 100%       | 2.0        | 1.5   |
+| FM-15 | 2                | 3      | 50%        | 2.0        | 1.5   |
+| FM-17 | 0.5              | 1      | 80%        | 0.75       | 0.5   |
 
 ## 4. Capacidad y plan
 
-| Bloque | Horas | Historias |
-|---|---|---|
-| Must (MVP) | 14.75 | FM-01 a FM-13 |
-| Should (v1) | 14.5 | FM-14 a FM-24 |
-| Total | 29.25 | 24 historias |
+| Bloque      | Horas | Historias     |
+| ----------- | ----- | ------------- |
+| Must (MVP)  | 14.75 | FM-01 a FM-13 |
+| Should (v1) | 14.5  | FM-14 a FM-24 |
+| Total       | 29.25 | 24 historias  |
 
 Con 8 h el día 1 y 2 h diarias después:
+
 - **Día 1 (8 h):** FM-01, FM-02, FM-03, FM-07, FM-05, FM-06, FM-04 y la mitad de FM-12. El motor completo y probado queda listo el primer día.
 - **Días 2 a 5:** termina el MVP (metas, captura, movimientos, cuentas, onboarding y dashboard). Primer uso real en tu iPhone el día 5.
 - **Días 6 a 12:** v1 completa.
@@ -109,108 +112,135 @@ La ronda 3 agregó 6 historias (cuentas, gastos fijos por frecuencia, plan para 
 Formato Dado / Cuando / Entonces. Cada historia también cumple la Definición de Terminado.
 
 **FM-01 Proyecto base** (RF-73)
+
 - Dado que abro la app, cuando el sistema está en modo oscuro, entonces la app se ve en oscuro; y al cambiar a Claro o Automático en Ajustes, cambia sin reiniciar.
 - Dado el proyecto, cuando corro `tsc` y ESLint, entonces no hay errores y la regla `complexity` está activa.
 
 **FM-02 Datos** (RNF-08)
+
 - Dada una instalación nueva, cuando abro la app, entonces se crean las tablas y las categorías predefinidas.
 - Dada una migración nueva, cuando actualizo la app, entonces conservo mis datos.
 
 **FM-03 Calendario de ingresos** (RF-10, RF-11, RN-01, RN-02)
+
 - Dado un sueldo de $2,092.80 semanal, cuando el periodo es mensual, entonces el equivalente es $9,068.80; quincenal $4,534.40.
 - Dado un ingreso quincenal los días 15 y 30, cuando el mes es febrero, entonces paga el 15 y el 28 (o 29).
 - Dado un ingreso semanal que empezó el 1 de diciembre, cuando pido los pagos de diciembre, entonces son 5 fechas.
 
 **FM-07 Gastos fijos por frecuencia** (RF-23, RN-04)
+
 - Dada la luz bimestral de $1,200, cuando el periodo es mensual, entonces Fijos reserva $600 al mes y el pago real se agenda en su fecha.
 - Dado un seguro anual de $12,000 con periodo semanal, entonces se reservan $230.77 por semana.
 
 **FM-05 Reparto** (RF-30, RF-31, RN-03, RN-05)
+
 - Dado un ingreso de $30,000, Fijos 50% prioridad 1 y Ahorro 20% prioridad 2, cuando los compromisos son $18,000, entonces Fijos $18,000, Ahorro $6,000, Libre $6,000 y un aviso de recorte.
 - Dado que desactivo Ahorro, entonces su % pasa a Libre.
 
 **FM-06 Ciclo de tarjeta** (RF-40 a RF-42, RN-06, RN-07)
+
 - Dada una tarjeta con corte el 20 y pago el 10, cuando hoy es 25 de noviembre, entonces la fecha límite es 10 de diciembre y la cuenta regresiva lo muestra.
 - Dada una compra con tarjeta, entonces cuenta en su categoría y no descuenta de Libre; al pagar la tarjeta, descuenta de Fijos.
 
 **FM-04 Semáforo** (RF-63, RN-15)
+
 - Dado un pago de tarjeta vencido, cuando todo lo demás está perfecto, entonces el nivel máximo es Rojo claro.
 - Dado que gasto más de lo que gano, entonces el nivel máximo es Naranja.
 - Dado cada nivel, entonces se muestra con su color, ícono y texto.
 
 **FM-12 Metas** (RF-50 a RF-52, RN-10)
+
 - Dada una meta de $60,000 con $10,000 ahorrados y 25 semanas restantes, entonces la aportación sugerida es $2,000 por semana.
 - Dado que la suma de aportaciones supera Ahorro, entonces aparece un aviso con lo que falta.
 - Dado que mi avance cruza 25, 50, 75 o 100%, entonces la barra sube de nivel con animación y vibración.
 
 **FM-09 Captura** (RF-12, RF-20, RNF-10)
+
 - Dado el botón +, cuando escribo el monto, elijo categoría y guardo, entonces el gasto queda registrado en 3 toques con la cuenta por defecto.
 - Dado que elijo tarjeta, entonces la app pregunta si es a MSI (cuando FM-14 exista).
 
 **FM-10 Movimientos** (RF-24, RF-26, RN-14)
+
 - Dado un gasto, cuando lo edito o lo borro, entonces el reparto, el semáforo y el saldo de la cuenta se recalculan.
 - Dada una devolución de $300 en Restaurantes, entonces el gasto de esa categoría baja $300.
 
 **FM-11 Cuentas** (RF-25, RN-13)
+
 - Dado un saldo inicial de $5,000 en Débito y un gasto de $800 etiquetado en Débito, entonces Débito muestra $4,200.
 
 **FM-08 Onboarding** (RF-01 a RF-08)
+
 - Dado el primer arranque, entonces no puedo entrar al dashboard sin terminar los pasos obligatorios.
 - Dado que cierro la app en el paso 3, cuando la abro de nuevo, entonces continúo en el paso 3.
 - Dado que capturo una tarjeta con un MSI vigente de 6 meses restantes, entonces se registra como gasto fijo de la tarjeta con 6 pagos restantes (con FM-07; FM-14 después lo convierte en plan MSI).
 
 **FM-13 Dashboard** (RF-60 a RF-63, RNF-02)
+
 - Dado un mes con datos, entonces veo indicadores, dona, top 5, barras por cubeta y semáforo.
 - Dados 5,000 movimientos, entonces el dashboard abre en menos de 1.5 s.
 
 **FM-14 MSI** (RF-43, RN-08)
+
 - Dada una compra de $10,000 a 3 MSI, entonces las mensualidades son $3,333.33, $3,333.33 y $3,333.34, desde el siguiente corte.
 
 **FM-15 Pagar todo lo que debo** (RF-44, RN-09)
+
 - Dada una deuda de $7,200 y un disponible de $9,000 en el periodo, entonces la app propone un solo pago.
 - Dada una deuda de $20,000 y un disponible de $4,000 al mes, entonces propone 5 pagos de $4,000 con fechas, nunca menores al mínimo.
 - Dado que acepto el plan, entonces cada pago se agenda como gasto fijo de la tarjeta.
 
 **FM-18 Recordatorios** (RF-13, RF-70)
+
 - Dado un corte el día 20, entonces recibo una notificación local el 19 y otra el día límite de pago.
 
 **FM-16 Cierre de periodo** (RF-33, RN-12)
+
 - Dado que me sobran $1,500 de Libre al cerrar la semana, entonces la app pregunta "¿Lo mando a Ahorro o lo dejo en Libre?" y aplica mi respuesta.
 
 **FM-21 Respaldo** (RF-71)
+
 - Dado un respaldo exportado, cuando lo importo en otro teléfono, entonces recupero todos mis datos; un archivo de otra versión o dañado se rechaza sin borrar nada.
 
 **FM-17 Retiro de meta** (RF-53, RN-11)
+
 - Dado que retiro $5,000 del fondo de emergencia, entonces veo el aviso de responsabilidad, el avance baja y la app me ofrece recalcular la aportación.
 
 **FM-20 Categorías y cubetas extra** (RF-22, RF-32)
+
 - Dada una categoría nueva con ícono y color, entonces aparece en la captura; al ocultarla, deja de aparecer pero su historial se conserva.
 
 **FM-22 Bloqueo** (RF-72)
+
 - Dado el bloqueo activo, cuando abro la app, entonces pide Face ID y, si falla, el código.
 
 **FM-19 Dashboard reordenable** (RF-64)
+
 - Dado que mantengo presionada una tarjeta del dashboard, entonces puedo arrastrarla, ocultarla, y el orden se guarda.
 
 **FM-24 Instalación** (R-03)
+
 - Dado mi iPhone conectado a la Mac, cuando compilo con Xcode, entonces FinaMind queda instalada y funciona en modo avión.
 
 **FM-23 Accesibilidad y E2E** (RNF-06)
+
 - Dado VoiceOver activo, entonces cada control se lee con su etiqueta.
 - Dados los flujos de onboarding, captura y pago de tarjeta, entonces pasan en Maestro.
 
-**FM-26 Pulido de UI/UX** (RF-64, RNF-06) — ver docs/DISENO.md
+**FM-27 Gestos y animaciones** (RF-64, RNF-06) — ver docs/DISENO.md
+
 - Dado el dashboard, cuando mantengo presionada una tarjeta, entonces entra a Personalizar y reordeno arrastrando; el orden se guarda al soltar.
 - Dadas las cubetas o las categorías, cuando mantengo presionada una fila y la arrastro, entonces cambia la prioridad u orden.
 - Dado VoiceOver, entonces cada lista reordenable tiene Subir y Bajar sin arrastrar.
 - Dado un movimiento, cuando deslizo a la izquierda y toco Borrar, entonces se borra y puedo deshacerlo durante 5 s.
-- Dados los colores, entonces todos salen de `tokens.json` y el texto cumple 4.5:1 en claro y oscuro.
+- Dados los colores, entonces todos salen de `tokens.json` (valores de Emerald Wealth) y el texto cumple 4.5:1 en claro y oscuro.
 
 ## 6. Definición de Listo (para empezar una historia)
+
 - Tiene RF y RN enlazados, criterios de aceptación y CC estimada.
 - Sus dependencias están terminadas.
 
 ## 7. Definición de Terminado
+
 - Pruebas en verde con la cobertura de su banda de CC.
 - Ninguna función nueva con CC mayor a 15; si pasa, se divide.
 - Sin errores de TypeScript ni ESLint.
@@ -218,5 +248,6 @@ Formato Dado / Cuando / Entonces. Cada historia también cumple la Definición d
 - Commit en GitHub y CC real anotada en este backlog.
 
 ## 8. Después de v1
+
 - **Could:** reparto automático del ahorro entre metas, estimación de intereses de tarjeta, gráficas en Skia, widgets, reportes PDF o CSV.
 - **Won't por ahora:** login, nube, límites del plan gratuito, anuncios, premium (pendiente de decidir qué incluye).

@@ -11,30 +11,14 @@ function Key({ k, onPress, bioLabel }: { k: (typeof KEYS)[number]; onPress: () =
   const a11y = k === 'del' ? 'Borrar' : k === 'bio' ? `Usar ${bioLabel}` : k;
   const digit = k !== 'del' && k !== 'bio';
   return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={a11y}
-      className={`h-20 w-20 items-center justify-center rounded-full ${digit ? 'bg-card active:bg-fill dark:bg-card-dark dark:active:bg-fill-dark' : ''}`}>
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={a11y} className={`h-20 w-20 items-center justify-center rounded-full ${digit ? 'bg-card active:bg-fill dark:bg-card-dark dark:active:bg-fill-dark' : ''}`}>
       <Text className={digit ? 'text-3xl text-ink dark:text-ink-dark' : 'text-sm font-medium text-brand dark:text-brand-dark'}>{label}</Text>
     </Pressable>
   );
 }
 
 /** Teclado numérico con puntos de progreso para el código (FM-22). */
-export function PinPad({
-  value,
-  onChange,
-  onBiometric,
-  bioLabel,
-  disabled,
-}: {
-  value: string;
-  onChange: (v: string) => void;
-  onBiometric?: () => void;
-  bioLabel?: string | null;
-  disabled?: boolean;
-}) {
+export function PinPad({ value, onChange, onBiometric, bioLabel, disabled }: { value: string; onChange: (v: string) => void; onBiometric?: () => void; bioLabel?: string | null; disabled?: boolean }) {
   const press = (k: (typeof KEYS)[number]) => {
     if (disabled) return;
     Haptics.selectionAsync().catch(() => undefined);
@@ -46,7 +30,7 @@ export function PinPad({
     <View className="items-center gap-8">
       <View className="flex-row gap-4" accessible accessibilityLabel={`${value.length} de ${PIN_LENGTH} dígitos`}>
         {Array.from({ length: PIN_LENGTH }, (_, i) => (
-          <View key={i} className={`h-4 w-4 rounded-full border-2 border-brand ${i < value.length ? 'bg-brand' : ''}`} />
+          <View key={i} className={`h-4 w-4 rounded-full border-2 border-brand dark:border-brand-dark ${i < value.length ? 'bg-brand dark:bg-brand-dark' : ''}`} />
         ))}
       </View>
       <View className={`w-72 flex-row flex-wrap justify-between gap-y-4 ${disabled ? 'opacity-40' : ''}`}>

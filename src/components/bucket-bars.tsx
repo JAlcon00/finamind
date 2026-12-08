@@ -3,7 +3,7 @@ import { Text, View } from 'react-native';
 
 import { formatMXN, type BudgetResult } from '@/domain';
 import { bucketGradient } from '@/theme/colors';
-import { usePalette } from '@/theme/use-theme-sync';
+import { useIsDark, usePalette } from '@/theme/use-theme-sync';
 
 import { ProgressBar } from './progress-bar';
 import { Card, CardTitle } from './screen';
@@ -11,6 +11,7 @@ import { Card, CardTitle } from './screen';
 /** RF-62: barras con degradado por cubeta (asignado vs usado). */
 export function BucketBars({ budget }: { budget: BudgetResult }) {
   const colors = usePalette();
+  const dark = useIsDark();
   const rows = [...budget.buckets, budget.free];
   return (
     <Card>
@@ -32,7 +33,7 @@ export function BucketBars({ budget }: { budget: BudgetResult }) {
                   </Text>
                 </View>
               </View>
-              <ProgressBar ratio={ratio} colors={bucketGradient(b.key, over)} />
+              <ProgressBar ratio={ratio} colors={bucketGradient(b.key, over, dark)} />
             </View>
           );
         })}

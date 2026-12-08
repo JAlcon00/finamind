@@ -41,7 +41,7 @@ function Row({ k, visible, onToggle }: { k: DashboardCardKey; visible: boolean; 
 }
 
 /**
- * FM-19 + FM-26: ordenar arrastrando (mantén presionada una fila) y ocultar con el ojo.
+ * FM-19 + FM-27: ordenar arrastrando (mantén presionada una fila) y ocultar con el ojo.
  * Se guarda al instante, igual que en Inicio de iOS al editar widgets.
  */
 export function DashboardEditor() {
@@ -49,7 +49,9 @@ export function DashboardEditor() {
   const setDashboard = usePreferences((p) => p.setDashboard);
   return (
     <View className="gap-3">
-      <Text className="px-1 text-[13px] text-ink2 dark:text-ink2-dark">Mantén presionada una tarjeta y arrástrala para cambiar su lugar. Toca el ojo para mostrarla u ocultarla.</Text>
+      <Text className="px-1 text-[13px] text-ink2 dark:text-ink2-dark">
+        Mantén presionada una tarjeta y arrástrala para cambiar su lugar. Toca el ojo para mostrarla u ocultarla.
+      </Text>
       <SortableList
         data={layout.order}
         keyOf={(k) => k}

@@ -28,14 +28,18 @@ function EditToggle({ editing, onPress }: { editing: boolean; onPress: () => voi
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={editing ? 'Terminar de personalizar' : 'Personalizar dashboard'}
-      className={`h-11 flex-row items-center justify-center gap-1 rounded-full px-4 ${editing ? 'bg-brand' : 'bg-brand-soft dark:bg-brand-soft-dark'}`}>
-      {editing ? <Text className="text-[15px] font-semibold text-on-brand">Listo</Text> : <SymbolView name="slider.horizontal.3" tintColor={colors.brand} size={18} />}
+      className={`h-11 flex-row items-center justify-center gap-1 rounded-full px-4 ${editing ? 'bg-brand dark:bg-brand-dark' : 'bg-brand-soft dark:bg-brand-soft-dark'}`}>
+      {editing ? (
+        <Text className="text-[15px] font-semibold text-on-brand dark:text-on-brand-dark">Listo</Text>
+      ) : (
+        <SymbolView name="slider.horizontal.3" tintColor={colors.brand} size={18} />
+      )}
     </Pressable>
   );
 }
 
 /**
- * FM-13 + FM-19 + FM-26: dashboard con tarjetas en el orden que elijas.
+ * FM-13 + FM-19 + FM-27: dashboard con tarjetas en el orden que elijas.
  * Mantén presionada cualquier tarjeta (o toca el botón de ajustes) para entrar al modo de edición
  * y reordenar arrastrando.
  */

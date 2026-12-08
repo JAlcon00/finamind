@@ -87,7 +87,7 @@ function DeleteAction({ onPress }: { onPress: () => void }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel="Borrar movimiento" className="w-24 items-center justify-center gap-1 bg-danger">
       <SymbolView name="trash.fill" tintColor="#FFFFFF" size={18} />
-      <Text className="text-xs font-semibold text-on-brand">Borrar</Text>
+      <Text className="text-xs font-semibold text-white">Borrar</Text>
     </Pressable>
   );
 }
@@ -142,7 +142,7 @@ function MovementRow({ t, state, onDelete, last }: { t: Transaction; state: Fina
 }
 
 /**
- * FM-10 + FM-26: movimientos por día, con filtros, edición al tocar y
+ * FM-10 + FM-27: movimientos por día, con filtros, edición al tocar y
  * "desliza a la izquierda para borrar" con Deshacer durante 5 s.
  */
 export default function MovementsScreen() {

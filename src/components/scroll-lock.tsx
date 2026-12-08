@@ -1,6 +1,6 @@
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
 
-/** Mientras arrastras una fila, la pantalla no debe desplazarse (FM-26). */
+/** Mientras arrastras una fila, la pantalla no debe desplazarse (FM-27). */
 const ScrollLockContext = createContext<(locked: boolean) => void>(() => undefined);
 
 export function useScrollLock() {

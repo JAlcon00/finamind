@@ -93,7 +93,7 @@ export function createFinanceRepository(db: DB) {
       });
     },
 
-    /** FM-26: "Deshacer" de un borrado: revive el movimiento y el plan MSI que se borraron con él. */
+    /** FM-27: "Deshacer" de un borrado: revive el movimiento y el plan MSI que se borraron con él. */
     async restoreTransaction(id: string): Promise<void> {
       await db.transaction(async (t) => {
         const [row] = await t.select({ deletedAt: s.transactions.deletedAt }).from(s.transactions).where(eq(s.transactions.id, id));
@@ -255,7 +255,7 @@ export function createFinanceRepository(db: DB) {
         .where(eq(s.categories.id, id));
     },
 
-    /** FM-26: guarda el orden de las categorías tal como quedó al arrastrarlas. */
+    /** FM-27: guarda el orden de las categorías tal como quedó al arrastrarlas. */
     async reorderCategories(ids: string[]): Promise<void> {
       await db.transaction(async (t) => {
         for (const [i, id] of ids.entries()) await t.update(s.categories).set({ sortOrder: i, updatedAt: now() }).where(eq(s.categories.id, id));

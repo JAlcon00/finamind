@@ -11,9 +11,12 @@ export const palette = {
 
 export type Palette = (typeof palette)['light'] | (typeof palette)['dark'];
 
-/** Degradados de las barras de cubetas (inicio → fin). */
-export const bucketGradient = (key: string, over: boolean): [string, string] => {
-  const g = tokens.buckets as Record<string, string[]>;
+/**
+ * Barras de cubetas: cada cubeta tiene su color fijo (Fijos petróleo, Ahorro esmeralda, Libre dorado; docs/IDENTIDAD.md),
+ * con un degradado sutil del mismo tono. Excedido va en negativo.
+ */
+export const bucketGradient = (key: string, over: boolean, dark: boolean): [string, string] => {
+  const g = tokens.buckets[dark ? 'dark' : 'light'] as Record<string, string[]>;
   const pair = over ? g.over : (g[key] ?? g.extra);
   return [pair[0], pair[1]];
 };
@@ -21,7 +24,7 @@ export const bucketGradient = (key: string, over: boolean): [string, string] => 
 /** Fondos de los íconos de Ajustes (decorativos: el texto de la fila lleva el significado). */
 export const tiles = tokens.tiles;
 
-/** Tarjeta principal "Libre para gastar hoy": blanco y etiqueta ≥ 5:1 en todo el degradado. */
+/** Tarjeta principal "Libre para gastar hoy": esmeralda → petróleo; blanco 9.7:1 y dorado 5.3:1 en todo el degradado. */
 export const hero = tokens.hero;
 
 /** Semáforo con al menos 3:1 sobre la tarjeta en cada modo (los colores del dominio son de referencia). */
