@@ -43,6 +43,11 @@ export interface OnboardingStatus {
  * Repositorio: la única puerta entre la app y SQLite (RNF-09).
  * Cuando llegue la nube, aquí se agrega la sincronización sin tocar el dominio.
  */
+/**
+ * Transacciones: el callback de `db.transaction` siempre es síncrono y cada consulta termina en
+ * `.run()`, `.get()` o `.all()`. Con expo-sqlite, Drizzle hace COMMIT en cuanto el callback regresa,
+ * así que un callback async dejaría las escrituras fuera de la transacción.
+ */
 export function createFinanceRepository(db: DB) {
   return {
     /** Carga todo lo que necesita el motor de cálculo. */
@@ -105,28 +110,28 @@ export function createFinanceRepository(db: DB) {
 
     /** Borrado suave: el movimiento deja de contar pero se conserva (RNF-08). Si era a MSI, el plan también se borra. */
     async deleteTransaction(id: string): Promise<void> {
-      await db.transaction(async (t) => {
-        await t
-          .update(s.transactions)
+      db.transaction((t) => {
+        t.update(s.transactions)
           .set(softDelete())
-          .where(and(eq(s.transactions.id, id), isNull(s.transactions.deletedAt)));
-        await t
-          .update(s.msiPlans)
+          .where(and(eq(s.transactions.id, id), isNull(s.transactions.deletedAt)))
+          .run();
+        t.update(s.msiPlans)
           .set(softDelete())
-          .where(and(eq(s.msiPlans.transactionId, id), isNull(s.msiPlans.deletedAt)));
+          .where(and(eq(s.msiPlans.transactionId, id), isNull(s.msiPlans.deletedAt)))
+          .run();
       });
     },
 
     /** FM-27: "Deshacer" de un borrado: revive el movimiento y el plan MSI que se borraron con él. */
     async restoreTransaction(id: string): Promise<void> {
-      await db.transaction(async (t) => {
-        const [row] = await t.select({ deletedAt: s.transactions.deletedAt }).from(s.transactions).where(eq(s.transactions.id, id));
+      db.transaction((t) => {
+        const row = t.select({ deletedAt: s.transactions.deletedAt }).from(s.transactions).where(eq(s.transactions.id, id)).get();
         if (!row?.deletedAt) return;
-        await t.update(s.transactions).set({ deletedAt: null, updatedAt: now() }).where(eq(s.transactions.id, id));
-        await t
-          .update(s.msiPlans)
+        t.update(s.transactions).set({ deletedAt: null, updatedAt: now() }).where(eq(s.transactions.id, id)).run();
+        t.update(s.msiPlans)
           .set({ deletedAt: null, updatedAt: now() })
-          .where(and(eq(s.msiPlans.transactionId, id), eq(s.msiPlans.deletedAt, row.deletedAt)));
+          .where(and(eq(s.msiPlans.transactionId, id), eq(s.msiPlans.deletedAt, row.deletedAt)))
+          .run();
       });
     },
 
@@ -135,20 +140,28 @@ export function createFinanceRepository(db: DB) {
      * Un movimiento tiene a lo más un plan vigente.
      */
     async setMsiForTransaction(transactionId: string, plan: Omit<MsiPlan, 'id' | 'transactionId'> | null): Promise<void> {
-      await db.transaction(async (t) => {
-        await t
-          .update(s.msiPlans)
+      db.transaction((t) => {
+        t.update(s.msiPlans)
           .set(softDelete())
-          .where(and(eq(s.msiPlans.transactionId, transactionId), isNull(s.msiPlans.deletedAt)));
-        if (plan) await t.insert(s.msiPlans).values({ ...plan, id: randomUUID(), transactionId });
+          .where(and(eq(s.msiPlans.transactionId, transactionId), isNull(s.msiPlans.deletedAt)))
+          .run();
+        if (plan)
+          t.insert(s.msiPlans)
+            .values({ ...plan, id: randomUUID(), transactionId })
+            .run();
       });
     },
 
     /** FM-16: registra el cierre y, si va a Ahorro, la aportación del sobrante. */
     async closePeriod(close: Omit<PeriodClose, 'id'>, savingTx: Omit<Transaction, 'id'> | null): Promise<void> {
-      await db.transaction(async (t) => {
-        if (savingTx) await t.insert(s.transactions).values({ ...savingTx, id: randomUUID(), isRefund: false });
-        await t.insert(s.periodCloses).values({ ...close, id: randomUUID(), goalId: close.goalId ?? null });
+      db.transaction((t) => {
+        if (savingTx)
+          t.insert(s.transactions)
+            .values({ ...savingTx, id: randomUUID(), isRefund: false })
+            .run();
+        t.insert(s.periodCloses)
+          .values({ ...close, id: randomUUID(), goalId: close.goalId ?? null })
+          .run();
       });
     },
 
@@ -162,11 +175,11 @@ export function createFinanceRepository(db: DB) {
 
     /** FM-17: retiro (RN-11) y si se mantiene la aportación o se recalcula. */
     async withdrawFromGoal(goalId: string, amountCents: number, date: string, accountId: string | undefined, keepContributionCents: number | null): Promise<void> {
-      await db.transaction(async (t) => {
-        await t
-          .insert(s.transactions)
-          .values({ id: randomUUID(), date, type: 'goal_withdrawal', amountCents, goalId, accountId: accountId ?? null, description: 'Retiro de meta', isRefund: false });
-        await t.update(s.goals).set({ contributionCents: keepContributionCents, updatedAt: now() }).where(eq(s.goals.id, goalId));
+      db.transaction((t) => {
+        t.insert(s.transactions)
+          .values({ id: randomUUID(), date, type: 'goal_withdrawal', amountCents, goalId, accountId: accountId ?? null, description: 'Retiro de meta', isRefund: false })
+          .run();
+        t.update(s.goals).set({ contributionCents: keepContributionCents, updatedAt: now() }).where(eq(s.goals.id, goalId)).run();
       });
     },
 
@@ -178,9 +191,11 @@ export function createFinanceRepository(db: DB) {
 
     async addAccount(account: Omit<Account, 'id'>): Promise<string> {
       const id = randomUUID();
-      await db.transaction(async (t) => {
-        if (account.isDefault) await t.update(s.accounts).set({ isDefault: false });
-        await t.insert(s.accounts).values({ ...account, ...lookRow(account), id, isDefault: account.isDefault ?? false });
+      db.transaction((t) => {
+        if (account.isDefault) t.update(s.accounts).set({ isDefault: false }).run();
+        t.insert(s.accounts)
+          .values({ ...account, ...lookRow(account), id, isDefault: account.isDefault ?? false })
+          .run();
       });
       return id;
     },
@@ -194,9 +209,9 @@ export function createFinanceRepository(db: DB) {
     },
 
     async setDefaultAccount(id: string): Promise<void> {
-      await db.transaction(async (t) => {
-        await t.update(s.accounts).set({ isDefault: false });
-        await t.update(s.accounts).set({ isDefault: true, updatedAt: now() }).where(eq(s.accounts.id, id));
+      db.transaction((t) => {
+        t.update(s.accounts).set({ isDefault: false }).run();
+        t.update(s.accounts).set({ isDefault: true, updatedAt: now() }).where(eq(s.accounts.id, id)).run();
       });
     },
 
@@ -262,22 +277,25 @@ export function createFinanceRepository(db: DB) {
      * un plan anterior de la misma tarjeta se cancela y sus pagos se quitan.
      */
     async acceptPayoffPlan(cardId: string, totalCents: number, payments: Omit<FixedExpense, 'id'>[]): Promise<void> {
-      await db.transaction(async (t) => {
-        const previous = await t
+      db.transaction((t) => {
+        const previous = t
           .select()
           .from(s.payoffPlans)
-          .where(and(eq(s.payoffPlans.cardId, cardId), eq(s.payoffPlans.status, 'accepted'), isNull(s.payoffPlans.deletedAt)));
+          .where(and(eq(s.payoffPlans.cardId, cardId), eq(s.payoffPlans.status, 'accepted'), isNull(s.payoffPlans.deletedAt)))
+          .all();
         for (const p of previous) {
-          for (const i of p.installments) if (i.fixedExpenseId) await t.update(s.fixedExpenses).set(softDelete()).where(eq(s.fixedExpenses.id, i.fixedExpenseId));
-          await t.update(s.payoffPlans).set({ status: 'cancelled', updatedAt: now() }).where(eq(s.payoffPlans.id, p.id));
+          for (const i of p.installments) if (i.fixedExpenseId) t.update(s.fixedExpenses).set(softDelete()).where(eq(s.fixedExpenses.id, i.fixedExpenseId)).run();
+          t.update(s.payoffPlans).set({ status: 'cancelled', updatedAt: now() }).where(eq(s.payoffPlans.id, p.id)).run();
         }
         const installments = [];
         for (const fe of payments) {
           const fixedExpenseId = randomUUID();
-          await t.insert(s.fixedExpenses).values({ ...fe, id: fixedExpenseId, cardId: fe.cardId ?? null, endDate: fe.endDate ?? null });
+          t.insert(s.fixedExpenses)
+            .values({ ...fe, id: fixedExpenseId, cardId: fe.cardId ?? null, endDate: fe.endDate ?? null })
+            .run();
           installments.push({ date: fe.anchorDate, amountCents: fe.amountCents, fixedExpenseId });
         }
-        await t.insert(s.payoffPlans).values({ id: randomUUID(), cardId, totalCents, installments, status: 'accepted' });
+        t.insert(s.payoffPlans).values({ id: randomUUID(), cardId, totalCents, installments, status: 'accepted' }).run();
       });
     },
 
@@ -307,8 +325,8 @@ export function createFinanceRepository(db: DB) {
 
     /** FM-27: guarda el orden de las categorías tal como quedó al arrastrarlas. */
     async reorderCategories(ids: string[]): Promise<void> {
-      await db.transaction(async (t) => {
-        for (const [i, id] of ids.entries()) await t.update(s.categories).set({ sortOrder: i, updatedAt: now() }).where(eq(s.categories.id, id));
+      db.transaction((t) => {
+        for (const [i, id] of ids.entries()) t.update(s.categories).set({ sortOrder: i, updatedAt: now() }).where(eq(s.categories.id, id)).run();
       });
     },
 
@@ -316,21 +334,21 @@ export function createFinanceRepository(db: DB) {
 
     /** Quita una cubeta extra; sus categorías vuelven a Fijos o Libre. */
     async removeBucket(key: string): Promise<void> {
-      await db.transaction(async (t) => {
-        await t.delete(s.buckets).where(eq(s.buckets.key, key));
-        await t.update(s.categories).set({ bucketKey: null }).where(eq(s.categories.bucketKey, key));
+      db.transaction((t) => {
+        t.delete(s.buckets).where(eq(s.buckets.key, key)).run();
+        t.update(s.categories).set({ bucketKey: null }).where(eq(s.categories.bucketKey, key)).run();
       });
     },
 
     async saveBuckets(buckets: BucketConfig[], fixedCoversCommitments: boolean): Promise<void> {
-      await db.transaction(async (t) => {
+      db.transaction((t) => {
         for (const b of buckets) {
-          await t
-            .insert(s.buckets)
+          t.insert(s.buckets)
             .values({ ...b, amountCents: b.amountCents ?? null })
-            .onConflictDoUpdate({ target: s.buckets.key, set: { label: b.label, pct: b.pct, amountCents: b.amountCents ?? null, priority: b.priority, enabled: b.enabled } });
+            .onConflictDoUpdate({ target: s.buckets.key, set: { label: b.label, pct: b.pct, amountCents: b.amountCents ?? null, priority: b.priority, enabled: b.enabled } })
+            .run();
         }
-        await t.update(s.settings).set({ fixedCoversCommitments }).where(eq(s.settings.id, 1));
+        t.update(s.settings).set({ fixedCoversCommitments }).where(eq(s.settings.id, 1)).run();
       });
     },
 

@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 import { CardForm } from '@/components/card-form';
 import { Field, FormScreen, MoneyField, PrimaryButton, TextField, moneyValue } from '@/components/form';
-import { cardStatus, formatMXN, msiAsFixedExpense, todayISO } from '@/domain';
+import { cardStatus, cardStatusIn, formatMXN, msiAsFixedExpense, todayISO } from '@/domain';
 import { useFinance } from '@/state/finance-store';
 
 import { AddedList, StepIntro, Stepper, SubForm, type StepProps } from './shared';
@@ -19,7 +19,7 @@ function MsiForm({ cardId }: { cardId: string }) {
   const add = async () => {
     if (!cents || !card) return;
     // La siguiente mensualidad entra en el próximo estado de cuenta; se paga en la fecha límite que sigue.
-    const s = cardStatus(card, state.transactions, todayISO());
+    const s = cardStatusIn(card, state, todayISO());
     const firstDue = s.paymentDue >= todayISO() ? s.paymentDue : cardStatus(card, [], s.nextCutoff).paymentDue;
     await mutate((r) => r.addFixedExpense(msiAsFixedExpense(name.trim() || `MSI ${card.name}`, cents, months, firstDue, 'otros', card.id)));
     setName('');

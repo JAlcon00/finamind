@@ -1,4 +1,4 @@
-import { addMonths, dateOf, dayOf, ymOf } from './dates';
+import { addMonths, dateOf, dayOf, inRange, ymOf } from './dates';
 import { sum } from './money';
 import { perPeriod } from './period';
 import { everyNMonths } from './schedule';
@@ -27,13 +27,22 @@ export function reservePerPeriod(fe: FixedExpense, s: PeriodSettings): number {
   return perPeriod(fe.amountCents, 12 / MONTHS_BETWEEN_PAYMENTS[fe.frequency], s.period);
 }
 
-/** Gastos fijos vigentes en el periodo (los que ya terminaron no se reservan). */
-export function activeFixedExpenses(list: FixedExpense[], range: DateRange): FixedExpense[] {
-  return list.filter((fe) => !fe.endDate || fe.endDate >= range.start);
+/** Pago único (p. ej. un pago del plan "pagar todo"): empieza y termina el mismo día. */
+export function isOneTimePayment(fe: FixedExpense): boolean {
+  return fe.endDate === fe.anchorDate;
 }
 
+/**
+ * Gastos fijos vigentes en el periodo (los que ya terminaron no se reservan).
+ * Un pago único solo está vigente en el periodo de su fecha.
+ */
+export function activeFixedExpenses(list: FixedExpense[], range: DateRange): FixedExpense[] {
+  return list.filter((fe) => (isOneTimePayment(fe) ? inRange(fe.anchorDate, range.start, range.end) : !fe.endDate || fe.endDate >= range.start));
+}
+
+/** Reserva del periodo: un pago único se aparta completo en su periodo; lo recurrente, su parte proporcional (RN-04). */
 export function fixedReserveForPeriod(list: FixedExpense[], range: DateRange, s: PeriodSettings): number {
-  return sum(activeFixedExpenses(list, range).map((fe) => reservePerPeriod(fe, s)));
+  return sum(activeFixedExpenses(list, range).map((fe) => (isOneTimePayment(fe) ? fe.amountCents : reservePerPeriod(fe, s))));
 }
 
 export interface DuePayment {

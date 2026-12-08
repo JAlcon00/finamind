@@ -138,7 +138,9 @@ function budgetWarnings(state: FinanceState, buckets: BucketAllocation[], commit
   const fixedTarget = fixedCfg ? bucketTargetCents(fixedCfg, income) : 0;
   const cut = buckets.filter((b) => b.shortfallCents > 0);
   if (fixed && fixedCfg && commitments > fixedTarget) {
-    const where = cut.length ? cut.map((b) => b.label).join(', ') : 'Libre';
+    // Fijos no se recorta a sí mismo: se nombran las otras cubetas que cedieron.
+    const others = cut.filter((b) => b.key !== 'fixed');
+    const where = others.length ? others.map((b) => b.label).join(', ') : 'Libre';
     const verb = state.budget.fixedCoversCommitments ? `Se recortó de: ${where}.` : 'Fijos no alcanza a cubrirlos.';
     const assigned = fixedCfg.amountCents !== undefined ? `lo que asignaste a Fijos (${formatMXN(fixedTarget)})` : `el ${fixed.pct}% de Fijos (${formatMXN(fixedTarget)})`;
     out.push(`Tus compromisos fijos (${formatMXN(commitments)}) superan ${assigned}. ${verb}`);

@@ -276,6 +276,17 @@ Formato Dado / Cuando / Entonces. Cada historia también cumple la Definición d
 - Onboarding reordenado: periodo, cuentas, tarjetas (con MSI), ingresos (¿dónde te lo depositan?), gastos fijos (¿cómo lo pagas?: débito/efectivo o una tarjeta), reparto y metas. Así cada ingreso y gasto fijo se liga al capturarlo y el reparto ya ve todos los compromisos.
 - Sin doble conteo: una compra con tarjeta cuenta una vez en su categoría; pagar la tarjeta es transferencia (baja la cuenta y la deuda, no es gasto en categorías ni en el estado del mes). El saldo capturado ya incluye lo anterior a su corte; si pasa otro corte sin actualizarlo, se arrastra con las compras y pagos posteriores.
 
+**FM-33 Números correctos de MSI, pagos únicos e ingresos** (RF-41, RF-43, RN-03, RN-04, RN-08, RN-09; auditoría del 8/12/2026)
+
+- Dada una TV de $12,000 a 12 MSI comprada el 25/11 en una tarjeta con corte 20 y saldo capturado de $6,000, cuando pasa el corte del 20/12 sin actualizar el saldo, entonces el saldo es $7,000 ($6,000 + la mensualidad de $1,000), no $18,000.
+- La compra a MSI no aparece como cargo del periodo; sus mensualidades que aún no entran a un estado de cuenta se muestran como "MSI pendientes" y sí cuentan en el uso de línea.
+- "Pagar todo" no cuenta dos veces la compra a MSI: deuda = saldo por pagar + cargos desde el corte + MSI pendientes.
+- Un pago único (empieza y termina el mismo día, como los del plan "pagar todo") se aparta completo en el periodo de su fecha y en ninguno más; ya no se promedia por semana.
+- Un gasto fijo cargado a la tarjeta que todavía no empieza no se resta del pago de esa tarjeta.
+- Un ingreso fijo cuyo primer pago es posterior al periodo no cuenta en ese periodo; un cobro ligado a un ingreso borrado o pausado cuenta como variable.
+- El aviso de compromisos ya no dice "Se recortó de: Fijos".
+- Toda escritura de varias filas en SQLite es atómica (callback síncrono con `.run()`): borrar y deshacer movimientos, MSI, cierres, retiros, cuentas, "pagar todo", categorías, cubetas, semilla y restaurar respaldo.
+
 ## 6. Definición de Listo (para empezar una historia)
 
 - Tiene RF y RN enlazados, criterios de aceptación y CC estimada.

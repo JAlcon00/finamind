@@ -1,4 +1,4 @@
-import { cardStatus } from './cards';
+import { cardStatus, cardStatusIn } from './cards';
 import { addDays } from './dates';
 import { fixedExpenseSchedule } from './fixed-expenses';
 import { incomeSchedule } from './income';
@@ -20,7 +20,7 @@ function cardEvents(state: FinanceState, today: ISODate, end: ISODate): Calendar
   for (const c of state.cards) {
     // Se recorren los ciclos que caen dentro del horizonte.
     for (let at = today; at <= end;) {
-      const s = cardStatus(c, at === today ? state.transactions : [], at);
+      const s = at === today ? cardStatusIn(c, state, at) : cardStatus(c, [], at);
       if (s.paymentDue >= today && s.paymentDue <= end && (at !== today || s.pendingToPayCents > 0)) {
         out.push({
           date: s.paymentDue,
