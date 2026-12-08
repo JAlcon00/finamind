@@ -108,7 +108,13 @@ function SortableItem({ id, index, count, gap, drag, ready, label, onCommit, onM
 
   const onLayout = (e: LayoutChangeEvent) => {
     const h = Math.round(e.nativeEvent.layout.height);
-    if (drag.heights.value[id] !== h) drag.heights.set({ ...drag.heights.value, [id]: h });
+    // Todas las filas se miden en el mismo cuadro. Desde JS, `.value` puede leer una copia vieja y cada
+    // `.set` pisaba las alturas de las demás: la lista nunca quedaba lista y se veía vacía.
+    // `modify` aplica el cambio en el hilo de UI sobre el valor real, así que ninguna medida se pierde.
+    drag.heights.modify((prev) => {
+      'worklet';
+      return prev[id] === h ? prev : { ...prev, [id]: h };
+    });
   };
 
   // VoiceOver: el arrastre tiene equivalente con acciones "Subir" y "Bajar" (FM-27, RNF-06).
