@@ -21,6 +21,10 @@ export async function verifyPin(pin: string): Promise<boolean> {
   return (await hash(pin, stored.salt)) === stored.hash;
 }
 
+export async function hasPin(): Promise<boolean> {
+  return (await SecureStore.getItemAsync(KEY)) !== null;
+}
+
 export async function clearPin(): Promise<void> {
   await SecureStore.deleteItemAsync(KEY);
 }

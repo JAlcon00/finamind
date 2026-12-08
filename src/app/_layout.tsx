@@ -1,7 +1,7 @@
 import '@/global.css';
 
 import { useMigrations } from 'drizzle-orm/expo-sqlite/migrator';
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider, type NativeStackNavigationOptions } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useColorScheme } from 'nativewind';
@@ -24,7 +24,14 @@ import migrations from '../../drizzle/migrations';
 
 SplashScreen.preventAutoHideAsync();
 
-const modal = { presentation: 'modal', headerShown: true } as const;
+// Hojas de iOS a pantalla completa con la rayita (grabber) arriba: se cierran deslizando hacia abajo.
+const modal: NativeStackNavigationOptions = {
+  presentation: 'formSheet',
+  headerShown: true,
+  sheetGrabberVisible: true,
+  sheetAllowedDetents: [1],
+  gestureEnabled: true,
+};
 
 // Encabezados y fondos de navegación con los mismos roles que el resto de la app.
 const navLight = {
