@@ -15,7 +15,7 @@ export function EventRow({ e }: { e: CalendarEvent }) {
         {EVENT_ICON[e.kind]} {shortDate(e.date)} · {e.title}
       </Text>
       {e.amountCents ? (
-        <Text className={`text-sm font-medium ${e.kind === 'income' ? 'text-green-700 dark:text-green-400' : 'text-slate-900 dark:text-slate-50'}`}>
+        <Text className={`text-sm font-medium tabular-nums ${e.kind === 'income' ? 'text-green-700 dark:text-green-400' : 'text-slate-900 dark:text-slate-50'}`}>
           {sign}
           {formatMXN(e.amountCents)}
         </Text>

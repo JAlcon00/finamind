@@ -8,11 +8,11 @@ import { usePalette } from '@/theme/use-theme-sync';
 /** Contenedor de formularios en hojas modales. */
 export function FormScreen({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="flex-1 bg-[#f2f2f7] dark:bg-black">
+    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="flex-1 bg-mineral dark:bg-black">
       <ScrollView contentContainerClassName="gap-4 p-4 pb-10" keyboardShouldPersistTaps="handled">
         {children}
       </ScrollView>
-      {footer ? <View className="border-t border-slate-200 bg-[#f2f2f7] p-4 pb-8 dark:border-slate-800 dark:bg-black">{footer}</View> : null}
+      {footer ? <View className="border-t border-slate-200 bg-mineral p-4 pb-8 dark:border-slate-800 dark:bg-black">{footer}</View> : null}
     </KeyboardAvoidingView>
   );
 }
@@ -20,9 +20,9 @@ export function FormScreen({ children, footer }: { children: ReactNode; footer?:
 export function Field({ label, children, hint }: { label: string; children: ReactNode; hint?: string }) {
   return (
     <View className="gap-1">
-      <Text className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{label}</Text>
+      <Text className="text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-400">{label}</Text>
       {children}
-      {hint ? <Text className="text-xs text-slate-500 dark:text-slate-400">{hint}</Text> : null}
+      {hint ? <Text className="text-xs text-slate-600 dark:text-slate-400">{hint}</Text> : null}
     </View>
   );
 }
@@ -54,7 +54,7 @@ export function MoneyField({ value, onChange, large, autoFocus, accessibilityLab
         placeholderTextColor={colors.muted}
         autoFocus={autoFocus}
         accessibilityLabel={accessibilityLabel ?? 'Monto'}
-        className={`flex-1 py-3 pl-1 ${large ? 'text-4xl font-bold' : 'text-base'} text-slate-900 dark:text-slate-50`}
+        className={`flex-1 py-3 pl-1 ${large ? 'text-4xl font-bold' : 'text-base'} tabular-nums text-slate-900 dark:text-slate-50`}
       />
     </View>
   );
@@ -111,9 +111,9 @@ export function Chips<T extends string>({ options, value, onChange, colors }: { 
             onPress={() => onChange(o.value)}
             accessibilityRole="radio"
             accessibilityState={{ selected }}
-            className={`min-h-11 flex-row items-center gap-1 rounded-full border px-3 py-2 ${selected ? 'border-brand bg-brand' : 'border-slate-300 bg-white dark:border-slate-700 dark:bg-[#1c1c1e]'}`}>
+            className={`min-h-11 flex-row items-center gap-1 rounded-full border px-3 py-2 ${selected ? 'border-brand bg-brand dark:border-brand-dark dark:bg-brand-dark' : 'border-slate-300 bg-white dark:border-slate-700 dark:bg-[#1c1c1e]'}`}>
             {color ? <View className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: color }} /> : null}
-            <Text className={`text-sm ${selected ? 'font-semibold text-white' : 'text-slate-700 dark:text-slate-200'}`}>{o.label}</Text>
+            <Text className={`text-sm ${selected ? 'font-semibold text-white dark:text-brand-ink' : 'text-slate-700 dark:text-slate-200'}`}>{o.label}</Text>
           </Pressable>
         );
       })}
@@ -143,8 +143,8 @@ export function DateField({ value, onChange, minimumDate }: { value: ISODate; on
 }
 
 export function PrimaryButton({ label, onPress, disabled, tone = 'brand' }: { label: string; onPress: () => void; disabled?: boolean; tone?: 'brand' | 'danger' | 'plain' }) {
-  const bg = { brand: 'bg-brand', danger: 'bg-red-600', plain: 'bg-slate-200 dark:bg-slate-800' }[tone];
-  const fg = tone === 'plain' ? 'text-slate-900 dark:text-slate-50' : 'text-white';
+  const bg = { brand: 'bg-brand dark:bg-brand-dark', danger: 'bg-red-600', plain: 'bg-slate-200 dark:bg-slate-800' }[tone];
+  const fg = { brand: 'text-white dark:text-brand-ink', danger: 'text-white', plain: 'text-slate-900 dark:text-slate-50' }[tone];
   return (
     <Pressable
       onPress={onPress}

@@ -45,7 +45,7 @@ export function CategoryDonut({ byCategory, top5 }: { byCategory: CategorySpendi
                 {i + 1}. {c.name}
               </Text>
             </View>
-            <Text className="text-sm font-medium text-slate-900 dark:text-slate-50">
+            <Text className="text-sm font-medium tabular-nums text-slate-900 dark:text-slate-50">
               {formatMXN(c.amountCents)} · {Math.round((c.amountCents / total) * 100)}%
             </Text>
           </View>
