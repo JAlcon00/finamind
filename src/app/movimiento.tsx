@@ -140,7 +140,7 @@ function ExpenseFields({ f, set, state }: { f: Form; set: SetForm; state: Financ
           colors={Object.fromEntries(categories.map((c) => [c.id, c.color]))}
         />
       </Field>
-      <Field label="Pagar con" hint={f.payWith?.startsWith('card:') ? 'Cuenta en su categoría, pero no descuenta de Libre: se paga al pagar la tarjeta.' : undefined}>
+      <Field label="Pagar con" hint={f.payWith?.startsWith('card:') ? 'Descuenta de su cubeta hoy. Pagar la tarjeta después es una transferencia, no otro gasto.' : undefined}>
         <Chips options={[...accountOptions(state), ...cards]} value={f.payWith} onChange={(payWith) => set({ payWith })} />
       </Field>
       {f.payWith?.startsWith('card:') && !f.isRefund ? <MsiFields f={f} set={set} state={state} /> : null}

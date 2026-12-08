@@ -1,4 +1,5 @@
-import { dateOf, daysInMonth, monthLabel, ymOf, type YM } from './dates';
+import { addDays, dateOf, daysInMonth, monthLabel, ymOf, type YM } from './dates';
+import { fixedExpenseSchedule, isOneTimePayment } from './fixed-expenses';
 import { PAYS_PER_YEAR, payDatesInRange } from './income';
 import { sum } from './money';
 import { perPeriod } from './period';
@@ -42,10 +43,14 @@ export interface MonthStatement {
   receivedCents: number;
   /** Ingresos fijos que faltan por llegar o por registrar. */
   pendingCents: number;
-  /** Gastos del mes (incluye compras con tarjeta y resta devoluciones). */
+  /** Gastos del mes hasta hoy (incluye compras con tarjeta, cargos automáticos y resta devoluciones). */
   expenseCents: number;
-  /** Ingresos − gastos. */
+  /** FM-35: gastos que faltan en el mes según su fecha: gastos fijos, cargos automáticos y movimientos a futuro. */
+  pendingExpenseCents: number;
+  /** FM-35: lo que de verdad llevas: ingresos recibidos − gastos hasta hoy. */
   resultCents: number;
+  /** FM-35: cómo cerrarías el mes: ingresos esperados − gastos hasta hoy − gastos por venir. */
+  expectedResultCents: number;
   /** Lo que apartaste a metas en el mes (sale del resultado, no es gasto). */
   savingCents: number;
 }
@@ -54,10 +59,20 @@ export function monthRange(ym: YM): DateRange {
   return { start: dateOf(ym.year, ym.month, 1), end: dateOf(ym.year, ym.month, daysInMonth(ym.year, ym.month)) };
 }
 
-/** Estado de resultados del mes `ym` (por defecto, el mes de `today`). */
-export function monthStatement(state: FinanceState, ymOrDate: YM | ISODate): MonthStatement {
+/** Gastos fijos que se pagan desde tus cuentas en (desde, hasta]; los de tarjeta ya van como cargos automáticos. */
+function upcomingFixedCents(state: FinanceState, from: ISODate, to: ISODate): number {
+  const own = state.fixedExpenses.filter((fe) => !fe.cardId && !isOneTimePayment(fe));
+  return sum(fixedExpenseSchedule(own, { start: addDays(from, 1), end: to }).map((p) => p.amountCents));
+}
+
+/**
+ * Estado de resultados del mes `ym` (o del mes de la fecha). `today` separa lo que ya pasó de lo que falta;
+ * sin él se toma el mes completo como transcurrido.
+ */
+export function monthStatement(state: FinanceState, ymOrDate: YM | ISODate, today?: ISODate): MonthStatement {
   const month = typeof ymOrDate === 'string' ? ymOf(ymOrDate) : ymOrDate;
   const range = monthRange(month);
+  const asOf = today && today < range.end ? today : range.end;
   const txs = txsInRange(state.transactions, range).filter((t) => t.type === 'income');
   const known = new Set(state.incomes.map((i) => i.id));
 
@@ -83,8 +98,14 @@ export function monthStatement(state: FinanceState, ymOrDate: YM | ISODate): Mon
   const variableCents = sum(txs.filter((t) => !t.incomeId || !known.has(t.incomeId)).map((t) => t.amountCents));
   const fixedCents = sum(incomes.map((l) => l.amountForMonthCents));
   const fixedReceived = sum(incomes.map((l) => l.receivedCents));
-  const totals = periodTotals(state.transactions, range);
+  const totals = periodTotals(state.transactions, { start: range.start, end: asOf }, state);
+  // Lo que falta del mes empieza mañana, o el día 1 si el mes aún no empieza.
+  const pendingFrom = asOf < range.start ? addDays(range.start, -1) : asOf;
+  const later = periodTotals(state.transactions, { start: addDays(pendingFrom, 1), end: range.end }, state);
+  const pendingExpenseCents = later.expenseCents + upcomingFixedCents(state, pendingFrom, range.end);
   const incomeCents = fixedCents + variableCents;
+  const receivedCents = fixedReceived + variableCents;
+  const savingCents = totals.savingCents + later.savingCents;
 
   return {
     month,
@@ -93,10 +114,12 @@ export function monthStatement(state: FinanceState, ymOrDate: YM | ISODate): Mon
     incomes,
     variableCents,
     incomeCents,
-    receivedCents: fixedReceived + variableCents,
+    receivedCents,
     pendingCents: fixedCents - fixedReceived,
     expenseCents: totals.expenseCents,
-    resultCents: incomeCents - totals.expenseCents,
-    savingCents: totals.savingCents,
+    pendingExpenseCents,
+    resultCents: receivedCents - totals.expenseCents,
+    expectedResultCents: incomeCents - totals.expenseCents - pendingExpenseCents,
+    savingCents,
   };
 }

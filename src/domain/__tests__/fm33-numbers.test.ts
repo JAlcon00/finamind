@@ -2,7 +2,6 @@ import { computeBudget, fixedCommitments } from '../budget';
 import { cardStatus, cardStatusIn } from '../cards';
 import { fixedReserveForPeriod, isOneTimePayment } from '../fixed-expenses';
 import { periodIncome } from '../income';
-import { cardLinkedMonthlyCents } from '../links';
 import { cardDebt, payoffAsFixedExpenses, payoffPlanForCard } from '../payoff';
 import { periodOf } from '../period';
 import type { CreditCard, FinanceState, FixedExpense, MsiPlan } from '../types';
@@ -80,13 +79,6 @@ describe('FM-33 pagos únicos y fechas de inicio', () => {
     const accepted = { ...s, fixedExpenses: payoffAsFixedExpenses(plan, card, 'otros').map((f, i) => ({ ...f, id: `pp${i}` })) };
     const week = periodOf('2026-12-08', WEEKLY);
     expect(fixedCommitments(accepted, week, '2026-12-08')).toBeGreaterThanOrEqual(plan.installments[0].amountCents);
-  });
-
-  it('un gasto ligado que aún no empieza no se resta del pago de la tarjeta', () => {
-    const later: FixedExpense = { id: 'g', name: 'Gym', amountCents: 50000, categoryId: 'otros', frequency: 'monthly', anchorDate: '2027-02-01', cardId: 'tdc' };
-    const s = base({ fixedExpenses: [later] });
-    expect(cardLinkedMonthlyCents(s, 'tdc', periodOf('2026-12-08', WEEKLY))).toBe(0);
-    expect(cardLinkedMonthlyCents(s, 'tdc', periodOf('2027-02-02', WEEKLY))).toBe(50000);
   });
 });
 

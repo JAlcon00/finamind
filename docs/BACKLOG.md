@@ -287,6 +287,22 @@ Formato Dado / Cuando / Entonces. Cada historia también cumple la Definición d
 - El aviso de compromisos ya no dice "Se recortó de: Fijos".
 - Toda escritura de varias filas en SQLite es atómica (callback síncrono con `.run()`): borrar y deshacer movimientos, MSI, cierres, retiros, cuentas, "pagar todo", categorías, cubetas, semilla y restaurar respaldo.
 
+**FM-34 Criterio único para contar el dinero** (RN-05, RN-06, RN-12, RN-12b; decisión de Jesús del 8/12/2026)
+
+- Dada una cena de $1,500 con tarjeta, entonces gasta Libre ese día; pagar la tarjeta después no gasta ninguna cubeta y la barra de Libre coincide con el filtro "Libre" de Movimientos.
+- La tarjeta solo pide en Fijos la deuda que no salió del presupuesto (saldo capturado − compras registradas − cargos automáticos + pagos), hasta el pago elegido (sin intereses, mínimo u otro monto). Los pagos se aplican primero a esa deuda.
+- Una compra a MSI y los gastos fijos cargados a la tarjeta (gym, recargas, MSI del onboarding) se cobran solos: gastan Fijos en su fecha, entran al saldo de la tarjeta y no se registran a mano.
+- Estado del mes, tendencia y dona cuentan la mensualidad MSI del mes, no la compra completa.
+- Fijos se acumula: con renta de $3,500 y sueldo semanal de $2,092.80, cada semana guarda lo que no usa y la semana de la renta lo usa. Si no alcanza, lo que falta se descuenta de Libre y se avisa. El tope es un pago completo de cada gasto fijo; lo que pasa del tope vuelve como sobrante.
+- El cierre de periodo ofrece solo el sobrante real (Libre que quedó − lo que Fijos gastó de más + lo que Fijos no necesita guardar).
+
+**FM-35 Ahorro sin doble conteo y estado del mes honesto** (RF-25, RF-60, RN-13; auditoría del 8/12/2026)
+
+- Dado que aporto $1,000 a una meta desde Débito, entonces Débito baja $1,000 y la meta sube $1,000; retirar regresa el dinero a la cuenta.
+- El monto inicial de una meta es solo lo que está guardado aparte (el formulario lo explica).
+- Estado del mes: "Resultado hasta hoy" = ingresos recibidos − gastos hasta hoy; "Al cierre del mes" = ingresos esperados − gastos hasta hoy − gastos por venir (gastos fijos desde tus cuentas, cargos automáticos a tarjeta y movimientos a futuro). El 5 de enero ya no dice que ganaste $10,464 sin haber cobrado.
+- El widget del estado muestra Recibido, Gastos y Resultado, más lo que falta por llegar y el cierre esperado.
+
 ## 6. Definición de Listo (para empezar una historia)
 
 - Tiene RF y RN enlazados, criterios de aceptación y CC estimada.

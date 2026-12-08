@@ -39,7 +39,9 @@ describe('FM-31 estado de resultados del mes', () => {
     expect(st.pendingCents).toBe(1046400 - 418560);
     expect(st.incomeCents).toBe(1046400);
     expect(st.expenseCents).toBe(250000);
-    expect(st.resultCents).toBe(1046400 - 250000);
+    // FM-35: el resultado real usa lo recibido; el esperado, lo que falta por llegar.
+    expect(st.resultCents).toBe(418560 - 250000);
+    expect(st.expectedResultCents).toBe(1046400 - 250000);
     expect(st.savingCents).toBe(100000);
   });
 
@@ -64,7 +66,8 @@ describe('FM-31 estado de resultados del mes', () => {
     const ene = monthStatement(s, '2027-01-20');
     expect(ene.incomes.map((l) => l.incomeId)).toEqual(['sueldo']);
     expect(ene.incomes[0].payDates).toHaveLength(4);
-    expect(ene.resultCents).toBe(837120 - 5000000);
+    expect(ene.resultCents).toBe(0 - 5000000);
+    expect(ene.expectedResultCents).toBe(837120 - 5000000);
     expect(monthRange({ year: 2028, month: 2 })).toEqual({ start: '2028-02-01', end: '2028-02-29' });
   });
 });

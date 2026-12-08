@@ -79,9 +79,22 @@ export function StatementCard({ st, onShift }: { st: MonthStatement; onShift?: (
         detail={st.pendingCents > 0 ? `Recibido ${formatMXN(st.receivedCents)} · por llegar ${formatMXN(st.pendingCents)}` : undefined}
       />
       <Divider />
-      <Row label="Gastos del mes" cents={st.expenseCents} strong detail="Incluye compras con tarjeta y resta devoluciones" />
+      <Row label="Gastos hasta hoy" cents={st.expenseCents} strong detail="Incluye compras con tarjeta, mensualidades MSI y resta devoluciones" />
+      {st.pendingExpenseCents > 0 ? <Row label="Gastos por venir" cents={st.pendingExpenseCents} detail="Gastos fijos y cargos a tarjeta que faltan este mes" /> : null}
       <Divider />
-      <Row label="Resultado" cents={st.resultCents} strong tone={resultTone} detail={st.savingCents ? `De ahí apartaste ${formatMXN(st.savingCents)} a tus metas` : undefined} />
+      <Row
+        label="Resultado hasta hoy"
+        cents={st.resultCents}
+        strong
+        tone={resultTone}
+        detail={st.savingCents ? `Ingresos recibidos − gastos. De ahí apartaste ${formatMXN(st.savingCents)} a tus metas` : 'Ingresos recibidos − gastos'}
+      />
+      <Row
+        label="Al cierre del mes"
+        cents={st.expectedResultCents}
+        tone={st.expectedResultCents < 0 ? colors.danger : undefined}
+        detail="Si llega lo esperado y pagas lo que falta"
+      />
     </Card>
   );
 }

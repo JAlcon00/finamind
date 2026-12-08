@@ -172,7 +172,7 @@ function StatementWidget({ st, size }: { st: MonthStatement; size: WidgetSize })
       </Pressable>
     );
   const tone = st.resultCents < 0 ? colors.danger : colors.positive;
-  const label = `Resultado de ${st.label}: ${formatMXN(st.resultCents)}. Ingresos ${formatMXN(st.incomeCents)}, gastos ${formatMXN(st.expenseCents)}`;
+  const label = `Resultado de ${st.label} hasta hoy: ${formatMXN(st.resultCents)}. Recibido ${formatMXN(st.receivedCents)}, gastos ${formatMXN(st.expenseCents)}. Al cierre del mes: ${formatMXN(st.expectedResultCents)}`;
   if (size === 's') {
     return (
       <Pad onPress={open} label={label}>
@@ -182,7 +182,7 @@ function StatementWidget({ st, size }: { st: MonthStatement; size: WidgetSize })
             {formatMXN(st.resultCents)}
           </Text>
           <Text className="text-xs text-ink2 tabular-nums dark:text-ink2-dark" numberOfLines={1}>
-            Ingresos {formatMXN(st.incomeCents)}
+            Al cierre {formatMXN(st.expectedResultCents)}
           </Text>
         </View>
       </Pad>
@@ -194,7 +194,7 @@ function StatementWidget({ st, size }: { st: MonthStatement; size: WidgetSize })
       <View className="flex-1 flex-row items-end gap-3">
         {(
           [
-            ['Ingresos', st.incomeCents, colors.income],
+            ['Recibido', st.receivedCents, colors.income],
             ['Gastos', st.expenseCents, undefined],
             ['Resultado', st.resultCents, tone],
           ] as const
@@ -209,7 +209,7 @@ function StatementWidget({ st, size }: { st: MonthStatement; size: WidgetSize })
       </View>
       {st.pendingCents > 0 ? (
         <Text className="mt-1 text-xs text-ink2 tabular-nums dark:text-ink2-dark" numberOfLines={1}>
-          Por llegar {formatMXN(st.pendingCents)}
+          Por llegar {formatMXN(st.pendingCents)} · al cierre {formatMXN(st.expectedResultCents)}
         </Text>
       ) : null}
     </Pad>

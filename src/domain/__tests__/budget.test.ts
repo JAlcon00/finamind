@@ -79,7 +79,7 @@ describe('FM-05 reparto por prioridades (RN-05)', () => {
     const b = computeBudget(stateWith(), MARCH, '2026-03-05');
     expect(b.free).toMatchObject({ allocatedCents: 0, pct: 0 });
   });
-  it('RN-06: compras con tarjeta no consumen cubeta; el pago de tarjeta va a Fijos', () => {
+  it('RN-06 (FM-34): la compra con tarjeta gasta su cubeta al comprar; el pago de tarjeta es transferencia', () => {
     const s = base(1000000);
     s.transactions = [
       { id: '1', date: '2026-03-02', type: 'expense', amountCents: 70000, categoryId: 'comida', cardId: 'c' },
@@ -89,8 +89,8 @@ describe('FM-05 reparto por prioridades (RN-05)', () => {
       { id: '5', date: '2026-03-04', type: 'saving', amountCents: 50000, goalId: 'g' },
     ];
     const b = computeBudget(s, MARCH, '2026-03-05');
-    expect(b.free.spentCents).toBe(30000);
-    expect(b.buckets[0].spentCents).toBe(450000);
+    expect(b.free.spentCents).toBe(100000);
+    expect(b.buckets[0].spentCents).toBe(350000);
     expect(b.buckets[1].spentCents).toBe(50000);
   });
   it('compromisos incluyen el saldo de tarjetas que vencen en el periodo', () => {

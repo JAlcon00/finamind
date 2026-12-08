@@ -36,7 +36,9 @@ export default function NewGoalScreen() {
       <Field label="¿Cuánto quieres juntar?">
         <MoneyField value={target} onChange={setTarget} accessibilityLabel="Objetivo" />
       </Field>
-      <Field label="¿Cuánto llevas ahorrado?" hint="Opcional: lo que ya tienes guardado para esta meta.">
+      <Field
+        label="¿Cuánto llevas ahorrado?"
+        hint="Opcional: lo que ya tienes guardado aparte para esta meta. Si ese dinero está en una de tus cuentas, regístralo como aportación desde esa cuenta para no contarlo dos veces.">
         <MoneyField value={initial} onChange={setInitial} accessibilityLabel="Monto inicial" />
       </Field>
       <Field label="Fecha límite">

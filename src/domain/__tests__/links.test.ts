@@ -1,7 +1,7 @@
 import { cardPaymentsDue, fixedCommitments } from '../budget';
 import { upcomingEvents } from '../calendar';
 import { cardStatus } from '../cards';
-import { cardCommitments, cardLinkedMonthlyCents, cardPayAccount, cardPlannedPayment, cardPlannedPending, incomeAccount } from '../links';
+import { cardCommitments, cardPayAccount, cardPlanPaymentsCents, cardPlannedPayment, cardPlannedPending, cardUnbudgetedDebt, incomeAccount } from '../links';
 import { periodOf } from '../period';
 import type { Account, CreditCard, FixedExpense } from '../types';
 import { inc, MONTHLY, stateWith } from './helpers';
@@ -42,28 +42,71 @@ describe('Tarjetas de crédito como gasto fijo', () => {
     expect(cardPayAccount(tdc, [nomina])).toBeUndefined();
   });
 
-  it('el pago que vence en el periodo entra en Fijos con el monto elegido', () => {
+  it('FM-34: la deuda que no salió del presupuesto entra en Fijos, hasta el pago elegido', () => {
     const s = stateWith({ cards: [{ ...tdc, fixedPayment: 'custom', fixedPaymentCents: 150000, payFromAccountId: 'a' }], accounts: [nomina] });
     expect(cardCommitments(s, DEC, '2026-12-01')).toEqual([
-      { cardId: 'c', name: 'TDC', dueDate: '2026-12-10', amountCents: 150000, plannedCents: 150000, linkedCents: 0, accountId: 'a' },
+      { cardId: 'c', name: 'TDC', dueDate: '2026-12-10', amountCents: 150000, plannedCents: 150000, unbudgetedCents: 300000, linkedCents: 0, accountId: 'a' },
     ]);
     expect(cardPaymentsDue(s, DEC, '2026-12-01')).toBe(150000);
     // Sin saldo no hay compromiso.
     expect(cardCommitments(stateWith({ cards: [{ ...tdc, statementBalanceCents: 0 }] }), DEC, '2026-12-01')).toEqual([]);
   });
 
-  it('un gasto fijo pagado con la tarjeta no se cuenta dos veces', () => {
-    const s = stateWith({ cards: [tdc], fixedExpenses: [gym, { ...gym, id: 'r', name: 'Recargas', amountCents: 30000, frequency: 'bimonthly' }] });
-    expect(cardLinkedMonthlyCents(s, 'c', DEC)).toBe(75000);
-    const [c] = cardCommitments(s, DEC, '2026-12-01');
-    expect(c).toMatchObject({ plannedCents: 300000, linkedCents: 75000, amountCents: 225000 });
-    // Gym $600 + recargas $150 de reserva + $2,250 del resto de la tarjeta = $3,000, no $3,750.
-    expect(fixedCommitments(s, DEC, '2026-12-01')).toBe(300000);
+  it('FM-34: lo que compraste con la tarjeta ya gastó su cubeta y no se vuelve a apartar', () => {
+    const compra = { id: 'x', date: '2026-11-15', type: 'expense' as const, amountCents: 100000, categoryId: 'comida', cardId: 'c' };
+    const s = stateWith({ cards: [tdc], transactions: [compra] });
+    expect(cardUnbudgetedDebt(tdc, s, '2026-12-01')).toBe(200000);
+    expect(cardCommitments(s, DEC, '2026-12-01')[0]).toMatchObject({ plannedCents: 300000, unbudgetedCents: 200000, amountCents: 200000 });
+    // Los pagos se aplican primero a la deuda sin presupuestar.
+    const pago = { id: 'p', date: '2026-11-25', type: 'card_payment' as const, amountCents: 150000, cardId: 'c' };
+    expect(cardUnbudgetedDebt(tdc, { ...s, transactions: [compra, pago] }, '2026-12-01')).toBe(50000);
+    // Un pago antes del corte ya pagó compras registradas: lo que queda del saldo es deuda sin presupuestar.
+    const pagoViejo = { ...pago, id: 'pv', date: '2026-11-10', amountCents: 100000 };
+    expect(cardUnbudgetedDebt(tdc, { ...s, transactions: [compra, pagoViejo] }, '2026-12-01')).toBe(300000);
+    // Si todo el saldo son compras registradas, la tarjeta no aparta nada en Fijos.
+    expect(cardCommitments(stateWith({ cards: [tdc], transactions: [{ ...compra, amountCents: 300000 }] }), DEC, '2026-12-01')).toEqual([]);
   });
 
-  it('si los gastos ligados superan el pago planeado, la tarjeta no aparta nada extra', () => {
-    const s = stateWith({ cards: [{ ...tdc, fixedPayment: 'minimum' }], fixedExpenses: [gym] });
-    expect(cardCommitments(s, DEC, '2026-12-01')[0]).toMatchObject({ plannedCents: 40000, linkedCents: 40000, amountCents: 0 });
+  it('un gasto fijo cargado a la tarjeta se cobra solo y no se cuenta dos veces', () => {
+    const gymNov = { ...gym, anchorDate: '2026-11-05' };
+    const s = stateWith({ cards: [tdc], fixedExpenses: [gymNov] });
+    // El gym del 5 de noviembre ya viene en el estado del 20 de noviembre y se aparta en Fijos por su cuenta.
+    expect(cardUnbudgetedDebt(tdc, s, '2026-12-01')).toBe(240000);
+    expect(fixedCommitments(s, DEC, '2026-12-01')).toBe(60000 + 240000);
+    // Una mensualidad MSI que vence el 10 de diciembre ya viene en el estado del 20 de noviembre.
+    const msi: FixedExpense = {
+      id: 'm',
+      name: 'Laptop',
+      amountCents: 80000,
+      categoryId: 'otros',
+      frequency: 'monthly',
+      anchorDate: '2026-12-10',
+      endDate: '2027-02-10',
+      cardId: 'c',
+    };
+    expect(cardUnbudgetedDebt(tdc, stateWith({ cards: [tdc], fixedExpenses: [msi] }), '2026-12-01')).toBe(220000);
+    // El gasto de otra tarjeta no cuenta.
+    expect(cardUnbudgetedDebt(tdc, stateWith({ cards: [tdc], fixedExpenses: [{ ...gymNov, cardId: 'otra' }] }), '2026-12-01')).toBe(300000);
+    // Un gasto que empieza después del corte todavía no está en el saldo.
+    expect(cardUnbudgetedDebt(tdc, stateWith({ cards: [tdc], fixedExpenses: [gym] }), '2026-12-01')).toBe(300000);
+  });
+
+  it('el mínimo limita lo que se aparta y los pagos del plan "pagar todo" ya lo cubren', () => {
+    const s = stateWith({ cards: [{ ...tdc, fixedPayment: 'minimum' }] });
+    expect(cardCommitments(s, DEC, '2026-12-01')[0]).toMatchObject({ plannedCents: 40000, amountCents: 40000 });
+    const plan: FixedExpense = {
+      id: 'pp',
+      name: 'Pago TDC (1/3)',
+      amountCents: 100000,
+      categoryId: 'otros',
+      frequency: 'monthly',
+      anchorDate: '2026-12-10',
+      endDate: '2026-12-10',
+      cardId: 'c',
+    };
+    expect(cardPlanPaymentsCents(stateWith({ fixedExpenses: [plan] }), 'c', DEC)).toBe(100000);
+    const withPlan = stateWith({ cards: [tdc], fixedExpenses: [plan] });
+    expect(cardCommitments(withPlan, DEC, '2026-12-01')[0]).toMatchObject({ linkedCents: 100000, amountCents: 200000 });
   });
 
   it('el calendario avisa el pago planeado', () => {

@@ -18,7 +18,8 @@ describe('FM-10 filtros y agrupación (RF-26)', () => {
     expect(ids(filterMovements(txs, { kind: 'category', id: 'comida' }, DEFAULT_CATEGORIES))).toEqual(['1']);
     expect(ids(filterMovements(txs, { kind: 'account', id: 'd' }, DEFAULT_CATEGORIES))).toEqual(['1', '3', '5']);
     expect(ids(filterMovements(txs, { kind: 'card', id: 'c' }, DEFAULT_CATEGORIES))).toEqual(['2', '5']);
-    expect(ids(filterMovements(txs, { kind: 'bucket', key: 'fixed' }, DEFAULT_CATEGORIES))).toEqual(['2', '5']);
+    // FM-34: igual que el presupuesto, el pago de tarjeta (5) no es de ninguna cubeta.
+    expect(ids(filterMovements(txs, { kind: 'bucket', key: 'fixed' }, DEFAULT_CATEGORIES))).toEqual(['2']);
     expect(ids(filterMovements(txs, { kind: 'bucket', key: 'free' }, DEFAULT_CATEGORIES))).toEqual(['1']);
     expect(ids(filterMovements(txs, { kind: 'bucket', key: 'savings' }, DEFAULT_CATEGORIES))).toEqual(['4', '6']);
   });

@@ -48,8 +48,8 @@ export default function HomeScreen() {
   const [editing, setEditing] = useState(false);
   const today = todayISO();
   const d = useMemo(() => buildDashboard(state, periodOf(today, state.settings), today), [state, today]);
-  const trend = useMemo(() => monthlyTrend(state.transactions, today), [state.transactions, today]);
-  const statement = useMemo(() => monthStatement(state, today), [state, today]);
+  const trend = useMemo(() => monthlyTrend(state.transactions, today, 6, state), [state, today]);
+  const statement = useMemo(() => monthStatement(state, today, today), [state, today]);
   const data: WidgetData = { d, state, today, trend, statement };
 
   const toggleEditing = () => {

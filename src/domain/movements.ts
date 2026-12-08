@@ -1,3 +1,4 @@
+import { bucketOfTx } from './spending';
 import type { BucketKey, Category, ISODate, Transaction } from './types';
 
 export type MovementFilter =
@@ -7,12 +8,14 @@ export type MovementFilter =
   | { kind: 'card'; id: string }
   | { kind: 'bucket'; key: Extract<BucketKey, 'fixed' | 'savings'> | 'free' };
 
-/** Cubeta a la que pertenece un movimiento para filtrar (por la categoría, aunque se pague con tarjeta). */
+/**
+ * Cubeta que consume un movimiento, igual que en el presupuesto (FM-34): la compra con tarjeta cuenta en
+ * la cubeta de su categoría y el pago de tarjeta no es de ninguna (es transferencia). Las cubetas extra
+ * no se filtran aquí.
+ */
 export function movementBucket(t: Transaction, categories: Category[]): 'fixed' | 'free' | 'savings' | null {
-  if (t.type === 'saving' || t.type === 'goal_withdrawal') return 'savings';
-  if (t.type === 'card_payment') return 'fixed';
-  if (t.type !== 'expense') return null;
-  return categories.find((c) => c.id === t.categoryId)?.kind === 'fixed' ? 'fixed' : 'free';
+  const key = bucketOfTx(t, new Map(categories.map((c) => [c.id, c])));
+  return key === 'fixed' || key === 'free' || key === 'savings' ? key : null;
 }
 
 function matches(t: Transaction, f: MovementFilter, categories: Category[]): boolean {

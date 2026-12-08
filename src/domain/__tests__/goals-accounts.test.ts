@@ -66,7 +66,8 @@ describe('FM-11 saldos por cuenta (RN-13)', () => {
         { id: '6', date: '2026-12-01', type: 'expense', amountCents: 10000, accountId: 'otra' },
       ],
     );
-    expect(r.balanceCents).toBe(500000 + 100000 - 50000 + 20000);
+    // FM-35: la aportación a la meta sale de la cuenta.
+    expect(r.balanceCents).toBe(500000 + 100000 - 50000 + 20000 - 10000);
   });
 });
 

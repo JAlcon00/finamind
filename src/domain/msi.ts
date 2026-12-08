@@ -33,15 +33,6 @@ export function msiTransactionIds(plans: MsiPlan[]): Set<string> {
   return new Set(plans.flatMap((p) => (p.transactionId ? [p.transactionId] : [])));
 }
 
-/** Mensualidades de los planes de una tarjeta con fecha en (desde, hasta]. */
-export function msiInstallmentsBetween(plans: MsiPlan[], cardId: string, from: ISODate, to: ISODate): number {
-  return plans
-    .filter((p) => p.cardId === cardId)
-    .flatMap((p) => msiInstallments(p))
-    .filter((i) => i.date > from && i.date <= to)
-    .reduce((a, i) => a + i.amountCents, 0);
-}
-
 /** Mensualidades que faltan por pagar a partir de `today`. */
 export function msiRemaining(plan: MsiPlan, today: ISODate) {
   const left = msiInstallments(plan).filter((i) => i.date >= today);

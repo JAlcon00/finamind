@@ -27,7 +27,8 @@ describe('gasto por categoría y devoluciones (RN-14)', () => {
     expect(cats.find((c) => c.categoryId === 'inexistente')).toMatchObject({ name: 'Sin categoría', color: '#94a3b8' });
   });
   it('consumo por cubeta', () => {
-    expect(bucketSpending(s, DEC)).toEqual({ fixed: 50000, free: 90000 + 1000 + 2000, savings: 30000, extra: {} });
+    // FM-34: la compra con tarjeta (comida) gasta Libre al comprar; el pago de tarjeta no consume nada.
+    expect(bucketSpending(s, DEC)).toEqual({ fixed: 0, free: 90000 + 50000 + 1000 + 2000, savings: 30000, extra: {} });
   });
   it('totales del periodo', () => {
     expect(periodTotals(s.transactions, DEC)).toEqual({ incomeCents: 900000, expenseCents: 90000 + 50000 + 3000, savingCents: 30000 });

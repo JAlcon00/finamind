@@ -34,6 +34,9 @@ export function BucketBars({ budget }: { budget: BudgetResult }) {
                 </View>
               </View>
               <ProgressBar ratio={ratio} colors={bucketGradient(b.key, over, dark)} />
+              {b.carryInCents > 0 ? (
+                <Text className="mt-1 text-xs text-ink2 dark:text-ink2-dark">Incluye {formatMXN(b.carryInCents)} apartados en periodos anteriores.</Text>
+              ) : null}
             </View>
           );
         })}
