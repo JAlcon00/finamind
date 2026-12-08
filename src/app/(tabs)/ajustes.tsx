@@ -5,9 +5,12 @@ import { AccountsCard } from '@/components/accounts-card';
 import { Segmented } from '@/components/form';
 import { Screen } from '@/components/screen';
 import { SettingsGroup, SettingsRow } from '@/components/settings-row';
+import { announce } from '@/services/a11y';
 import { pickBackup, restoreBackup, shareBackup } from '@/services/backup';
+import { confirm } from '@/services/confirm';
 import { authenticateBiometric, biometricLabel, clearPin } from '@/services/lock';
 import { clearReminders, requestReminderPermission } from '@/services/reminders';
+import { resetEverything } from '@/services/reset';
 import { useFinance } from '@/state/finance-store';
 import { usePreferences, type ThemePreference } from '@/state/preferences-store';
 import { tiles } from '@/theme/colors';
@@ -27,8 +30,21 @@ export default function SettingsScreen() {
   const lockOn = usePreferences((p) => p.lock);
   const setLock = usePreferences((p) => p.setLock);
 
+  // Cada ajuste se confirma antes de aplicarse; el control no cambia hasta que se acepta.
+  const changeTheme = async (next: ThemePreference) => {
+    if (next === theme) return;
+    const label = OPTIONS.find((o) => o.value === next)?.label ?? next;
+    if (await confirm({ title: '¿Cambiar la apariencia?', message: `FinaMind se verá en modo ${label}.`, confirmLabel: 'Cambiar' })) setTheme(next);
+  };
+
   // FM-22: activar pide crear el código; desactivar pide Face ID para que nadie más lo apague.
   const toggleLock = async (on: boolean) => {
+    const ok = await confirm(
+      on
+        ? { title: '¿Activar el bloqueo?', message: 'Crearás un código de 4 dígitos y FinaMind lo pedirá (o Face ID) al abrir.', confirmLabel: 'Activar' }
+        : { title: '¿Desactivar el bloqueo?', message: 'Cualquiera con tu iPhone desbloqueado podrá ver tus finanzas.', confirmLabel: 'Desactivar', destructive: true },
+    );
+    if (!ok) return;
     if (on) {
       router.push('/bloqueo');
       return;
@@ -40,6 +56,17 @@ export default function SettingsScreen() {
   };
 
   const toggleReminders = async (on: boolean) => {
+    const ok = await confirm(
+      on
+        ? { title: '¿Activar recordatorios?', message: 'Te avisaremos a las 9:00 de pagos, gastos fijos, cortes y fechas límite.', confirmLabel: 'Activar' }
+        : {
+            title: '¿Desactivar recordatorios?',
+            message: 'Se cancelarán los avisos programados y no recibirás más hasta que los vuelvas a activar.',
+            confirmLabel: 'Desactivar',
+            destructive: true,
+          },
+    );
+    if (!ok) return;
     if (!on) {
       setReminders(false);
       await clearReminders();
@@ -91,11 +118,53 @@ export default function SettingsScreen() {
       { text: 'Eliminar', style: 'destructive', onPress: () => mutate((r) => r.deleteAccount(id)) },
     ]);
 
+  const confirmDefaultAccount = async (id: string, name: string) => {
+    if (await confirm({ title: `¿Usar ${name} por defecto?`, message: 'Será la cuenta que aparece seleccionada al capturar un movimiento.', confirmLabel: 'Usar por defecto' })) {
+      await mutate((r) => r.setDefaultAccount(id));
+    }
+  };
+
+  // Borrar todo: dos confirmaciones (la primera ofrece exportar antes) y Face ID si el bloqueo está activo.
+  const wipeAll = async () => {
+    try {
+      await resetEverything();
+      announce('Se borraron todos tus datos. Empieza de nuevo la configuración.');
+    } catch (e) {
+      Alert.alert('No se pudo borrar', `${(e as Error).message} Tus datos no cambiaron.`);
+    }
+  };
+
+  const confirmWipeFinal = async () => {
+    const ok = await confirm({
+      title: '¿Seguro que quieres borrar todo?',
+      message: 'Esta acción no se puede deshacer. Sin un respaldo exportado, tus datos se pierden para siempre.',
+      confirmLabel: 'Borrar todo',
+      destructive: true,
+    });
+    if (!ok) return;
+    if (lockOn) {
+      const bio = await biometricLabel().catch(() => null);
+      if (bio && !(await authenticateBiometric().catch(() => false))) return;
+    }
+    await wipeAll();
+  };
+
+  const startWipe = () =>
+    Alert.alert(
+      'Borrar todo y empezar de cero',
+      'Se borrarán tus movimientos, cuentas, tarjetas, metas, categorías, recordatorios, bloqueo y el orden del dashboard. Volverás a la configuración inicial. Te recomendamos exportar un respaldo antes.',
+      [
+        { text: 'Exportar respaldo primero', onPress: exportBackup },
+        { text: 'Continuar sin respaldo', style: 'destructive', onPress: confirmWipeFinal },
+        { text: 'Cancelar', style: 'cancel' },
+      ],
+    );
+
   const accountMenu = (id: string) => {
     const acc = state.accounts.find((a) => a.id === id);
     if (!acc) return;
     Alert.alert(acc.name, undefined, [
-      { text: 'Usar por defecto', onPress: () => mutate((r) => r.setDefaultAccount(id)) },
+      { text: 'Usar por defecto', onPress: () => confirmDefaultAccount(id, acc.name) },
       { text: 'Eliminar', style: 'destructive', onPress: () => confirmDeleteAccount(id, acc.name) },
       { text: 'Cancelar', style: 'cancel' },
     ]);
@@ -105,7 +174,7 @@ export default function SettingsScreen() {
     <Screen title="Ajustes">
       <SettingsGroup title="Apariencia">
         <View className="p-3">
-          <Segmented options={OPTIONS} value={theme} onChange={setTheme} />
+          <Segmented options={OPTIONS} value={theme} onChange={changeTheme} />
         </View>
       </SettingsGroup>
       <SettingsGroup title="Avisos y seguridad">
@@ -141,6 +210,9 @@ export default function SettingsScreen() {
       <SettingsGroup title="Respaldo" footer="Tus datos solo viven en este teléfono. Exporta un respaldo de vez en cuando y guárdalo en Archivos o iCloud Drive.">
         <SettingsRow icon="square.and.arrow.up" tint={tiles.blue} label="Exportar respaldo" onPress={exportBackup} />
         <SettingsRow icon="square.and.arrow.down" tint={tiles.teal} label="Importar respaldo" onPress={importBackup} last />
+      </SettingsGroup>
+      <SettingsGroup title="Zona de peligro" footer="Deja FinaMind como recién instalada. Exporta un respaldo antes si quieres conservar algo.">
+        <SettingsRow icon="trash.fill" tint={tiles.red} label="Borrar todo y empezar de cero" hint="Pide confirmación antes de borrar" onPress={startWipe} destructive last />
       </SettingsGroup>
       <Text className="pb-4 text-center text-[13px] text-ink2 dark:text-ink2-dark">FinaMind 1.0.0 · tus datos viven solo en este teléfono.</Text>
     </Screen>
