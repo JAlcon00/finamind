@@ -4,6 +4,7 @@
  * - Montos: centavos enteros (R-04). Nunca se guardan decimales.
  * Este módulo no importa React, Expo ni SQLite (RNF-09).
  */
+import type { CardNetwork } from './card-design';
 
 export type ISODate = string;
 /** Monto en centavos enteros de MXN. */
@@ -75,7 +76,17 @@ export interface FixedExpense {
 
 export type AccountType = 'cash' | 'debit' | 'bank' | 'other';
 
-export interface Account {
+/** Apariencia de una tarjeta física (crédito o débito). Todo opcional. */
+export interface CardLook {
+  /** Etiqueta corta del usuario, p. ej. "Nómina". */
+  label?: string;
+  last4?: string;
+  network?: CardNetwork;
+  /** Clave de `CARD_DESIGNS`; sin ella se elige una estable por id. */
+  design?: string;
+}
+
+export interface Account extends CardLook {
   id: string;
   name: string;
   type: AccountType;
@@ -84,10 +95,9 @@ export interface Account {
   isDefault?: boolean;
 }
 
-export interface CreditCard {
+export interface CreditCard extends CardLook {
   id: string;
   name: string;
-  last4?: string;
   cutoffDay: number;
   paymentDay: number;
   creditLimitCents: Cents;

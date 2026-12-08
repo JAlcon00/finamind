@@ -1,7 +1,22 @@
 import { and, desc, eq, isNull, sql } from 'drizzle-orm';
 import { randomUUID } from 'expo-crypto';
 
-import type { Account, BucketConfig, BudgetPeriod, Category, CreditCard, MsiPlan, PeriodClose, FinanceState, FixedExpense, Goal, Income, Transaction, Weekday } from '@/domain';
+import type {
+  Account,
+  BucketConfig,
+  CardLook,
+  BudgetPeriod,
+  Category,
+  CreditCard,
+  MsiPlan,
+  PeriodClose,
+  FinanceState,
+  FixedExpense,
+  Goal,
+  Income,
+  Transaction,
+  Weekday,
+} from '@/domain';
 
 import type { DB } from '../db';
 import { toAccount, toBucket, toCard, toCategory, toFixedExpense, toGoal, toIncome, toMsiPlan, toPeriodClose, toPeriodSettings, toTransaction } from '../mappers';
@@ -9,6 +24,12 @@ import * as s from '../schema';
 
 const now = () => new Date().toISOString();
 const softDelete = () => ({ deletedAt: now(), updatedAt: now() });
+
+/** Apariencia de tarjeta como columnas: lo que no viene se guarda como null. */
+const lookRow = (l: CardLook) => ({ label: l.label ?? null, last4: l.last4 ?? null, network: l.network ?? null, design: l.design ?? null });
+
+/** En una edición, solo las llaves presentes; `undefined` explícito borra el valor. */
+const lookPatch = (l: CardLook) => Object.fromEntries((['label', 'last4', 'network', 'design'] as const).filter((k) => k in l).map((k) => [k, l[k] ?? null]));
 
 export interface OnboardingStatus {
   done: boolean;
@@ -156,9 +177,17 @@ export function createFinanceRepository(db: DB) {
       const id = randomUUID();
       await db.transaction(async (t) => {
         if (account.isDefault) await t.update(s.accounts).set({ isDefault: false });
-        await t.insert(s.accounts).values({ ...account, id, isDefault: account.isDefault ?? false });
+        await t.insert(s.accounts).values({ ...account, ...lookRow(account), id, isDefault: account.isDefault ?? false });
       });
       return id;
+    },
+
+    /** Cambia nombre o apariencia de la cuenta (tarjeta de débito). */
+    async updateAccount(id: string, patch: Partial<Pick<Account, 'name' | 'label' | 'last4' | 'network' | 'design'>>): Promise<void> {
+      await db
+        .update(s.accounts)
+        .set({ ...patch, ...lookPatch(patch), updatedAt: now() })
+        .where(eq(s.accounts.id, id));
     },
 
     async setDefaultAccount(id: string): Promise<void> {
@@ -199,7 +228,7 @@ export function createFinanceRepository(db: DB) {
 
     async addCard(card: Omit<CreditCard, 'id'>): Promise<string> {
       const id = randomUUID();
-      await db.insert(s.cards).values({ ...card, id, last4: card.last4 ?? null, minPaymentCents: card.minPaymentCents ?? null });
+      await db.insert(s.cards).values({ ...card, ...lookRow(card), id, minPaymentCents: card.minPaymentCents ?? null });
       return id;
     },
 
@@ -234,7 +263,7 @@ export function createFinanceRepository(db: DB) {
     async updateCard(id: string, patch: Partial<Omit<CreditCard, 'id'>>): Promise<void> {
       await db
         .update(s.cards)
-        .set({ ...patch, updatedAt: now() })
+        .set({ ...patch, ...lookPatch(patch), updatedAt: now() })
         .where(eq(s.cards.id, id));
     },
 

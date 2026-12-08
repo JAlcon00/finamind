@@ -243,6 +243,14 @@ Formato Dado / Cuando / Entonces. Cada historia también cumple la Definición d
 - Dado VoiceOver, entonces cada widget en edición tiene acciones Mover antes/después, Hacer pequeño/mediano/grande y Quitar.
 - Dado "Reducir movimiento", entonces los widgets no tiemblan y cambian de lugar sin animación.
 
+**FM-29 Tarjetas como las físicas** (RF-40, RF-05) — ver docs/DISENO.md
+
+- Dado que agrego una tarjeta de crédito o de débito, entonces le pongo nombre, una etiqueta opcional (p. ej. "Nómina"), últimos 4, red (Visa, Mastercard, American Express, Carnet, como texto) y color, y veo una vista previa en vivo.
+- Dada una tarjeta, entonces se dibuja con la proporción ISO ID-1 (85.6 × 54 mm), degradado, chip, nombre, etiqueta, "•••• 1234", tipo y red; todo el texto tiene ≥4.5:1 contra el degradado.
+- Dada la Cartera (Ajustes → Cartera), entonces las tarjetas se enciman como en Wallet y al tocar una abro su detalle o la personalizo.
+- Dadas tarjetas guardadas antes de esta versión, entonces reciben un color estable según su id sin perder datos.
+- Débito sigue siendo una cuenta (su saldo sale de los movimientos); la apariencia vive en columnas nuevas de `accounts` y `cards`.
+
 ## 6. Definición de Listo (para empezar una historia)
 
 - Tiene RF y RN enlazados, criterios de aceptación y CC estimada.

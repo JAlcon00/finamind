@@ -1,9 +1,10 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Switch, Text, View } from 'react-native';
 
+import { CardLookFields, emptyLookDraft } from '@/components/card-look-fields';
 import { Field, FormScreen, MoneyField, PrimaryButton, Segmented, TextField } from '@/components/form';
-import { parseMXN, type AccountType } from '@/domain';
+import { cardLookFromInput, nextDesignKey, parseMXN, type AccountType } from '@/domain';
 import { useFinance } from '@/state/finance-store';
 
 export const ACCOUNT_TYPES: { value: AccountType; label: string }[] = [
@@ -13,12 +14,16 @@ export const ACCOUNT_TYPES: { value: AccountType; label: string }[] = [
   { value: 'other', label: 'Otra' },
 ];
 
-/** RF-05 / RF-25: alta de cuenta con saldo inicial. */
+/** RF-05 / RF-25: alta de cuenta con saldo inicial. Débito se ve y se nombra como la tarjeta física. */
 export default function NewAccountScreen() {
   const state = useFinance((f) => f.state);
   const mutate = useFinance((f) => f.mutate);
-  const [type, setType] = useState<AccountType>('debit');
-  const [name, setName] = useState('');
+  const params = useLocalSearchParams<{ type?: AccountType }>();
+  const [type, setType] = useState<AccountType>(params.type ?? 'debit');
+  const [look, setLook] = useState(() => emptyLookDraft(nextDesignKey(state.cards.length + state.accounts.length)));
+  const name = look.name;
+  const setName = (n: string) => setLook({ ...look, name: n });
+  const isDebit = type === 'debit';
   const [balance, setBalance] = useState('');
   const [isDefault, setIsDefault] = useState(state.accounts.length === 0);
 
@@ -28,16 +33,20 @@ export default function NewAccountScreen() {
 
   const save = async () => {
     if (balanceCents === null) return;
-    await mutate((r) => r.addAccount({ name: label, type, initialBalanceCents: balanceCents, isDefault }));
+    await mutate((r) => r.addAccount({ name: label, type, initialBalanceCents: balanceCents, isDefault, ...(isDebit ? cardLookFromInput(look) : {}) }));
     router.back();
   };
 
   return (
     <FormScreen footer={<PrimaryButton label="Guardar cuenta" onPress={save} disabled={!valid} />}>
       <Segmented options={ACCOUNT_TYPES} value={type} onChange={setType} />
-      <Field label="Nombre">
-        <TextField value={name} onChangeText={setName} placeholder={label} label="Nombre de la cuenta" />
-      </Field>
+      {isDebit ? (
+        <CardLookFields previewId="nueva-cuenta" kind="debit" value={look} onChange={setLook} namePlaceholder="Débito" />
+      ) : (
+        <Field label="Nombre">
+          <TextField value={name} onChangeText={setName} placeholder={label} label="Nombre de la cuenta" />
+        </Field>
+      )}
       <Field label="Saldo actual">
         <MoneyField value={balance} onChange={setBalance} accessibilityLabel="Saldo inicial" />
       </Field>

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Alert, Text, View } from 'react-native';
 
 import { Field, FormScreen, LinkButton, MoneyField, PrimaryButton, moneyText } from '@/components/form';
+import { PaymentCard } from '@/components/payment-card';
 import { Card, CardTitle } from '@/components/screen';
 import { cardStatus, formatDate, formatMXN, msiRemaining, parseMXN, todayISO } from '@/domain';
 import { useFinance } from '@/state/finance-store';
@@ -46,6 +47,12 @@ export default function CardScreen() {
         />
       }>
       <Stack.Screen options={{ title: card.name, headerRight: () => <LinkButton label="Eliminar" tone="danger" onPress={remove} /> }} />
+      <View className="gap-1 px-2 pt-1">
+        <PaymentCard {...card} kind="credit" />
+        <View className="items-center">
+          <LinkButton label="Personalizar" onPress={() => router.push({ pathname: '/personalizar', params: { kind: 'card', id: card.id } })} />
+        </View>
+      </View>
       <Card className="gap-1">
         <Text className="text-2xl font-bold text-ink dark:text-ink-dark">{formatMXN(s.pendingToPayCents)}</Text>
         <Text className="text-sm text-ink2 dark:text-ink2-dark">
