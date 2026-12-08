@@ -16,14 +16,14 @@ const STATE_TEXT: Record<CardState, { label: string; className: string }> = {
 };
 
 /** RF-41: cuenta regresiva a corte y fecha límite, saldo por pagar y uso de línea. */
-export function CardsCard({ state, today }: { state: FinanceState; today: ISODate }) {
+export function CardsCard({ state, today, limit }: { state: FinanceState; today: ISODate; limit?: number }) {
   const colors = usePalette();
   if (!state.cards.length) return null;
   return (
     <Card>
       <CardTitle>Tarjetas</CardTitle>
       <View className="gap-3">
-        {state.cards.map((c) => {
+        {state.cards.slice(0, limit).map((c) => {
           const s = cardStatus(c, state.transactions, today);
           const st = STATE_TEXT[s.state];
           return (

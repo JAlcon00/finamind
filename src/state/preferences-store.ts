@@ -15,7 +15,7 @@ interface PreferencesState {
   /** FM-22: pedir Face ID o código al abrir. */
   lock: boolean;
   setLock: (on: boolean) => void;
-  /** FM-19: orden y tarjetas ocultas del dashboard. */
+  /** FM-19 + FM-28: orden, tamaños y widgets ocultos del dashboard (se guarda en SQLite). */
   dashboard: DashboardLayout;
   setDashboard: (layout: DashboardLayout) => void;
 }

@@ -1,15 +1,16 @@
-import { Icon } from '@/components/icon';
-import type { IconName } from '@/theme/icons';
 import { Pressable, Text, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 
-import { SortableList } from '@/components/sortable-list';
-import { DEFAULT_LAYOUT, normalizeLayout, toggleCard, type DashboardCardKey } from '@/domain';
+import { Icon } from '@/components/icon';
+import { DEFAULT_LAYOUT, toggleCard, type DashboardCardKey, type DashboardLayout } from '@/domain';
+import { announce } from '@/services/a11y';
 import { haptic } from '@/services/haptics';
-import { usePreferences } from '@/state/preferences-store';
+import { enterFade, exitFade, layoutSpring } from '@/theme/motion';
+import type { IconName } from '@/theme/icons';
 import { usePalette } from '@/theme/use-theme-sync';
 
 export const CARD_META: Record<DashboardCardKey, { label: string; icon: IconName }> = {
-  kpis: { label: 'Indicadores', icon: 'chart.line.uptrend.xyaxis' },
+  kpis: { label: 'Libre para gastar', icon: 'dollarsign.circle.fill' },
   health: { label: 'Salud financiera', icon: 'heart.text.square.fill' },
   buckets: { label: 'Cubetas', icon: 'tray.2.fill' },
   trend: { label: 'Últimos 6 meses', icon: 'chart.bar.fill' },
@@ -19,59 +20,53 @@ export const CARD_META: Record<DashboardCardKey, { label: string; icon: IconName
   accounts: { label: 'Cuentas', icon: 'building.columns.fill' },
 };
 
-function Row({ k, visible, onToggle }: { k: DashboardCardKey; visible: boolean; onToggle: () => void }) {
-  const colors = usePalette();
-  const meta = CARD_META[k];
-  return (
-    <View className="mb-2 min-h-[60px] flex-row items-center gap-3 rounded-2xl bg-card pl-3 dark:bg-card-dark">
-      <Pressable
-        onPress={onToggle}
-        hitSlop={6}
-        accessibilityRole="switch"
-        accessibilityState={{ checked: visible }}
-        accessibilityLabel={`Mostrar ${meta.label}`}
-        className="h-11 w-11 items-center justify-center">
-        <Icon name={visible ? 'eye.fill' : 'eye.slash'} color={visible ? colors.brand : colors.muted} size={20} />
-      </Pressable>
-      <View className={`h-9 w-9 items-center justify-center rounded-xl ${visible ? 'bg-brand-soft dark:bg-brand-soft-dark' : 'bg-fill dark:bg-fill-dark'}`}>
-        <Icon name={meta.icon} color={visible ? colors.brand : colors.muted} size={17} />
-      </View>
-      <Text className={`flex-1 text-[17px] ${visible ? 'text-ink dark:text-ink-dark' : 'text-ink2 line-through dark:text-ink2-dark'}`}>{meta.label}</Text>
-    </View>
-  );
-}
-
 /**
- * FM-19 + FM-27: ordenar arrastrando (mantén presionada una fila) y ocultar con el ojo.
- * Se guarda al instante, igual que en Inicio de iOS al editar widgets.
+ * FM-28: debajo de la cuadrícula en modo edición. Widgets quitados para volver a agregarlos
+ * (como la galería de widgets de iOS) y la opción de restablecer el acomodo original.
  */
-export function DashboardEditor() {
-  const layout = normalizeLayout(usePreferences((p) => p.dashboard));
-  const setDashboard = usePreferences((p) => p.setDashboard);
+export function DashboardEditor({ layout, update }: { layout: DashboardLayout; update: (fn: (l: DashboardLayout) => DashboardLayout) => void }) {
+  const colors = usePalette();
+  const hidden = layout.order.filter((k) => layout.hidden.includes(k));
   return (
-    <View className="gap-3">
+    <Animated.View entering={enterFade} exiting={exitFade} layout={layoutSpring} className="gap-3">
       <Text className="px-1 text-[13px] text-ink2 dark:text-ink2-dark">
-        Mantén presionada una tarjeta y arrástrala para cambiar su lugar. Toca el ojo para mostrarla u ocultarla.
+        Arrastra un widget para moverlo. Toca la esquina para cambiar su tamaño o arrástrala para estirarlo; el − lo quita.
       </Text>
-      <SortableList
-        data={layout.order}
-        keyOf={(k) => k}
-        labelOf={(k) => CARD_META[k].label}
-        onReorder={(order) => setDashboard({ ...layout, order: order as DashboardCardKey[] })}
-        renderItem={(k) => (
-          <Row
-            k={k}
-            visible={!layout.hidden.includes(k)}
-            onToggle={() => {
-              haptic.select();
-              setDashboard(toggleCard(layout, k));
-            }}
-          />
-        )}
-      />
-      <Pressable onPress={() => setDashboard(DEFAULT_LAYOUT)} accessibilityRole="button" className="min-h-11 items-center justify-center">
-        <Text className="text-base font-medium text-brand dark:text-brand-dark">Restablecer orden original</Text>
+      {hidden.length ? (
+        <View className="gap-2">
+          <Text accessibilityRole="header" className="px-1 text-[13px] font-semibold text-ink2 dark:text-ink2-dark">
+            Agregar widgets
+          </Text>
+          {hidden.map((k) => (
+            <Pressable
+              key={k}
+              onPress={() => {
+                haptic.select();
+                update((l) => toggleCard(l, k));
+                announce(`${CARD_META[k].label} agregado al final`);
+              }}
+              accessibilityRole="button"
+              accessibilityLabel={`Agregar ${CARD_META[k].label}`}
+              className="min-h-[56px] flex-row items-center gap-3 rounded-2xl bg-card px-3 dark:bg-card-dark">
+              <View className="h-9 w-9 items-center justify-center rounded-xl bg-brand-soft dark:bg-brand-soft-dark">
+                <Icon name={CARD_META[k].icon} color={colors.brand} size={17} />
+              </View>
+              <Text className="flex-1 text-[17px] text-ink dark:text-ink-dark">{CARD_META[k].label}</Text>
+              <Icon name="plus.circle.fill" color={colors.positive} size={24} />
+            </Pressable>
+          ))}
+        </View>
+      ) : null}
+      <Pressable
+        onPress={() => {
+          haptic.select();
+          update(() => DEFAULT_LAYOUT);
+          announce('Acomodo original restablecido');
+        }}
+        accessibilityRole="button"
+        className="min-h-11 items-center justify-center">
+        <Text className="text-base font-medium text-brand dark:text-brand-dark">Restablecer acomodo original</Text>
       </Pressable>
-    </View>
+    </Animated.View>
   );
 }

@@ -1,0 +1,370 @@
+import { useEffect, useState, type ReactNode } from 'react';
+import { Pressable, View, type LayoutChangeEvent } from 'react-native';
+import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
+import Animated, {
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withDelay,
+  withRepeat,
+  withSequence,
+  withSpring,
+  withTiming,
+  ZoomIn,
+  ZoomOut,
+  type SharedValue,
+} from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
+
+import { Icon } from '@/components/icon';
+import { useScrollLock } from '@/components/scroll-lock';
+import {
+  dragOrder,
+  moveCard,
+  nextSize,
+  packWidgets,
+  placementOf,
+  reorderWidgets,
+  resizeWidget,
+  sizeFromSpan,
+  toggleCard,
+  WIDGET_SIZE_LABEL,
+  WIDGET_SIZES,
+  type DashboardCardKey,
+  type DashboardLayout,
+  type WidgetSize,
+} from '@/domain';
+import { announce } from '@/services/a11y';
+import { haptic } from '@/services/haptics';
+import { exitFade, spring } from '@/theme/motion';
+import { usePalette } from '@/theme/use-theme-sync';
+
+/** Espacio entre widgets, igual al de las tarjetas del resto de la app. */
+const GAP = 12;
+/** Mantener presionado para levantar un widget (y entrar a editar si no lo estabas). */
+const LIFT_DELAY_MS = 350;
+/** Cuánto gira cada widget al temblar: los grandes menos, como en iOS. */
+const WIGGLE_DEG: Record<WidgetSize, number> = { s: 1.6, m: 0.9, l: 0.6 };
+
+type Update = (fn: (layout: DashboardLayout) => DashboardLayout) => void;
+
+interface Shared {
+  order: SharedValue<string[]>;
+  sizes: SharedValue<Record<string, WidgetSize>>;
+  /** Ancho de una celda más el espacio entre celdas. */
+  unit: SharedValue<number>;
+  active: SharedValue<string | null>;
+  editing: SharedValue<boolean>;
+  start: SharedValue<{ left: number; top: number; cx: number; cy: number; order: string[] }>;
+  offset: SharedValue<{ x: number; y: number }>;
+}
+
+function frameOf(id: string, order: string[], sizes: Record<string, WidgetSize>, unit: number) {
+  'worklet';
+  const p = placementOf(packWidgets(order, sizes), id);
+  if (!p) return null;
+  return { left: p.col * unit, top: p.row * unit, width: p.w * unit - GAP, height: p.h * unit - GAP, p };
+}
+
+interface ItemProps {
+  id: DashboardCardKey;
+  size: WidgetSize;
+  label: string;
+  index: number;
+  count: number;
+  editing: boolean;
+  shared: Shared;
+  update: Update;
+  onEnterEdit: () => void;
+  children: ReactNode;
+}
+
+function useWiggle(editing: boolean, index: number) {
+  const reduced = useReducedMotion();
+  const wiggle = useSharedValue(0);
+  useEffect(() => {
+    if (editing && !reduced) {
+      const beat = withSequence(withTiming(1, { duration: 130 }), withTiming(-1, { duration: 130 }));
+      wiggle.set(withDelay((index % 3) * 70, withRepeat(beat, -1, true)));
+    } else {
+      wiggle.set(withTiming(0, { duration: 120 }));
+    }
+  }, [editing, reduced, index, wiggle]);
+  return { wiggle, reduced };
+}
+
+function ResizeHandle({ id, label, size, shared, update }: { id: DashboardCardKey; label: string; size: WidgetSize; shared: Shared; update: Update }) {
+  const colors = usePalette();
+  const lockScroll = useScrollLock();
+  const span = useSharedValue({ w: 1, h: 1, size: 's' as WidgetSize });
+
+  const resize = (next: WidgetSize) => update((l) => resizeWidget(l, id, next));
+
+  const pan = usePanGesture({
+    minDistance: 4,
+    onActivate: () => {
+      'worklet';
+      const f = frameOf(id, shared.order.value, shared.sizes.value, shared.unit.value);
+      span.set({ w: f?.p.w ?? 1, h: f?.p.h ?? 1, size: shared.sizes.value[id] ?? 's' });
+      scheduleOnRN(lockScroll, true);
+      scheduleOnRN(haptic.lift);
+    },
+    onUpdate: (e) => {
+      'worklet';
+      const u = shared.unit.value || 1;
+      const next = sizeFromSpan(span.value.w + e.translationX / u, span.value.h + e.translationY / u);
+      if (next !== span.value.size) {
+        span.set({ ...span.value, size: next });
+        scheduleOnRN(resize, next);
+        scheduleOnRN(haptic.select);
+      }
+    },
+    onFinalize: () => {
+      'worklet';
+      scheduleOnRN(lockScroll, false);
+      scheduleOnRN(haptic.drop);
+    },
+  });
+
+  const cycle = () => {
+    const next = nextSize(size);
+    haptic.select();
+    resize(next);
+    announce(`${label}: tamaño ${WIDGET_SIZE_LABEL[next]}`);
+  };
+
+  return (
+    <GestureDetector gesture={pan}>
+      <Animated.View entering={ZoomIn.duration(160)} exiting={ZoomOut.duration(120)} style={{ position: 'absolute', right: 4, bottom: 4 }}>
+        <Pressable
+          onPress={cycle}
+          accessibilityRole="button"
+          accessibilityLabel={`Cambiar tamaño de ${label}`}
+          accessibilityValue={{ text: WIDGET_SIZE_LABEL[size] }}
+          accessibilityHint="Toca para pasar a pequeño, mediano o grande. También puedes arrastrar la esquina."
+          className="h-11 w-11 items-center justify-center">
+          <View
+            className="h-8 w-8 items-center justify-center rounded-full bg-brand dark:bg-brand-dark"
+            style={{ shadowColor: '#000', shadowOpacity: 0.2, shadowRadius: 4, shadowOffset: { width: 0, height: 2 } }}>
+            <Icon name="arrow.up.left.and.arrow.down.right" color={colors.onBrand} size={14} weight="bold" />
+          </View>
+        </Pressable>
+      </Animated.View>
+    </GestureDetector>
+  );
+}
+
+function RemoveBadge({ id, label, update }: { id: DashboardCardKey; label: string; update: Update }) {
+  const colors = usePalette();
+  return (
+    <Animated.View entering={ZoomIn.duration(160)} exiting={ZoomOut.duration(120)} style={{ position: 'absolute', left: 4, top: 4 }}>
+      <Pressable
+        onPress={() => {
+          haptic.warning();
+          update((l) => toggleCard(l, id));
+          announce(`${label} quitado. Puedes volver a agregarlo abajo.`);
+        }}
+        accessibilityRole="button"
+        accessibilityLabel={`Quitar ${label}`}
+        className="h-11 w-11 items-center justify-center">
+        <View
+          className="h-7 w-7 items-center justify-center rounded-full bg-card dark:bg-card-dark"
+          style={{ shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 4, shadowOffset: { width: 0, height: 2 } }}>
+          <Icon name="minus.circle.fill" color={colors.muted} size={26} />
+        </View>
+      </Pressable>
+    </Animated.View>
+  );
+}
+
+function GridItem({ id, size, label, index, count, editing, shared, update, onEnterEdit, children }: ItemProps) {
+  const lockScroll = useScrollLock();
+  const { wiggle, reduced } = useWiggle(editing, index);
+  const lifted = useSharedValue(0);
+  const placed = useSharedValue(false);
+
+  useEffect(() => {
+    // El primer cuadro se coloca directo; después, cada cambio de lugar o tamaño se anima.
+    const t = setTimeout(() => placed.set(true), 60);
+    return () => clearTimeout(t);
+  }, [placed]);
+
+  const commitOrder = (order: string[]) => update((l) => reorderWidgets(l, order));
+
+  const pan = usePanGesture({
+    activateAfterLongPress: LIFT_DELAY_MS,
+    onActivate: () => {
+      'worklet';
+      const f = frameOf(id, shared.order.value, shared.sizes.value, shared.unit.value);
+      if (!f) return;
+      shared.start.set({ left: f.left, top: f.top, cx: f.p.col + f.p.w / 2, cy: f.p.row + f.p.h / 2, order: shared.order.value });
+      shared.offset.set({ x: 0, y: 0 });
+      shared.active.set(id);
+      lifted.set(withSpring(1, spring.snappy));
+      scheduleOnRN(lockScroll, true);
+      scheduleOnRN(haptic.lift);
+      if (!shared.editing.value) scheduleOnRN(onEnterEdit);
+    },
+    onUpdate: (e) => {
+      'worklet';
+      if (shared.active.value !== id) return;
+      shared.offset.set({ x: e.translationX, y: e.translationY });
+      const u = shared.unit.value || 1;
+      const s = shared.start.value;
+      const next = dragOrder(shared.order.value, shared.sizes.value, id, s.cx + e.translationX / u, s.cy + e.translationY / u);
+      if (next.join('|') !== shared.order.value.join('|')) {
+        shared.order.set(next);
+        scheduleOnRN(haptic.select);
+      }
+    },
+    onDeactivate: () => {
+      'worklet';
+      if (shared.active.value !== id) return;
+      if (shared.order.value.join('|') !== shared.start.value.order.join('|')) scheduleOnRN(commitOrder, shared.order.value);
+      scheduleOnRN(haptic.drop);
+    },
+    onFinalize: () => {
+      'worklet';
+      if (shared.active.value === id) shared.active.set(null);
+      lifted.set(withSpring(0, spring.snappy));
+      scheduleOnRN(lockScroll, false);
+    },
+  });
+
+  const frame = useAnimatedStyle(() => {
+    const f = frameOf(id, shared.order.value, shared.sizes.value, shared.unit.value);
+    if (!f) return { opacity: 0 };
+    const isActive = shared.active.value === id;
+    const animate = (v: number) => (placed.value && !reduced ? withSpring(v, spring.smooth) : v);
+    return {
+      opacity: 1,
+      left: isActive ? shared.start.value.left + shared.offset.value.x : animate(f.left),
+      top: isActive ? shared.start.value.top + shared.offset.value.y : animate(f.top),
+      width: animate(f.width),
+      height: animate(f.height),
+      zIndex: isActive ? 10 : 0,
+      shadowOpacity: 0.06 + lifted.value * 0.16,
+      transform: [{ scale: 1 + lifted.value * 0.04 }, { rotateZ: `${isActive ? 0 : wiggle.value * WIGGLE_DEG[size]}deg` }],
+    };
+  });
+
+  // VoiceOver: todo lo que hace el arrastre y la esquina tiene una acción equivalente (RNF-06).
+  const actions = [
+    ...(index > 0 ? [{ name: 'before', label: 'Mover antes' }] : []),
+    ...(index < count - 1 ? [{ name: 'after', label: 'Mover después' }] : []),
+    ...WIDGET_SIZES.filter((s) => s !== size).map((s) => ({ name: `size_${s}`, label: `Hacer ${WIDGET_SIZE_LABEL[s]}` })),
+    { name: 'remove', label: 'Quitar' },
+  ];
+  const onAction = (name: string) => {
+    if (name === 'before' || name === 'after') {
+      update((l) => moveCard(l, id, name === 'before' ? -1 : 1));
+      announce(`${label}: posición ${index + (name === 'before' ? 0 : 2)} de ${count}`);
+    } else if (name.startsWith('size_')) {
+      const s = name.slice(5) as WidgetSize;
+      update((l) => resizeWidget(l, id, s));
+      announce(`${label}: tamaño ${WIDGET_SIZE_LABEL[s]}`);
+    } else if (name === 'remove') {
+      update((l) => toggleCard(l, id));
+      announce(`${label} quitado`);
+    }
+  };
+
+  return (
+    <GestureDetector gesture={pan}>
+      <Animated.View exiting={exitFade} style={[{ position: 'absolute', shadowColor: '#000', shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, borderRadius: 24 }, frame]}>
+        <View
+          accessible={editing}
+          accessibilityLabel={editing ? `${label}, widget ${WIDGET_SIZE_LABEL[size]}` : undefined}
+          accessibilityValue={editing ? { text: `posición ${index + 1} de ${count}` } : undefined}
+          accessibilityHint={editing ? 'Mantén presionado y arrastra para moverlo, o usa las acciones para mover, cambiar tamaño o quitar.' : undefined}
+          accessibilityActions={editing ? actions : undefined}
+          onAccessibilityAction={(e) => onAction(e.nativeEvent.actionName)}
+          className="flex-1 overflow-hidden rounded-3xl">
+          <View pointerEvents={editing ? 'none' : 'auto'} className="flex-1">
+            {children}
+          </View>
+        </View>
+        {editing ? <RemoveBadge id={id} label={label} update={update} /> : null}
+        {editing ? <ResizeHandle id={id} label={label} size={size} shared={shared} update={update} /> : null}
+      </Animated.View>
+    </GestureDetector>
+  );
+}
+
+/**
+ * FM-28: Inicio como cuadrícula de widgets de 2 columnas al estilo de iOS.
+ * - Mantén presionado un widget: entras a editar (tiemblan) y lo puedes arrastrar a otro lugar.
+ * - En modo edición: "−" lo quita y la esquina lo cambia de tamaño (toca o arrastra).
+ * Los widgets se colocan en posición absoluta calculada por el dominio, así que no hace falta medir
+ * cada uno (evita el problema de mediciones dentro del ScrollView que corrigió el PR 12).
+ */
+export function WidgetGrid({
+  layout,
+  editing,
+  update,
+  onEnterEdit,
+  labelOf,
+  render,
+}: {
+  layout: DashboardLayout;
+  editing: boolean;
+  update: Update;
+  onEnterEdit: () => void;
+  labelOf: (k: DashboardCardKey) => string;
+  render: (k: DashboardCardKey, size: WidgetSize) => ReactNode;
+}) {
+  const visible = layout.order.filter((k) => !layout.hidden.includes(k));
+  const signature = visible.join('|');
+  const [width, setWidth] = useState(0);
+  const shared: Shared = {
+    order: useSharedValue<string[]>(visible),
+    sizes: useSharedValue<Record<string, WidgetSize>>(layout.sizes),
+    unit: useSharedValue(0),
+    active: useSharedValue<string | null>(null),
+    editing: useSharedValue(editing),
+    start: useSharedValue({ left: 0, top: 0, cx: 0, cy: 0, order: [] as string[] }),
+    offset: useSharedValue({ x: 0, y: 0 }),
+  };
+
+  // Lo guardado manda cuando no se está arrastrando (restablecer, quitar, agregar, VoiceOver).
+  useEffect(() => {
+    if (shared.active.value === null) shared.order.set(signature ? signature.split('|') : []);
+  }, [signature, shared.active, shared.order]);
+  useEffect(() => shared.sizes.set({ ...layout.sizes }), [layout.sizes, shared.sizes]);
+  useEffect(() => shared.editing.set(editing), [editing, shared.editing]);
+  useEffect(() => shared.unit.set((width + GAP) / 2), [width, shared.unit]);
+
+  const container = useAnimatedStyle(() => {
+    const rows = packWidgets(shared.order.value, shared.sizes.value).rows;
+    return { height: rows ? rows * shared.unit.value - GAP : 0 };
+  });
+
+  const onLayout = (e: LayoutChangeEvent) => {
+    const w = Math.round(e.nativeEvent.layout.width);
+    if (w !== width) setWidth(w);
+  };
+
+  return (
+    <View onLayout={onLayout}>
+      <Animated.View style={container}>
+        {width > 0
+          ? visible.map((k, i) => (
+              <GridItem
+                key={k}
+                id={k}
+                size={layout.sizes[k]}
+                label={labelOf(k)}
+                index={i}
+                count={visible.length}
+                editing={editing}
+                shared={shared}
+                update={update}
+                onEnterEdit={onEnterEdit}>
+                {render(k, layout.sizes[k])}
+              </GridItem>
+            ))
+          : null}
+      </Animated.View>
+    </View>
+  );
+}

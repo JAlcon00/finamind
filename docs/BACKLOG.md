@@ -234,6 +234,15 @@ Formato Dado / Cuando / Entonces. Cada historia también cumple la Definición d
 - Dado un movimiento, cuando deslizo a la izquierda y toco Borrar, entonces se borra y puedo deshacerlo durante 5 s.
 - Dados los colores, entonces todos salen de `tokens.json` (valores de Emerald Wealth) y el texto cumple 4.5:1 en claro y oscuro.
 
+**FM-28 Dashboard de widgets** (RF-64, RNF-06) — ver docs/DISENO.md
+
+- Dado Inicio, entonces los widgets forman una cuadrícula de 2 columnas en tamaño pequeño (1×1), mediano (2×1) o grande (2×2) y se acomodan sin huecos.
+- Dado un widget, cuando lo mantengo presionado, entonces entro a editar (los widgets tiemblan) y puedo arrastrarlo a otro lugar; los demás se apartan.
+- Dado el modo edición, cuando toco o arrastro la esquina de un widget, entonces cambia de tamaño y su contenido se adapta; cuando toco "−", se quita y puedo volver a agregarlo abajo.
+- Dado que cierro la app, cuando la abro, entonces el acomodo, los tamaños y los widgets quitados siguen igual (SQLite).
+- Dado VoiceOver, entonces cada widget en edición tiene acciones Mover antes/después, Hacer pequeño/mediano/grande y Quitar.
+- Dado "Reducir movimiento", entonces los widgets no tiemblan y cambian de lugar sin animación.
+
 ## 6. Definición de Listo (para empezar una historia)
 
 - Tiene RF y RN enlazados, criterios de aceptación y CC estimada.

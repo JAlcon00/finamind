@@ -16,9 +16,9 @@ const TYPE_ICON: Record<'cash' | 'debit' | 'bank' | 'other', { icon: IconName; t
 };
 
 /** RF-25: saldo de cada cuenta (RN-13). */
-export function AccountsCard({ state, onPressAccount }: { state: FinanceState; onPressAccount?: (id: string) => void }) {
+export function AccountsCard({ state, onPressAccount, limit }: { state: FinanceState; onPressAccount?: (id: string) => void; limit?: number }) {
   const colors = usePalette();
-  const rows = accountBalances(state.accounts, state.transactions);
+  const rows = accountBalances(state.accounts, state.transactions).slice(0, limit);
   if (!rows.length) return null;
   return (
     <Card>
