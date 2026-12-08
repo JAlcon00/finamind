@@ -8,9 +8,10 @@ import { SettingsGroup, SettingsRow } from '@/components/settings-row';
 import { announce } from '@/services/a11y';
 import { pickBackup, restoreBackup, shareBackup } from '@/services/backup';
 import { confirm } from '@/services/confirm';
-import { authenticateBiometric, biometricLabel, clearPin } from '@/services/lock';
+import { clearPin } from '@/services/lock';
 import { clearReminders, requestReminderPermission } from '@/services/reminders';
 import { resetEverything } from '@/services/reset';
+import { verifyIdentity } from '@/services/verify-identity';
 import { useFinance } from '@/state/finance-store';
 import { usePreferences, type ThemePreference } from '@/state/preferences-store';
 import { tiles } from '@/theme/colors';
@@ -49,8 +50,7 @@ export default function SettingsScreen() {
       router.push('/bloqueo');
       return;
     }
-    const bio = await biometricLabel().catch(() => null);
-    if (bio && !(await authenticateBiometric().catch(() => false))) return;
+    if (!(await verifyIdentity('Confirma que eres tú para desactivar el bloqueo'))) return;
     setLock(false);
     await clearPin();
   };
@@ -128,9 +128,11 @@ export default function SettingsScreen() {
   const wipeAll = async () => {
     try {
       await resetEverything();
+      // El layout raíz ya protege las pestañas; además se navega explícitamente al onboarding.
+      router.replace('/onboarding');
       announce('Se borraron todos tus datos. Empieza de nuevo la configuración.');
     } catch (e) {
-      Alert.alert('No se pudo borrar', `${(e as Error).message} Tus datos no cambiaron.`);
+      Alert.alert('No se pudo borrar', `${(e as Error).message} Intenta de nuevo.`);
     }
   };
 
@@ -142,10 +144,7 @@ export default function SettingsScreen() {
       destructive: true,
     });
     if (!ok) return;
-    if (lockOn) {
-      const bio = await biometricLabel().catch(() => null);
-      if (bio && !(await authenticateBiometric().catch(() => false))) return;
-    }
+    if (lockOn && !(await verifyIdentity('Confirma que eres tú para borrar todos tus datos'))) return;
     await wipeAll();
   };
 

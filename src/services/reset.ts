@@ -17,7 +17,7 @@ import { clearReminders } from './reminders';
  * Al recargar, `onboarding.done` queda en falso y el layout raíz manda al onboarding.
  */
 export async function resetEverything(): Promise<void> {
-  await wipeData(db);
+  wipeData(db);
   await seedDatabase(db);
   // Lo que no es SQLite puede fallar sin dejar datos financieros: se intenta todo y se sigue.
   await Promise.allSettled([clearReminders(), clearPin()]);

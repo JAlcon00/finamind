@@ -44,9 +44,13 @@ export async function importData(db: DB, backup: Backup): Promise<void> {
   });
 }
 
-/** Borra todas las filas de todas las tablas en una sola transacción (para "Borrar todo y empezar de cero"). */
-export async function wipeData(db: DB): Promise<void> {
-  await db.transaction(async (tx) => {
-    for (const t of [...BACKUP_TABLES].reverse()) await tx.delete(TABLES[t]);
+/**
+ * Borra todas las filas de todas las tablas (para "Borrar todo y empezar de cero").
+ * El callback es síncrono a propósito: con expo-sqlite, Drizzle hace COMMIT en cuanto el callback regresa,
+ * así que un callback async dejaría los DELETE fuera de la transacción. Así, o se borra todo o nada.
+ */
+export function wipeData(db: DB): void {
+  db.transaction((tx) => {
+    for (const t of [...BACKUP_TABLES].reverse()) tx.delete(TABLES[t]).run();
   });
 }
