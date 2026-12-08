@@ -1,43 +1,40 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { parseMXN } from '@/domain';
+import { cardLookFromInput, nextDesignKey, parseMXN } from '@/domain';
 import { useFinance } from '@/state/finance-store';
 import { Stepper, SubForm } from '@/features/onboarding/shared';
 
-import { Field, MoneyField, PrimaryButton, TextField } from './form';
+import { CardLookFields, emptyLookDraft } from './card-look-fields';
+import { Field, MoneyField, PrimaryButton } from './form';
 
-/** RF-40: alta de tarjeta con nombre, últimos 4, límite, día de corte y día límite de pago. */
+/** RF-40: alta de tarjeta con nombre, etiqueta, apariencia, límite, día de corte y día límite de pago. */
 export function CardForm({ onSaved }: { onSaved?: () => void }) {
   const mutate = useFinance((f) => f.mutate);
-  const [name, setName] = useState('');
-  const [last4, setLast4] = useState('');
+  const count = useFinance((f) => f.state.cards.length);
+  const [look, setLook] = useState(() => emptyLookDraft(nextDesignKey(count)));
   const [limit, setLimit] = useState('');
   const [balance, setBalance] = useState('');
   const [cutoffDay, setCutoffDay] = useState(20);
   const [paymentDay, setPaymentDay] = useState(10);
   const limitCents = limit ? parseMXN(limit) : 0;
   const balanceCents = balance ? parseMXN(balance) : 0;
-  const valid = name.trim().length > 0 && limitCents !== null && balanceCents !== null;
+  const valid = look.name.trim().length > 0 && limitCents !== null && balanceCents !== null;
 
   const add = async () => {
     if (!valid) return;
-    await mutate((r) => r.addCard({ name: name.trim(), last4: last4 || undefined, cutoffDay, paymentDay, creditLimitCents: limitCents ?? 0, statementBalanceCents: balanceCents ?? 0 }));
-    setName('');
-    setLast4('');
+    await mutate((r) =>
+      r.addCard({ name: look.name.trim(), ...cardLookFromInput(look), cutoffDay, paymentDay, creditLimitCents: limitCents ?? 0, statementBalanceCents: balanceCents ?? 0 }),
+    );
+    setLook(emptyLookDraft(nextDesignKey(count + 1)));
     setLimit('');
     setBalance('');
     onSaved?.();
   };
 
   return (
-    <SubForm title="Agregar tarjeta">
-      <Field label="Nombre">
-        <TextField value={name} onChangeText={setName} placeholder="BBVA Azul" label="Nombre de la tarjeta" />
-      </Field>
-      <Field label="Últimos 4 dígitos (opcional)">
-        <TextField value={last4} onChangeText={(t) => setLast4(t.replace(/\D/g, '').slice(0, 4))} placeholder="1234" keyboardType="number-pad" label="Últimos 4 dígitos, opcional" />
-      </Field>
+    <SubForm title="Agregar tarjeta de crédito">
+      <CardLookFields previewId="nueva-tarjeta" kind="credit" value={look} onChange={setLook} />
       <Field label="Límite de crédito">
         <MoneyField value={limit} onChange={setLimit} accessibilityLabel="Límite de crédito" />
       </Field>

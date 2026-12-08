@@ -3,9 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { cardStatus, formatDate, formatMXN, type CardState, type FinanceState, type ISODate } from '@/domain';
 
-import { usePalette } from '@/theme/use-theme-sync';
-
-import { Icon } from './icon';
+import { PaymentCardThumb } from './payment-card';
 import { Card, CardTitle } from './screen';
 
 const STATE_TEXT: Record<CardState, { label: string; className: string }> = {
@@ -17,7 +15,6 @@ const STATE_TEXT: Record<CardState, { label: string; className: string }> = {
 
 /** RF-41: cuenta regresiva a corte y fecha límite, saldo por pagar y uso de línea. */
 export function CardsCard({ state, today, limit }: { state: FinanceState; today: ISODate; limit?: number }) {
-  const colors = usePalette();
   if (!state.cards.length) return null;
   return (
     <Card>
@@ -35,9 +32,10 @@ export function CardsCard({ state, today, limit }: { state: FinanceState; today:
               className="gap-1">
               <View className="flex-row justify-between">
                 <View className="flex-1 flex-row items-center gap-2">
-                  <Icon name="creditcard.fill" size={16} color={colors.muted} />
+                  <PaymentCardThumb id={c.id} design={c.design} last4={c.last4} />
                   <Text className="flex-1 text-base font-medium text-ink dark:text-ink-dark" numberOfLines={1}>
                     {c.name}
+                    {c.label ? <Text className="text-sm font-normal text-ink2 dark:text-ink2-dark"> · {c.label}</Text> : null}
                   </Text>
                 </View>
                 <Text className={`text-sm font-semibold ${st.className}`}>{st.label}</Text>

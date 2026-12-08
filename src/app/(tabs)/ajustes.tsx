@@ -164,6 +164,7 @@ export default function SettingsScreen() {
     const acc = state.accounts.find((a) => a.id === id);
     if (!acc) return;
     Alert.alert(acc.name, undefined, [
+      ...(acc.type === 'debit' ? [{ text: 'Personalizar tarjeta', onPress: () => router.push({ pathname: '/personalizar', params: { kind: 'account', id } }) }] : []),
       { text: 'Usar por defecto', onPress: () => confirmDefaultAccount(id, acc.name) },
       { text: 'Eliminar', style: 'destructive', onPress: () => confirmDeleteAccount(id, acc.name) },
       { text: 'Cancelar', style: 'cancel' },
@@ -197,7 +198,8 @@ export default function SettingsScreen() {
       <AccountsCard state={state} onPressAccount={accountMenu} />
       <SettingsGroup title="Tu dinero">
         <SettingsRow icon="building.columns.fill" tint={tiles.blue} label="Nueva cuenta" onPress={() => router.push('/cuenta-nueva')} />
-        <SettingsRow icon="creditcard.fill" tint={tiles.orange} label="Nueva tarjeta" onPress={() => router.push('/tarjeta-nueva')} />
+        <SettingsRow icon="wallet.pass.fill" tint={tiles.green} label="Cartera" detail="Tus tarjetas de crédito y débito" onPress={() => router.push('/cartera')} />
+        <SettingsRow icon="creditcard.fill" tint={tiles.orange} label="Nueva tarjeta de crédito" onPress={() => router.push('/tarjeta-nueva')} />
         <SettingsRow
           icon="square.grid.2x2.fill"
           tint={tiles.purple}

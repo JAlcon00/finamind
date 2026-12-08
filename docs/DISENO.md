@@ -68,3 +68,11 @@ Un solo set en toda la app, nativo en cada plataforma y vía `expo-symbols` (ya 
 - Estilo: relleno (`.fill`) dentro de cuadros o círculos de color; contorno para estados inactivos. Tamaños usuales 13–18 en filas y 26–28 en estados vacíos y teclados.
 - Accesibilidad: el ícono es decorativo y VoiceOver lo ignora porque el texto de al lado ya lo dice. Si va solo y comunica algo, pasa `label`. El color nunca va solo: el ícono o el texto también cambian.
 - Las notificaciones solo llevan texto.
+
+## Tarjetas (FM-29, `src/components/payment-card.tsx`)
+
+- Proporción ISO ID-1 (`CARD_ASPECT_RATIO`), esquinas de 16 pt, chip dibujado con vistas y brillo diagonal sutil.
+- Diseños en `CARD_DESIGNS` (`src/domain/card-design.ts`): cada uno trae su color de texto, y la prueba `card-design.test.ts` exige ≥4.5:1 contra los dos extremos del degradado. Para agregar un color, agrégalo ahí y corre las pruebas.
+- La red va como texto con estilo propio, nunca con el logotipo registrado.
+- VoiceOver lee la tarjeta como un solo elemento: tipo, nombre, etiqueta, terminación y red (`cardSpokenLabel`).
+- En filas de listas se usa `PaymentCardThumb` (decorativa); en Cartera, `WalletStack` encima las tarjetas como Wallet.

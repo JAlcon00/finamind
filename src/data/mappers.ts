@@ -29,6 +29,10 @@ export const toAccount = (r: Row<typeof s.accounts>): Account => ({
   type: r.type,
   initialBalanceCents: r.initialBalanceCents,
   isDefault: r.isDefault,
+  label: opt(r.label),
+  last4: opt(r.last4),
+  network: opt(r.network),
+  design: opt(r.design),
 });
 
 export const toIncome = (r: Row<typeof s.incomes>): Income => ({
@@ -44,12 +48,15 @@ export const toIncome = (r: Row<typeof s.incomes>): Income => ({
 export const toCard = (r: Row<typeof s.cards>): CreditCard => ({
   id: r.id,
   name: r.name,
-  last4: opt(r.last4),
   cutoffDay: r.cutoffDay,
   paymentDay: r.paymentDay,
   creditLimitCents: r.creditLimitCents,
   statementBalanceCents: r.statementBalanceCents,
   minPaymentCents: opt(r.minPaymentCents),
+  label: opt(r.label),
+  last4: opt(r.last4),
+  network: opt(r.network),
+  design: opt(r.design),
 });
 
 export const toFixedExpense = (r: Row<typeof s.fixedExpenses>): FixedExpense => ({

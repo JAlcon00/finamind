@@ -44,6 +44,11 @@ export const accounts = sqliteTable('accounts', {
   icon: text('icon'),
   color: text('color'),
   isDefault: integer('is_default', { mode: 'boolean' }).notNull().default(false),
+  /** Tarjeta física de débito: últimos 4, etiqueta, red y diseño. */
+  last4: text('last4'),
+  label: text('label'),
+  network: text('network', { enum: ['visa', 'mastercard', 'amex', 'carnet', 'other'] }),
+  design: text('design'),
   ...timestamps,
 });
 
@@ -68,6 +73,10 @@ export const cards = sqliteTable('cards', {
   creditLimitCents: integer('credit_limit_cents').notNull().default(0),
   statementBalanceCents: integer('statement_balance_cents').notNull().default(0),
   minPaymentCents: integer('min_payment_cents'),
+  /** Apariencia de la tarjeta física: etiqueta, red y diseño. */
+  label: text('label'),
+  network: text('network', { enum: ['visa', 'mastercard', 'amex', 'carnet', 'other'] }),
+  design: text('design'),
   ...timestamps,
 });
 
