@@ -7,7 +7,7 @@ import { usePalette } from '@/theme/use-theme-sync';
 import { Card, CardTitle } from './screen';
 
 /** RF-61: dona de gasto por categoría y top 5. */
-export function CategoryDonut({ byCategory, top5 }: { byCategory: CategorySpending[]; top5: CategorySpending[] }) {
+export function CategoryDonut({ byCategory, top5, radius = 90 }: { byCategory: CategorySpending[]; top5: CategorySpending[]; radius?: number }) {
   const colors = usePalette();
   const total = byCategory.reduce((a, c) => a + c.amountCents, 0);
   if (total <= 0) {
@@ -25,8 +25,8 @@ export function CategoryDonut({ byCategory, top5 }: { byCategory: CategorySpendi
         <PieChart
           data={byCategory.map((c) => ({ value: c.amountCents / 100, color: c.color }))}
           donut
-          radius={90}
-          innerRadius={62}
+          radius={radius}
+          innerRadius={Math.round(radius * 0.69)}
           innerCircleColor={colors.card}
           centerLabelComponent={() => (
             <View className="items-center">

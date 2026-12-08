@@ -20,36 +20,3 @@ export function monthlyTrend(txs: Transaction[], today: ISODate, months = 6): Mo
     return { label: MONTHS[ym.month - 1], ...totals };
   });
 }
-
-export const DASHBOARD_CARDS = ['kpis', 'health', 'buckets', 'trend', 'upcoming', 'cards', 'donut', 'accounts'] as const;
-export type DashboardCardKey = (typeof DASHBOARD_CARDS)[number];
-
-export interface DashboardLayout {
-  order: DashboardCardKey[];
-  hidden: DashboardCardKey[];
-}
-
-export const DEFAULT_LAYOUT: DashboardLayout = { order: [...DASHBOARD_CARDS], hidden: [] };
-
-/** Normaliza un orden guardado: quita claves desconocidas y agrega al final las nuevas. */
-export function normalizeLayout(saved: Partial<DashboardLayout> | undefined): DashboardLayout {
-  const known = new Set<string>(DASHBOARD_CARDS);
-  const order = (saved?.order ?? []).filter((k, i, a) => known.has(k) && a.indexOf(k) === i);
-  for (const k of DASHBOARD_CARDS) if (!order.includes(k)) order.push(k);
-  return { order, hidden: (saved?.hidden ?? []).filter((k) => known.has(k)) };
-}
-
-/** Mueve una tarjeta `delta` posiciones (sin salirse de la lista). */
-export function moveCard(layout: DashboardLayout, key: DashboardCardKey, delta: number): DashboardLayout {
-  const from = layout.order.indexOf(key);
-  const to = Math.min(layout.order.length - 1, Math.max(0, from + delta));
-  if (from < 0 || from === to) return layout;
-  const order = [...layout.order];
-  order.splice(to, 0, ...order.splice(from, 1));
-  return { ...layout, order };
-}
-
-export function toggleCard(layout: DashboardLayout, key: DashboardCardKey): DashboardLayout {
-  const hidden = layout.hidden.includes(key) ? layout.hidden.filter((k) => k !== key) : [...layout.hidden, key];
-  return { ...layout, hidden };
-}

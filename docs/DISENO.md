@@ -45,8 +45,13 @@ Otros grupos en `tokens.json`: `buckets` (Fijos petróleo, Ahorro esmeralda, Lib
 
 ## Gestos
 
-- **Reordenar** (`SortableList`): mantén presionada una fila 0.2 s, se levanta (escala y sombra) y la arrastras; las demás se apartan con resorte. Se usa en el dashboard (modo Personalizar), cubetas y categorías. Equivalente accesible: control ajustable con Subir/Bajar.
-- **Personalizar Inicio**: mantén presionada cualquier tarjeta o toca el botón de ajustes junto al +.
+- **Reordenar** (`SortableList`): mantén presionada una fila 0.2 s, se levanta (escala y sombra) y la arrastras; las demás se apartan con resorte. Se usa en cubetas y categorías. Equivalente accesible: control ajustable con Subir/Bajar.
+- **Widgets de Inicio** (FM-28, `src/features/dashboard/widget-grid.tsx`): cuadrícula de 2 columnas con tamaños pequeño 1×1, mediano 2×1 y grande 2×2; cada widget ocupa el primer hueco donde cabe (como Lego, sin huecos). La lógica es del dominio (`src/domain/widgets.ts`) y corre en el hilo de UI.
+  - Mantén presionado un widget 0.35 s (o toca el botón de ajustes): entra a editar, los widgets tiemblan (menos los grandes) y el que tienes se levanta; arrástralo y los demás se apartan con resorte.
+  - En edición, la esquina inferior derecha cambia el tamaño: tócala para pasar por pequeño → mediano → grande, o arrástrala para estirar/encoger. El "−" lo quita; abajo aparece en "Agregar widgets".
+  - Contenido por tamaño (`widget-views.tsx`): pequeño = el dato clave, mediano = el dato y su contexto, grande = la tarjeta completa.
+  - Se guarda en SQLite (preferencias en `expo-sqlite/kv-store`); los acomodos anteriores sin tamaños toman los tamaños por defecto.
+  - VoiceOver: en edición cada widget es un elemento con acciones Mover antes/después, Hacer pequeño/mediano/grande y Quitar. Con "Reducir movimiento" no tiemblan y cambian de lugar sin animación.
 - **Borrar movimiento**: desliza a la izquierda y toca Borrar (no hay barrido completo para evitar borrados accidentales). Aparece "Movimiento borrado · Deshacer" durante 5 s.
 
 ## Iconografía (`src/theme/icons.ts` y `src/components/icon.tsx`)

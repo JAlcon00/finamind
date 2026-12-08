@@ -23,3 +23,4 @@ export * from './types';
 export * from './lock';
 export * from './trend';
 export * from './reorder';
+export * from './widgets';

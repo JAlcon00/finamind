@@ -1,25 +1,23 @@
 import { Icon } from '@/components/icon';
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import Animated from 'react-native-reanimated';
 
-import { AccountsCard } from '@/components/accounts-card';
 import { AddMovementButton } from '@/components/add-button';
-import { BucketBars } from '@/components/bucket-bars';
-import { CardsCard } from '@/components/cards-card';
-import { CategoryDonut } from '@/components/category-donut';
-import { HealthCard } from '@/components/health-card';
-import { Kpis } from '@/components/kpis';
-import { Reveal, Screen } from '@/components/screen';
-import { TrendCard } from '@/components/trend-card';
-import { UpcomingCard } from '@/components/upcoming-card';
-import { buildDashboard, formatDate, monthlyTrend, normalizeLayout, periodOf, todayISO, type DashboardCardKey } from '@/domain';
-import { DashboardEditor } from '@/features/dashboard/dashboard-editor';
+import { Screen } from '@/components/screen';
+import { buildDashboard, formatDate, monthlyTrend, normalizeLayout, periodOf, todayISO, type DashboardLayout } from '@/domain';
+import { CARD_META, DashboardEditor } from '@/features/dashboard/dashboard-editor';
+import { WidgetGrid } from '@/features/dashboard/widget-grid';
+import { WidgetView, type WidgetData } from '@/features/dashboard/widget-views';
 import { haptic } from '@/services/haptics';
 import { useFinance } from '@/state/finance-store';
 import { usePreferences } from '@/state/preferences-store';
-import { enterFade, exitFade } from '@/theme/motion';
 import { usePalette } from '@/theme/use-theme-sync';
+
+/** Cambia el layout a partir del último guardado (no de una copia vieja de un gesto). */
+function updateLayout(fn: (layout: DashboardLayout) => DashboardLayout) {
+  const { dashboard, setDashboard } = usePreferences.getState();
+  setDashboard(fn(normalizeLayout(dashboard)));
+}
 
 function EditToggle({ editing, onPress }: { editing: boolean; onPress: () => void }) {
   const colors = usePalette();
@@ -39,9 +37,9 @@ function EditToggle({ editing, onPress }: { editing: boolean; onPress: () => voi
 }
 
 /**
- * FM-13 + FM-19 + FM-27: dashboard con tarjetas en el orden que elijas.
- * Mantén presionada cualquier tarjeta (o toca el botón de ajustes) para entrar al modo de edición
- * y reordenar arrastrando.
+ * FM-13 + FM-19 + FM-27 + FM-28: dashboard de widgets al estilo de iOS.
+ * Mantén presionado cualquier widget (o toca el botón de ajustes) para entrar al modo de edición:
+ * los widgets tiemblan, se arrastran a otro lugar, cambian de tamaño desde la esquina o se quitan.
  */
 export default function HomeScreen() {
   const state = useFinance((f) => f.state);
@@ -51,48 +49,32 @@ export default function HomeScreen() {
   const today = todayISO();
   const d = useMemo(() => buildDashboard(state, periodOf(today, state.settings), today), [state, today]);
   const trend = useMemo(() => monthlyTrend(state.transactions, today), [state.transactions, today]);
+  const data: WidgetData = { d, state, today, trend };
 
   const toggleEditing = () => {
     haptic.lift();
     setEditing((e) => !e);
   };
 
-  const cards: Record<DashboardCardKey, ReactNode> = {
-    kpis: <Kpis d={d} />,
-    health: <HealthCard health={d.health} />,
-    buckets: <BucketBars budget={d.budget} />,
-    trend: <TrendCard trend={trend} />,
-    upcoming: <UpcomingCard state={state} today={today} />,
-    cards: <CardsCard state={state} today={today} />,
-    donut: <CategoryDonut byCategory={d.byCategory} top5={d.top5} />,
-    accounts: <AccountsCard state={state} />,
-  };
-
   return (
     <Screen
       title={editing ? 'Personalizar' : 'FinaMind'}
-      subtitle={editing ? 'Ordena y elige qué ver en Inicio' : `Periodo ${formatDate(d.range.start)} al ${formatDate(d.range.end)}`}
+      subtitle={editing ? 'Mueve, estira y elige tus widgets' : `Periodo ${formatDate(d.range.start)} al ${formatDate(d.range.end)}`}
       action={
         <View className="flex-row items-center gap-2">
           <EditToggle editing={editing} onPress={toggleEditing} />
           {editing ? null : <AddMovementButton />}
         </View>
       }>
-      {editing ? (
-        <Animated.View key="editor" entering={enterFade} exiting={exitFade}>
-          <DashboardEditor />
-        </Animated.View>
-      ) : (
-        layout.order
-          .filter((k) => !layout.hidden.includes(k))
-          .map((k, i) => (
-            <Reveal key={k} index={i}>
-              <Pressable onLongPress={toggleEditing} delayLongPress={450} accessible={false}>
-                {cards[k]}
-              </Pressable>
-            </Reveal>
-          ))
-      )}
+      <WidgetGrid
+        layout={layout}
+        editing={editing}
+        update={updateLayout}
+        onEnterEdit={() => setEditing(true)}
+        labelOf={(k) => CARD_META[k].label}
+        render={(k, size) => <WidgetView k={k} size={size} data={data} />}
+      />
+      {editing ? <DashboardEditor layout={layout} update={updateLayout} /> : null}
     </Screen>
   );
 }

@@ -1,4 +1,4 @@
-import { DASHBOARD_CARDS, DEFAULT_LAYOUT, monthlyTrend, moveCard, normalizeLayout, toggleCard } from '../trend';
+import { monthlyTrend } from '../trend';
 import type { Transaction } from '../types';
 
 const txs: Transaction[] = [
@@ -20,24 +20,5 @@ describe('FM-19 tendencia de 6 meses', () => {
 
   it('cruza el cambio de año', () => {
     expect(monthlyTrend([], '2027-02-01', 3).map((m) => m.label)).toEqual(['Dic', 'Ene', 'Feb']);
-  });
-});
-
-describe('FM-19 dashboard reordenable', () => {
-  it('normaliza un orden guardado', () => {
-    expect(normalizeLayout(undefined)).toEqual(DEFAULT_LAYOUT);
-    const l = normalizeLayout({ order: ['donut', 'xx' as never, 'donut', 'kpis'], hidden: ['trend', 'yy' as never] });
-    expect(l.order.slice(0, 2)).toEqual(['donut', 'kpis']);
-    expect(l.order).toHaveLength(DASHBOARD_CARDS.length);
-    expect(l.hidden).toEqual(['trend']);
-  });
-
-  it('mueve sin salirse y oculta/muestra', () => {
-    expect(moveCard(DEFAULT_LAYOUT, 'health', -1).order.slice(0, 2)).toEqual(['health', 'kpis']);
-    expect(moveCard(DEFAULT_LAYOUT, 'kpis', -1)).toBe(DEFAULT_LAYOUT);
-    expect(moveCard(DEFAULT_LAYOUT, 'kpis', 99).order.at(-1)).toBe('kpis');
-    const hidden = toggleCard(DEFAULT_LAYOUT, 'donut');
-    expect(hidden.hidden).toEqual(['donut']);
-    expect(toggleCard(hidden, 'donut').hidden).toEqual([]);
   });
 });

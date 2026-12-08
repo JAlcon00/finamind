@@ -8,7 +8,7 @@ import { useCountUp } from '@/hooks/use-count-up';
 import { hero } from '@/theme/colors';
 import { usePalette } from '@/theme/use-theme-sync';
 
-function Kpi({ label, cents, icon, tone }: { label: string; cents: number; icon: IconName; tone: string }) {
+export function Kpi({ label, cents, icon, tone }: { label: string; cents: number; icon: IconName; tone: string }) {
   const shown = useCountUp(cents);
   return (
     <View className="flex-1 gap-1.5 rounded-3xl bg-card p-3.5 dark:bg-card-dark" accessible accessibilityLabel={`${label}: ${formatMXN(cents)}`}>
