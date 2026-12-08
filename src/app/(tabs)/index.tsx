@@ -4,7 +4,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { AddMovementButton } from '@/components/add-button';
 import { Screen } from '@/components/screen';
-import { buildDashboard, formatDate, monthlyTrend, normalizeLayout, periodOf, todayISO, type DashboardLayout } from '@/domain';
+import { buildDashboard, formatDate, monthStatement, monthlyTrend, normalizeLayout, periodOf, todayISO, type DashboardLayout } from '@/domain';
 import { CARD_META, DashboardEditor } from '@/features/dashboard/dashboard-editor';
 import { WidgetGrid } from '@/features/dashboard/widget-grid';
 import { WidgetView, type WidgetData } from '@/features/dashboard/widget-views';
@@ -49,7 +49,8 @@ export default function HomeScreen() {
   const today = todayISO();
   const d = useMemo(() => buildDashboard(state, periodOf(today, state.settings), today), [state, today]);
   const trend = useMemo(() => monthlyTrend(state.transactions, today), [state.transactions, today]);
-  const data: WidgetData = { d, state, today, trend };
+  const statement = useMemo(() => monthStatement(state, today), [state, today]);
+  const data: WidgetData = { d, state, today, trend, statement };
 
   const toggleEditing = () => {
     haptic.lift();

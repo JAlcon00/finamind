@@ -45,13 +45,18 @@ function initialPayWith(state: FinanceState, tx?: Transaction): PayWith | undefi
   return acc ? `acc:${acc}` : undefined;
 }
 
+/** Al registrar un ingreso se propone el primer ingreso fijo (p. ej. el sueldo), no "Variable". */
+function defaultIncome(state: FinanceState): string {
+  return state.incomes.find((i) => i.active && i.frequency !== 'once')?.id ?? 'variable';
+}
+
 function initialForm(state: FinanceState, tx?: Transaction): Form {
   if (!tx)
     return {
       kind: 'expense',
       amount: '',
       payWith: initialPayWith(state),
-      incomeId: 'variable',
+      incomeId: defaultIncome(state),
       cardId: state.cards[0]?.id,
       isRefund: false,
       date: todayISO(),
@@ -157,7 +162,7 @@ function MsiFields({ f, set, state }: { f: Form; set: SetForm; state: FinanceSta
 function IncomeFields({ f, set, state }: { f: Form; set: SetForm; state: FinanceState }) {
   return (
     <>
-      <Field label="Tipo de ingreso" hint="Variable: aguinaldo, PTU, prima, extras. Se suma al periodo cuando llega.">
+      <Field label="Tipo de ingreso" hint="Elige tu sueldo para cada pago que te llega (se suma a tu estado del mes). Variable: aguinaldo, PTU, prima, extras.">
         <Chips
           options={[{ value: 'variable', label: 'Variable' }, ...state.incomes.map((i) => ({ value: i.id, label: i.name }))]}
           value={f.incomeId}

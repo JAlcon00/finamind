@@ -9,7 +9,7 @@
  * Funciones puras que también corren en el hilo de UI mientras arrastras (directiva 'worklet').
  */
 
-export const DASHBOARD_CARDS = ['kpis', 'health', 'buckets', 'trend', 'upcoming', 'cards', 'donut', 'accounts'] as const;
+export const DASHBOARD_CARDS = ['kpis', 'statement', 'health', 'buckets', 'trend', 'upcoming', 'cards', 'donut', 'accounts'] as const;
 export type DashboardCardKey = (typeof DASHBOARD_CARDS)[number];
 
 export const WIDGET_SIZES = ['s', 'm', 'l'] as const;
@@ -29,6 +29,7 @@ export const WIDGET_SIZE_LABEL: Record<WidgetSize, string> = { s: 'pequeño', m:
 /** Tamaño con el que llega cada widget la primera vez. */
 export const DEFAULT_SIZES: Record<DashboardCardKey, WidgetSize> = {
   kpis: 'm',
+  statement: 'm',
   health: 's',
   upcoming: 's',
   buckets: 'l',
