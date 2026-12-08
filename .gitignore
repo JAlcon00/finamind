@@ -42,3 +42,7 @@ example
 /ios
 /android
 coverage/
+
+# Proyectos nativos generados por expo prebuild (FM-24)
+/ios
+/android
