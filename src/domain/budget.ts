@@ -1,7 +1,7 @@
-import { cardStatus } from './cards';
-import { addDays, inRange } from './dates';
+import { addDays } from './dates';
 import { fixedReserveForPeriod } from './fixed-expenses';
 import { periodIncome } from './income';
+import { cardCommitments } from './links';
 import { formatMXN, sum } from './money';
 import { allFixedExpenses } from './msi';
 import { bucketSpending } from './spending';
@@ -30,14 +30,9 @@ export interface BudgetResult {
   warnings: string[];
 }
 
-/** Saldos de tarjeta cuya fecha límite cae en el periodo. */
+/** Pagos de tarjeta (sin intereses, mínimo o monto elegido) cuya fecha límite cae en el periodo. */
 export function cardPaymentsDue(state: FinanceState, range: DateRange, today: ISODate): number {
-  return sum(
-    state.cards.map((c) => {
-      const s = cardStatus(c, state.transactions, today);
-      return inRange(s.paymentDue, range.start, range.end) ? c.statementBalanceCents : 0;
-    }),
-  );
+  return sum(cardCommitments(state, range, today).map((c) => c.amountCents));
 }
 
 /** Compromisos fijos del periodo: reserva de gastos fijos y mensualidades MSI + pagos de tarjeta que vencen en él. */

@@ -1,0 +1,78 @@
+/**
+ * Cada peso cuenta una sola vez: una compra con tarjeta de crédito es gasto en su categoría al comprar;
+ * pagar la tarjeta es una transferencia que baja la deuda; el saldo capturado no se duplica con compras.
+ */
+import { accountBalance } from '../accounts';
+import { computeBudget } from '../budget';
+import { cardStatus, rolledStatement } from '../cards';
+import { periodOf } from '../period';
+import { periodTotals, spendingByCategory } from '../spending';
+import type { Account, CreditCard, Transaction } from '../types';
+import { inc, MONTHLY, stateWith } from './helpers';
+
+const DEC = periodOf('2026-12-01', MONTHLY);
+const debito: Account = { id: 'a', name: 'Nómina', type: 'debit', initialBalanceCents: 1000000 };
+// Corte el 20, paga el 10. Capturó $3,000 del estado de cuenta del 20 de noviembre.
+const tdc: CreditCard = { id: 'c', name: 'TDC', cutoffDay: 20, paymentDay: 10, creditLimitCents: 5000000, statementBalanceCents: 300000, statementCutoff: '2026-11-20' };
+const compra: Transaction = { id: 'x', date: '2026-12-02', type: 'expense', amountCents: 50000, categoryId: 'comida', cardId: 'c' };
+const pago: Transaction = { id: 'p', date: '2026-12-08', type: 'card_payment', amountCents: 300000, cardId: 'c', accountId: 'a' };
+
+const base = (transactions: Transaction[]) => stateWith({ incomes: [inc({ amountCents: 2000000 })], accounts: [debito], cards: [tdc], transactions });
+const comida = (s: ReturnType<typeof base>) => spendingByCategory(s, DEC).find((c) => c.categoryId === 'comida')?.amountCents ?? 0;
+
+describe('Sin doble conteo con tarjeta de crédito', () => {
+  it('la compra cuenta en su categoría una vez y el pago no la vuelve a contar', () => {
+    const s = base([compra, pago]);
+    expect(comida(s)).toBe(50000);
+    const b = computeBudget(s, DEC, '2026-12-09');
+    // Libre no paga la compra con tarjeta; Fijos registra el pago (el dinero que salió de tu cuenta).
+    expect(b.free.spentCents).toBe(0);
+    expect(b.buckets.find((x) => x.key === 'fixed')?.spentCents).toBe(300000);
+  });
+
+  it('pagar la tarjeta es una transferencia: baja tu cuenta y la deuda, no es gasto nuevo', () => {
+    const s = base([compra, pago]);
+    expect(accountBalance(debito, s.transactions)).toBe(700000);
+    const st = cardStatus(tdc, s.transactions, '2026-12-09');
+    expect(st.pendingToPayCents).toBe(0);
+    // La compra del 2 de diciembre va al siguiente estado de cuenta, no al que ya capturaste.
+    expect(st.currentPeriodChargesCents).toBe(50000);
+    expect(spendingByCategory(s, DEC).reduce((a, c) => a + c.amountCents, 0)).toBe(50000);
+    // El estado de resultados del mes ve $500 de gasto, no $3,500.
+    expect(periodTotals(s.transactions, DEC).expenseCents).toBe(50000);
+  });
+
+  it('una compra anterior al corte capturado no se suma al saldo (ya viene en él)', () => {
+    const vieja: Transaction = { ...compra, id: 'v', date: '2026-11-15' };
+    const st = cardStatus(tdc, [vieja], '2026-12-01');
+    expect(st.statementCents).toBe(300000);
+    expect(st.pendingToPayCents).toBe(300000);
+    expect(st.currentPeriodChargesCents).toBe(0);
+  });
+
+  it('si pasa el corte sin actualizar el saldo, se arrastra sin duplicar', () => {
+    const s = base([compra, pago]);
+    // 21 de diciembre: el nuevo estado de cuenta = $3,000 − $3,000 pagados + $500 de la compra.
+    const st = cardStatus(tdc, s.transactions, '2026-12-21');
+    expect(st.lastCutoff).toBe('2026-12-20');
+    expect(st.statementCents).toBe(50000);
+    expect(st.pendingToPayCents).toBe(50000);
+    expect(st.currentPeriodChargesCents).toBe(0);
+    // Si lo actualiza con el estado de cuenta real del 20 de diciembre, la compra no se vuelve a sumar.
+    const actualizada = { ...tdc, statementBalanceCents: 52000, statementCutoff: '2026-12-20' };
+    expect(cardStatus(actualizada, s.transactions, '2026-12-21').pendingToPayCents).toBe(52000);
+  });
+
+  it('sin corte guardado se usa el saldo capturado tal cual; devoluciones restan', () => {
+    const legacy = { ...tdc, statementCutoff: undefined };
+    expect(rolledStatement(legacy, [compra], '2026-12-20')).toBe(300000);
+    const devolucion: Transaction = { ...compra, id: 'd', isRefund: true, amountCents: 400000, date: '2026-11-25' };
+    expect(rolledStatement(tdc, [devolucion], '2026-12-20')).toBe(0);
+  });
+
+  it('el saldo inicial de una cuenta no se duplica: solo restan los gastos que salen de ella', () => {
+    const efectivo: Transaction = { id: 'e', date: '2026-12-03', type: 'expense', amountCents: 20000, categoryId: 'comida', accountId: 'a' };
+    const conTarjeta: Transaction = { ...compra, accountId: 'a' };
+    expect(accountBalance(debito, [efectivo, conTarjeta])).toBe(980000);
+  });
+});

@@ -1,5 +1,7 @@
 import { useState } from 'react';
 
+import { AccountChips } from '@/components/account-chips';
+
 import { Chips, DateField, Field, FormScreen, MoneyField, PrimaryButton, TextField, moneyValue } from '@/components/form';
 import { formatMXN, todayISO, type IncomeFrequency } from '@/domain';
 import { useFinance } from '@/state/finance-store';
@@ -19,6 +21,8 @@ const FREQ_LABEL = Object.fromEntries(INCOME_FREQS.map((f) => [f.value, f.label.
 /** RF-03: ingresos fijos con monto, frecuencia y primer pago. */
 export function IncomesStep({ next }: StepProps) {
   const incomes = useFinance((f) => f.state.incomes);
+  const accounts = useFinance((f) => f.state.accounts);
+  const [accountId, setAccountId] = useState<string | undefined>();
   const mutate = useFinance((f) => f.mutate);
   const [name, setName] = useState('Sueldo');
   const [amount, setAmount] = useState('');
@@ -28,7 +32,9 @@ export function IncomesStep({ next }: StepProps) {
 
   const add = async () => {
     if (!cents || !name.trim()) return;
-    await mutate((r) => r.addIncome({ name: name.trim(), amountCents: cents, frequency, startDate, payDays: frequency === 'semimonthly' ? [15, 31] : undefined, active: true }));
+    await mutate((r) =>
+      r.addIncome({ name: name.trim(), amountCents: cents, frequency, startDate, payDays: frequency === 'semimonthly' ? [15, 31] : undefined, active: true, accountId }),
+    );
     setName('');
     setAmount('');
   };
@@ -49,6 +55,11 @@ export function IncomesStep({ next }: StepProps) {
         <Field label={frequency === 'semimonthly' ? 'Primer pago (paga el 15 y el último día)' : 'Primer pago'}>
           <DateField value={startDate} onChange={setStartDate} />
         </Field>
+        {accounts.length ? (
+          <Field label="¿Dónde te lo depositan?" hint="Al registrar el pago, el saldo de esa cuenta sube.">
+            <AccountChips accounts={accounts} value={accountId} onChange={setAccountId} noneLabel="Después" />
+          </Field>
+        ) : null}
         <PrimaryButton label="Agregar ingreso" tone="plain" onPress={add} disabled={!cents || !name.trim()} />
       </SubForm>
     </FormScreen>

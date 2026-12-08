@@ -268,6 +268,13 @@ Formato Dado / Cuando / Entonces. Cada historia también cumple la Definición d
 - Se ve arriba de Movimientos (con flechas para cambiar de mes) y como widget "Estado del mes" en Inicio (s, m, l).
 - Al registrar un ingreso, el formulario propone el primer ingreso fijo en vez de "Variable" para no contarlo doble.
 
+**FM-32 Ingresos y tarjetas ligados a cuentas** (RF-03, RF-25, RF-41, RF-42, RN-05, RN-06, RN-13)
+
+- Cada ingreso fijo puede ligarse a una cuenta de efectivo, débito o banco (onboarding y Ajustes › Ingresos). Al registrar su pago se propone esa cuenta y su saldo sube.
+- Cada tarjeta de crédito es un compromiso de Fijos: en su detalle elijo cuánto apartar (sin intereses, mínimo u otro monto, nunca más que el saldo) y desde qué cuenta la pago; el pago se propone con ese monto y esa cuenta.
+- Gastos fijos que pago con la tarjeta (gym, recargas) se ligan desde el detalle de la tarjeta: se apartan en su categoría y su cargo mensual se resta del pago de la tarjeta en Fijos, para no contarlos dos veces. Igual con MSI y planes para pagar todo.
+- Sin doble conteo: una compra con tarjeta cuenta una vez en su categoría; pagar la tarjeta es transferencia (baja la cuenta y la deuda, no es gasto en categorías ni en el estado del mes). El saldo capturado ya incluye lo anterior a su corte; si pasa otro corte sin actualizarlo, se arrastra con las compras y pagos posteriores.
+
 ## 6. Definición de Listo (para empezar una historia)
 
 - Tiene RF y RN enlazados, criterios de aceptación y CC estimada.

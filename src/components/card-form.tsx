@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { cardLookFromInput, nextDesignKey, parseMXN } from '@/domain';
+import { cardLookFromInput, lastCutoffOn, nextDesignKey, parseMXN, todayISO } from '@/domain';
 import { useFinance } from '@/state/finance-store';
 import { Stepper, SubForm } from '@/features/onboarding/shared';
 
@@ -24,7 +24,15 @@ export function CardForm({ onSaved }: { onSaved?: () => void }) {
   const add = async () => {
     if (!valid) return;
     await mutate((r) =>
-      r.addCard({ name: look.name.trim(), ...cardLookFromInput(look), cutoffDay, paymentDay, creditLimitCents: limitCents ?? 0, statementBalanceCents: balanceCents ?? 0 }),
+      r.addCard({
+        name: look.name.trim(),
+        ...cardLookFromInput(look),
+        cutoffDay,
+        paymentDay,
+        creditLimitCents: limitCents ?? 0,
+        statementBalanceCents: balanceCents ?? 0,
+        statementCutoff: lastCutoffOn(cutoffDay, todayISO()),
+      }),
     );
     setLook(emptyLookDraft(nextDesignKey(count + 1)));
     setLimit('');

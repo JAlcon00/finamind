@@ -2,6 +2,7 @@ import { cardStatus } from './cards';
 import { addDays } from './dates';
 import { fixedExpenseSchedule } from './fixed-expenses';
 import { incomeSchedule } from './income';
+import { cardPlannedPending } from './links';
 import { allFixedExpenses } from './msi';
 import type { FinanceState, ISODate } from './types';
 
@@ -18,10 +19,15 @@ function cardEvents(state: FinanceState, today: ISODate, end: ISODate): Calendar
   const out: CalendarEvent[] = [];
   for (const c of state.cards) {
     // Se recorren los ciclos que caen dentro del horizonte.
-    for (let at = today; at <= end; ) {
+    for (let at = today; at <= end;) {
       const s = cardStatus(c, at === today ? state.transactions : [], at);
       if (s.paymentDue >= today && s.paymentDue <= end && (at !== today || s.pendingToPayCents > 0)) {
-        out.push({ date: s.paymentDue, kind: 'card_due', title: `Fecha límite ${c.name}`, amountCents: at === today ? s.pendingToPayCents : undefined });
+        out.push({
+          date: s.paymentDue,
+          kind: 'card_due',
+          title: `Fecha límite ${c.name}`,
+          amountCents: at === today ? cardPlannedPending(c, s) || s.pendingToPayCents : undefined,
+        });
       }
       if (s.nextCutoff <= end) out.push({ date: s.nextCutoff, kind: 'card_cutoff', title: `Corte ${c.name}` });
       at = s.nextCutoff;
@@ -51,7 +57,11 @@ export interface Reminder {
 const REMINDER_TEXT: Record<EventKind, (e: CalendarEvent, money: (c: number) => string) => { title: string; body: string; daysBefore: number }> = {
   income: (e, m) => ({ title: 'Día de pago', body: `Hoy llega ${e.title}${e.amountCents ? ` (${m(e.amountCents)})` : ''}. Regístralo y reparte.`, daysBefore: 0 }),
   fixed: (e, m) => ({ title: 'Gasto fijo hoy', body: `${e.title}${e.amountCents ? `: ${m(e.amountCents)}` : ''}.`, daysBefore: 0 }),
-  card_cutoff: (e) => ({ title: 'Mañana es el corte', body: `${e.title.replace('Corte ', '')} corta mañana. Lo que compres después entra al siguiente estado de cuenta.`, daysBefore: 1 }),
+  card_cutoff: (e) => ({
+    title: 'Mañana es el corte',
+    body: `${e.title.replace('Corte ', '')} corta mañana. Lo que compres después entra al siguiente estado de cuenta.`,
+    daysBefore: 1,
+  }),
   card_due: (e, m) => ({ title: 'Hoy es la fecha límite', body: `Paga ${e.title.replace('Fecha límite ', '')}${e.amountCents ? `: ${m(e.amountCents)}` : ''}.`, daysBefore: 0 }),
 };
 
