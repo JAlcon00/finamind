@@ -43,3 +43,10 @@ export async function importData(db: DB, backup: Backup): Promise<void> {
     }
   });
 }
+
+/** Borra todas las filas de todas las tablas en una sola transacción (para "Borrar todo y empezar de cero"). */
+export async function wipeData(db: DB): Promise<void> {
+  await db.transaction(async (tx) => {
+    for (const t of [...BACKUP_TABLES].reverse()) await tx.delete(TABLES[t]);
+  });
+}

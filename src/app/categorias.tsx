@@ -8,6 +8,7 @@ import { Card, CardTitle } from '@/components/screen';
 import { SortableList } from '@/components/sortable-list';
 import { bucketKeyFrom, CATEGORY_COLORS, CATEGORY_ICONS, SUGGESTED_BUCKETS, type BucketConfig, type Category, type CategoryKind } from '@/domain';
 import { Stepper } from '@/features/onboarding/shared';
+import { confirm } from '@/services/confirm';
 import { useFinance } from '@/state/finance-store';
 import { usePalette } from '@/theme/use-theme-sync';
 
@@ -53,6 +54,14 @@ function BucketsEditor() {
   const add = (key: string, label: string) =>
     key && setList((l) => (l.some((b) => b.key === key) ? l : renumber([...l, { key, label, pct: 5, priority: l.length + 1, enabled: true }])));
   const remove = async (key: string) => {
+    const label = list.find((b) => b.key === key)?.label ?? key;
+    const ok = await confirm({
+      title: `¿Quitar la cubeta ${label}?`,
+      message: 'Su porcentaje pasa a Libre. Sus categorías vuelven a la cubeta automática y los movimientos se conservan.',
+      confirmLabel: 'Quitar',
+      destructive: true,
+    });
+    if (!ok) return;
     setList((l) => renumber(l.filter((b) => b.key !== key)));
     await mutate((r) => r.removeBucket(key));
   };
@@ -89,7 +98,12 @@ function BucketsEditor() {
       <PrimaryButton
         label="Guardar cubetas"
         disabled={total > 100}
-        onPress={() => mutate((r) => r.saveBuckets(list, budget.fixedCoversCommitments)).then(() => Alert.alert('Listo', 'Cubetas guardadas.'))}
+        onPress={async () => {
+          const ok = await confirm({ title: '¿Guardar cubetas?', message: 'El reparto nuevo se aplica a tu presupuesto desde ahora.', confirmLabel: 'Guardar' });
+          if (!ok) return;
+          await mutate((r) => r.saveBuckets(list, budget.fixedCoversCommitments));
+          Alert.alert('Listo', 'Cubetas guardadas.');
+        }}
       />
     </Card>
   );
@@ -108,6 +122,7 @@ function NewCategory() {
 
   const save = async () => {
     if (!name.trim()) return;
+    if (!(await confirm({ title: `¿Crear la categoría ${name.trim()}?`, message: 'Aparecerá al capturar movimientos.', confirmLabel: 'Crear' }))) return;
     await mutate((r) => r.addCategory({ name: name.trim(), kind, color, icon, bucketKey: bucketKey === 'auto' ? undefined : bucketKey }));
     setName('');
   };
