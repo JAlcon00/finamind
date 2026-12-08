@@ -15,6 +15,7 @@ export * from './movements';
 export * from './msi';
 export * from './payoff';
 export * from './period';
+export * from './period-close';
 export * from './schedule';
 export * from './spending';
 export * from './types';

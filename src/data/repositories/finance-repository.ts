@@ -1,10 +1,10 @@
 import { and, desc, eq, isNull } from 'drizzle-orm';
 import { randomUUID } from 'expo-crypto';
 
-import type { Account, BucketConfig, BudgetPeriod, CreditCard, MsiPlan, FinanceState, FixedExpense, Goal, Income, Transaction, Weekday } from '@/domain';
+import type { Account, BucketConfig, BudgetPeriod, CreditCard, MsiPlan, PeriodClose, FinanceState, FixedExpense, Goal, Income, Transaction, Weekday } from '@/domain';
 
 import type { DB } from '../db';
-import { toAccount, toBucket, toCard, toCategory, toFixedExpense, toGoal, toIncome, toMsiPlan, toPeriodSettings, toTransaction } from '../mappers';
+import { toAccount, toBucket, toCard, toCategory, toFixedExpense, toGoal, toIncome, toMsiPlan, toPeriodClose, toPeriodSettings, toTransaction } from '../mappers';
 import * as s from '../schema';
 
 const now = () => new Date().toISOString();
@@ -24,7 +24,7 @@ export function createFinanceRepository(db: DB) {
     /** Carga todo lo que necesita el motor de cálculo. */
     async loadState(): Promise<FinanceState> {
       const [cfg] = await db.select().from(s.settings).where(eq(s.settings.id, 1));
-      const [cats, accs, incs, crds, fixed, gls, txs, bkts, msi] = await Promise.all([
+      const [cats, accs, incs, crds, fixed, gls, txs, bkts, msi, closes] = await Promise.all([
         db.select().from(s.categories).where(isNull(s.categories.deletedAt)).orderBy(s.categories.sortOrder),
         db.select().from(s.accounts).where(isNull(s.accounts.deletedAt)).orderBy(s.accounts.createdAt),
         db.select().from(s.incomes).where(isNull(s.incomes.deletedAt)),
@@ -34,6 +34,7 @@ export function createFinanceRepository(db: DB) {
         db.select().from(s.transactions).where(isNull(s.transactions.deletedAt)).orderBy(desc(s.transactions.date), desc(s.transactions.createdAt)),
         db.select().from(s.buckets),
         db.select().from(s.msiPlans).where(isNull(s.msiPlans.deletedAt)),
+        db.select().from(s.periodCloses).where(isNull(s.periodCloses.deletedAt)),
       ]);
       return {
         settings: cfg ? toPeriodSettings(cfg) : { period: 'monthly', weekStartsOn: 1 },
@@ -46,6 +47,7 @@ export function createFinanceRepository(db: DB) {
         goals: gls.map(toGoal),
         transactions: txs.map(toTransaction),
         budget: { buckets: bkts.map(toBucket), fixedCoversCommitments: cfg?.fixedCoversCommitments ?? true },
+        periodCloses: closes.map(toPeriodClose),
       };
     },
 
@@ -93,6 +95,14 @@ export function createFinanceRepository(db: DB) {
       await db.transaction(async (t) => {
         await t.update(s.msiPlans).set(softDelete()).where(and(eq(s.msiPlans.transactionId, transactionId), isNull(s.msiPlans.deletedAt)));
         if (plan) await t.insert(s.msiPlans).values({ ...plan, id: randomUUID(), transactionId });
+      });
+    },
+
+    /** FM-16: registra el cierre y, si va a Ahorro, la aportación del sobrante. */
+    async closePeriod(close: Omit<PeriodClose, 'id'>, savingTx: Omit<Transaction, 'id'> | null): Promise<void> {
+      await db.transaction(async (t) => {
+        if (savingTx) await t.insert(s.transactions).values({ ...savingTx, id: randomUUID(), isRefund: false });
+        await t.insert(s.periodCloses).values({ ...close, id: randomUUID(), goalId: close.goalId ?? null });
       });
     },
 

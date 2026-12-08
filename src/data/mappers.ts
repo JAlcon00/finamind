@@ -2,7 +2,7 @@
  * Conversión entre filas de SQLite y tipos del dominio.
  * Funciones puras: se prueban sin base de datos.
  */
-import type { Account, BucketConfig, MsiPlan, Category, CreditCard, FixedExpense, Goal, Income, PeriodSettings, Transaction, Weekday } from '@/domain';
+import type { Account, BucketConfig, MsiPlan, PeriodClose, Category, CreditCard, FixedExpense, Goal, Income, PeriodSettings, Transaction, Weekday } from '@/domain';
 
 import type * as s from './schema';
 
@@ -107,4 +107,13 @@ export const toMsiPlan = (r: Row<typeof s.msiPlans>): MsiPlan => ({
   months: r.months,
   firstDue: r.firstDue,
   categoryId: r.categoryId,
+});
+
+export const toPeriodClose = (r: Row<typeof s.periodCloses>): PeriodClose => ({
+  id: r.id,
+  periodStart: r.periodStart,
+  periodEnd: r.periodEnd,
+  leftoverCents: r.leftoverCents,
+  destination: r.destination,
+  goalId: opt(r.goalId),
 });

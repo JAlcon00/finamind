@@ -1,9 +1,25 @@
+import { router } from 'expo-router';
 import { NativeTabs } from 'expo-router/native-tabs';
+import { useEffect, useRef } from 'react';
 
+import { pendingPeriodClose, todayISO } from '@/domain';
+import { useFinance } from '@/state/finance-store';
 import { usePalette } from '@/theme/use-theme-sync';
+
+/** FM-16: al abrir la app en un periodo nuevo, pregunta una vez qué hacer con el sobrante de Libre. */
+function usePeriodClosePrompt() {
+  const state = useFinance((f) => f.state);
+  const asked = useRef(false);
+  useEffect(() => {
+    if (asked.current || !pendingPeriodClose(state, todayISO())) return;
+    asked.current = true;
+    setTimeout(() => router.push('/cierre'), 600);
+  }, [state]);
+}
 
 export default function TabsLayout() {
   const colors = usePalette();
+  usePeriodClosePrompt();
   return (
     <NativeTabs tintColor={colors.tint}>
       <NativeTabs.Trigger name="index">
