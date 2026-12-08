@@ -140,19 +140,21 @@ function ExpenseFields({ f, set, state }: { f: Form; set: SetForm; state: Financ
           colors={Object.fromEntries(categories.map((c) => [c.id, c.color]))}
         />
       </Field>
-      <Field label="Pagar con" hint={f.payWith?.startsWith('card:') ? 'Descuenta de su cubeta hoy. Pagar la tarjeta después es una transferencia, no otro gasto.' : undefined}>
+      <Field
+        label="Pagar con"
+        hint={f.payWith?.startsWith('card:') ? 'Cuenta como gasto hoy. Cuando pagues la tarjeta solo pasas dinero de tu cuenta a la tarjeta: no se cuenta otra vez.' : undefined}>
         <Chips options={[...accountOptions(state), ...cards]} value={f.payWith} onChange={(payWith) => set({ payWith })} />
       </Field>
       {f.payWith?.startsWith('card:') && !f.isRefund ? <MsiFields f={f} set={set} state={state} /> : null}
       <View className="flex-row items-center justify-between rounded-xl bg-card px-4 py-3 dark:bg-card-dark">
-        <Text className="text-base text-ink dark:text-ink-dark">Es devolución o reembolso</Text>
+        <Text className="text-base text-ink dark:text-ink-dark">Me regresaron este dinero</Text>
         <Switch value={f.isRefund} onValueChange={(isRefund) => set({ isRefund })} />
       </View>
     </>
   );
 }
 
-/** RF-43: al pagar con tarjeta, la app pregunta si es a MSI y muestra las mensualidades. */
+/** RF-43: al pagar con tarjeta, la app pregunta si es a meses sin intereses y muestra las mensualidades. */
 function MsiFields({ f, set, state }: { f: Form; set: SetForm; state: FinanceState }) {
   const cents = moneyValue(f.amount);
   const plan = cents ? msiPlanFor(f, cents, state) : null;
@@ -166,7 +168,7 @@ function MsiFields({ f, set, state }: { f: Form; set: SetForm; state: FinanceSta
       {f.msiMonths !== null ? <Chips options={MSI_MONTHS} value={String(f.msiMonths)} onChange={(m) => set({ msiMonths: Number(m) })} /> : null}
       {list.length ? (
         <Text className="text-sm text-ink2 dark:text-ink2-dark">
-          {list.length} pagos de {formatMXN(list[0].amountCents)} desde el {list[0].date.split('-').reverse().join('/')}. Se agendan como gasto fijo de la tarjeta.
+          {list.length} pagos de {formatMXN(list[0].amountCents)} desde el {list[0].date.split('-').reverse().join('/')}. Te los recuerdo cada mes como pago fijo de la tarjeta.
         </Text>
       ) : null}
     </View>
@@ -176,9 +178,9 @@ function MsiFields({ f, set, state }: { f: Form; set: SetForm; state: FinanceSta
 function IncomeFields({ f, set, state }: { f: Form; set: SetForm; state: FinanceState }) {
   return (
     <>
-      <Field label="Tipo de ingreso" hint="Elige tu sueldo para cada pago que te llega (se suma a tu estado del mes). Variable: aguinaldo, PTU, prima, extras.">
+      <Field label="Tipo de ingreso" hint="Si es tu sueldo, elígelo. Si es dinero que no llega siempre (aguinaldo, utilidades, bonos, una venta), elige Extra.">
         <Chips
-          options={[{ value: 'variable', label: 'Variable' }, ...state.incomes.map((i) => ({ value: i.id, label: i.name }))]}
+          options={[{ value: 'variable', label: 'Extra' }, ...state.incomes.map((i) => ({ value: i.id, label: i.name }))]}
           value={f.incomeId}
           onChange={(incomeId) => set({ incomeId, payWith: linkedPayWith(state, { ...f, incomeId }) })}
         />
@@ -197,7 +199,7 @@ function IncomeFields({ f, set, state }: { f: Form; set: SetForm; state: Finance
 
 function linkedHint(income: FinanceState['incomes'][number] | undefined, state: FinanceState): string | undefined {
   const acc = income && incomeAccount(income, state.accounts);
-  return acc ? `${income.name} se deposita en ${acc.name}: su saldo sube al guardar.` : undefined;
+  return acc ? `${income.name} te cae en ${acc.name}: al guardar, sube lo que tienes ahí.` : undefined;
 }
 
 function CardPaymentFields({ f, set, state }: { f: Form; set: SetForm; state: FinanceState }) {
@@ -261,7 +263,7 @@ export default function MovementScreen() {
 
   const remove = () =>
     editing &&
-    Alert.alert('Borrar movimiento', 'El reparto, el semáforo y los saldos se recalculan.', [
+    Alert.alert('Borrar movimiento', 'Tus apartados, tu calificación y lo que tienes en cada cuenta se vuelven a calcular.', [
       { text: 'Cancelar', style: 'cancel' },
       {
         text: 'Borrar',

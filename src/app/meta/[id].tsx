@@ -7,7 +7,19 @@ import { Chips, Field, FormScreen, LinkButton, MoneyField, PrimaryButton, Segmen
 import { GoalBar } from '@/components/goal-bar';
 import { Icon } from '@/components/icon';
 import { Card } from '@/components/screen';
-import { crossedLevel, formatDate, formatMXN, goalProgress, maxWithdrawal, todayISO, withdrawalImpact, WITHDRAWAL_WARNING, type FinanceState, type Goal } from '@/domain';
+import {
+  crossedLevel,
+  formatDate,
+  formatMXN,
+  goalProgress,
+  maxWithdrawal,
+  PERIOD_WORD,
+  todayISO,
+  withdrawalImpact,
+  WITHDRAWAL_WARNING,
+  type FinanceState,
+  type Goal,
+} from '@/domain';
 import { announce } from '@/services/a11y';
 import { useFinance } from '@/state/finance-store';
 import { usePalette } from '@/theme/use-theme-sync';
@@ -38,7 +50,7 @@ export default function GoalScreen() {
         setAmount('');
         setCelebrate(null);
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
-        announce(`Retiraste ${formatMXN(cents)} de ${goal.name}`);
+        announce(`Sacaste ${formatMXN(cents)} de ${goal.name}`);
       }),
     );
   };
@@ -53,13 +65,13 @@ export default function GoalScreen() {
         amountCents: cents,
         goalId: goal.id,
         accountId,
-        description: `Aportación a ${goal.name}`,
+        description: `Guardé para ${goal.name}`,
       }),
     );
     const after = goal.targetCents > 0 ? (p.savedCents + cents) / goal.targetCents : 0;
     const level = crossedLevel(before, after);
     setAmount('');
-    announce(level === 4 ? '¡Cumpliste tu meta!' : level ? `Aportación guardada. Subiste al nivel ${level}` : `Aportaste ${formatMXN(cents)} a ${goal.name}`);
+    announce(level === 4 ? '¡Cumpliste tu meta!' : level ? `Dinero guardado. Subiste al nivel ${level}` : `Guardaste ${formatMXN(cents)} para ${goal.name}`);
     if (level) {
       setCelebrate(level);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -69,7 +81,7 @@ export default function GoalScreen() {
   };
 
   const remove = () =>
-    Alert.alert('Eliminar meta', `¿Eliminar "${goal.name}"? Sus aportaciones se conservan en tus movimientos.`, [
+    Alert.alert('Eliminar meta', `¿Eliminar "${goal.name}"? Lo que guardaste sigue en tus movimientos.`, [
       { text: 'Cancelar', style: 'cancel' },
       {
         text: 'Eliminar',
@@ -85,7 +97,7 @@ export default function GoalScreen() {
     <FormScreen
       footer={
         mode === 'in' ? (
-          <PrimaryButton label="Aportar" onPress={contribute} disabled={!cents} />
+          <PrimaryButton label="Guardar dinero" onPress={contribute} disabled={!cents} />
         ) : (
           <PrimaryButton label="Retirar" tone="danger" onPress={withdraw} disabled={!cents || tooMuch} />
         )
@@ -99,14 +111,14 @@ export default function GoalScreen() {
       <GoalSummary goal={goal} p={p} celebrate={celebrate} />
       <Segmented
         options={[
-          { value: 'in', label: 'Aportar' },
-          { value: 'out', label: 'Retirar' },
+          { value: 'in', label: 'Guardar' },
+          { value: 'out', label: 'Sacar' },
         ]}
         value={mode}
         onChange={setMode}
       />
-      <Field label={mode === 'in' ? 'Aportar' : `Retirar (máximo ${formatMXN(max)})`}>
-        <MoneyField value={amount} onChange={setAmount} large accessibilityLabel={mode === 'in' ? 'Monto a aportar' : 'Monto a retirar'} />
+      <Field label={mode === 'in' ? '¿Cuánto guardas?' : `¿Cuánto sacas? (máximo ${formatMXN(max)})`}>
+        <MoneyField value={amount} onChange={setAmount} large accessibilityLabel={mode === 'in' ? 'Cuánto guardas' : 'Cuánto sacas'} />
       </Field>
       {state.accounts.length > 0 ? (
         <Field label={mode === 'in' ? 'Desde la cuenta' : 'A la cuenta'}>
@@ -130,11 +142,11 @@ function askWithdrawal(state: FinanceState, goal: Goal, cents: number, today: st
   const choose = () => {
     if (!impact.keepCents || !impact.recalculatedCents) return done(null);
     Alert.alert(
-      '¿Ajustamos tu aportación?',
-      `Para llegar a tiempo tendrías que apartar ${formatMXN(impact.recalculatedCents)} por periodo en lugar de ${formatMXN(impact.keepCents)}.`,
+      '¿Cambiamos cuánto guardas?',
+      `Para llegar a tiempo tendrías que guardar ${formatMXN(impact.recalculatedCents)} cada vez en lugar de ${formatMXN(impact.keepCents)}.`,
       [
         {
-          text: `Recalcular a ${formatMXN(impact.recalculatedCents)}`,
+          text: `Guardar ${formatMXN(impact.recalculatedCents)}`,
           onPress: () => done(null),
         },
         {
@@ -144,26 +156,33 @@ function askWithdrawal(state: FinanceState, goal: Goal, cents: number, today: st
       ],
     );
   };
-  Alert.alert(`Retirar ${formatMXN(cents)}`, `${WITHDRAWAL_WARNING}. Tu avance bajará de ${Math.round(impact.pctBefore * 100)}% a ${Math.round(impact.pctAfter * 100)}%.`, [
+  Alert.alert(`Sacar ${formatMXN(cents)}`, `${WITHDRAWAL_WARNING}. Tu avance bajará de ${Math.round(impact.pctBefore * 100)}% a ${Math.round(impact.pctAfter * 100)}%.`, [
     { text: 'Cancelar', style: 'cancel' },
-    { text: 'Retirar', style: 'destructive', onPress: choose },
+    { text: 'Sacar', style: 'destructive', onPress: choose },
   ]);
 }
 
 function GoalSummary({ goal, p, celebrate }: { goal: Goal; p: ReturnType<typeof goalProgress>; celebrate: number | null }) {
   const colors = usePalette();
+  const period = useFinance((f) => f.state.settings.period);
   return (
     <Card className="gap-3">
       <GoalBar pct={p.pct} level={p.level} color={goal.color} />
       <Text className="text-2xl font-bold text-ink dark:text-ink-dark">
         {formatMXN(p.savedCents)} <Text className="text-base font-normal text-ink2 dark:text-ink2-dark">de {formatMXN(goal.targetCents)}</Text>
       </Text>
-      {goal.deadline ? <Text className="text-sm text-ink2 dark:text-ink2-dark">Fecha límite: {formatDate(goal.deadline)}</Text> : null}
-      {p.suggestedPerPeriodCents ? <Text className="text-sm text-ink2 dark:text-ink2-dark">Sugerido: {formatMXN(p.suggestedPerPeriodCents)} por periodo.</Text> : null}
+      {goal.deadline ? <Text className="text-sm text-ink2 dark:text-ink2-dark">Para el {formatDate(goal.deadline)}</Text> : null}
+      {p.suggestedPerPeriodCents ? (
+        <Text className="text-sm text-ink2 dark:text-ink2-dark">
+          Te sugiero guardar {formatMXN(p.suggestedPerPeriodCents)} cada {PERIOD_WORD[period]}.
+        </Text>
+      ) : null}
       {celebrate ? (
         <View className="flex-row items-center gap-2">
           <Icon name="party.popper.fill" size={18} color={colors.positive} />
-          <Text className="flex-1 text-base font-semibold text-positive dark:text-positive-dark">{celebrate === 4 ? '¡Cumpliste tu meta!' : `¡Subiste al nivel ${celebrate}!`}</Text>
+          <Text className="flex-1 text-base font-semibold text-positive dark:text-positive-dark">
+            {celebrate === 4 ? '¡Cumpliste tu meta!' : `¡Subiste al nivel ${celebrate}!`}
+          </Text>
         </View>
       ) : null}
     </Card>

@@ -10,10 +10,10 @@ import type { IconName } from '@/theme/icons';
 import { usePalette } from '@/theme/use-theme-sync';
 
 export const CARD_META: Record<DashboardCardKey, { label: string; icon: IconName }> = {
-  kpis: { label: 'Libre para gastar', icon: 'dollarsign.circle.fill' },
-  statement: { label: 'Estado del mes', icon: 'list.bullet.rectangle' },
-  health: { label: 'Salud financiera', icon: 'heart.text.square.fill' },
-  buckets: { label: 'Cubetas', icon: 'tray.2.fill' },
+  kpis: { label: 'Puedes gastar hoy', icon: 'dollarsign.circle.fill' },
+  statement: { label: 'Lo que entró y salió', icon: 'list.bullet.rectangle' },
+  health: { label: '¿Cómo vas?', icon: 'heart.text.square.fill' },
+  buckets: { label: 'Tus apartados', icon: 'tray.2.fill' },
   trend: { label: 'Últimos 6 meses', icon: 'chart.bar.fill' },
   upcoming: { label: 'Próximos pagos', icon: 'calendar' },
   cards: { label: 'Tarjetas', icon: 'creditcard.fill' },

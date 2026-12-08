@@ -14,7 +14,7 @@ export function CategoryDonut({ byCategory, top5, radius = 90 }: { byCategory: C
     return (
       <Card>
         <CardTitle>¿En qué gastas?</CardTitle>
-        <Text className="text-sm text-ink2 dark:text-ink2-dark">Aún no hay gastos en este periodo.</Text>
+        <Text className="text-sm text-ink2 dark:text-ink2-dark">Aún no hay gastos en estos días.</Text>
       </Card>
     );
   }

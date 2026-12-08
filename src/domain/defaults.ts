@@ -15,7 +15,7 @@ export const DEFAULT_CATEGORIES: Category[] = [
   { id: 'otros', name: 'Otros', kind: 'variable', color: '#64748b', icon: 'ellipsis.circle.fill' },
 ];
 
-/** RF-32: cubetas extra sugeridas. */
+/** RF-32: apartados extra sugeridos. */
 export const SUGGESTED_BUCKETS = [
   { key: 'deudas', label: 'Deudas' },
   { key: 'inversion', label: 'Inversión' },
@@ -23,7 +23,24 @@ export const SUGGESTED_BUCKETS = [
 ] as const;
 
 /** Íconos (SF Symbols) y colores para categorías propias (RF-22). */
-export const CATEGORY_ICONS = ['cart.fill', 'house.fill', 'car.fill', 'fork.knife', 'bolt.fill', 'cross.case.fill', 'tshirt.fill', 'gamecontroller.fill', 'pawprint.fill', 'gift.fill', 'book.fill', 'airplane', 'dumbbell.fill', 'creditcard.fill', 'graduationcap.fill', 'heart.fill'];
+export const CATEGORY_ICONS = [
+  'cart.fill',
+  'house.fill',
+  'car.fill',
+  'fork.knife',
+  'bolt.fill',
+  'cross.case.fill',
+  'tshirt.fill',
+  'gamecontroller.fill',
+  'pawprint.fill',
+  'gift.fill',
+  'book.fill',
+  'airplane',
+  'dumbbell.fill',
+  'creditcard.fill',
+  'graduationcap.fill',
+  'heart.fill',
+];
 export const CATEGORY_COLORS = ['#ef4444', '#f97316', '#f59e0b', '#22c55e', '#14b8a6', '#0ea5e9', '#6366f1', '#a855f7', '#ec4899', '#64748b'];
 
 /** Clave para una cubeta nueva a partir de su nombre ("Inversión" → "inversion"). */
@@ -36,11 +53,16 @@ export function bucketKeyFrom(label: string): string {
     .replace(/^-|-$/g, '');
 }
 
-/** Cubetas por defecto: Fijos 50% (prioridad 1) y Ahorro 20% (prioridad 2). Libre es el residual. */
+/** Los apartados se llamaban "cubetas" y Fijos tenía otro nombre: se muestra el nombre nuevo sin tocar lo guardado. */
+export function bucketLabel(key: string, label: string): string {
+  return key === 'fixed' && label === 'Fijos' ? 'Pagos fijos' : label;
+}
+
+/** Apartados por defecto: Pagos fijos 50% (prioridad 1) y Ahorro 20% (prioridad 2). "Para gastar" es el residual. */
 export function defaultBudget(): BudgetSettings {
   return {
     buckets: [
-      { key: 'fixed', label: 'Fijos', pct: 50, priority: 1, enabled: true },
+      { key: 'fixed', label: 'Pagos fijos', pct: 50, priority: 1, enabled: true },
       { key: 'savings', label: 'Ahorro', pct: 20, priority: 2, enabled: true },
     ],
     fixedCoversCommitments: true,

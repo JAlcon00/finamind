@@ -29,12 +29,12 @@ export function Kpis({ d }: { d: Dashboard }) {
   const free = useCountUp(d.freeAvailableCents);
   return (
     <View className="gap-3">
-      <View className="overflow-hidden rounded-3xl" accessible accessibilityLabel={`Libre para gastar hoy: ${formatMXN(d.freeAvailableCents)}`}>
+      <View className="overflow-hidden rounded-3xl" accessible accessibilityLabel={`Puedes gastar hoy: ${formatMXN(d.freeAvailableCents)}`}>
         <LinearGradient colors={[hero.from, hero.to]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ padding: 20, gap: 4 }}>
           <View className="flex-row items-center gap-1.5">
             <Icon name="dollarsign.circle.fill" color={hero.label} size={14} weight="semibold" />
             <Text className="text-[15px] font-medium" style={{ color: hero.label }}>
-              Libre para gastar hoy
+              Puedes gastar hoy
             </Text>
           </View>
           <Text className="text-[40px] font-bold leading-[48px] tracking-tight text-white tabular-nums" adjustsFontSizeToFit numberOfLines={1}>
@@ -43,9 +43,9 @@ export function Kpis({ d }: { d: Dashboard }) {
         </LinearGradient>
       </View>
       <View className="flex-row gap-3">
-        <Kpi label="Ingreso" cents={d.incomeCents} icon="arrow.down.circle.fill" tone={colors.income} />
-        <Kpi label="Gasto" cents={d.totals.expenseCents} icon="arrow.up.circle.fill" tone={colors.expense} />
-        <Kpi label="Ahorro" cents={d.totals.savingCents} icon="leaf.fill" tone={colors.brand} />
+        <Kpi label="Te entra" cents={d.incomeCents} icon="arrow.down.circle.fill" tone={colors.income} />
+        <Kpi label="Gastaste" cents={d.totals.expenseCents} icon="arrow.up.circle.fill" tone={colors.expense} />
+        <Kpi label="Ahorraste" cents={d.totals.savingCents} icon="leaf.fill" tone={colors.brand} />
       </View>
     </View>
   );

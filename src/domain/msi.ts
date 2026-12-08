@@ -44,7 +44,7 @@ export function msiPlanAsFixedExpense(plan: MsiPlan): FixedExpense {
   const list = msiInstallments(plan);
   return {
     id: `msi:${plan.id}`,
-    name: `${plan.name} (MSI)`,
+    name: `${plan.name} (a meses)`,
     amountCents: list[0].amountCents,
     categoryId: plan.categoryId,
     frequency: 'monthly',

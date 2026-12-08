@@ -19,15 +19,15 @@ import { confirm } from '@/services/confirm';
 import { useFinance } from '@/state/finance-store';
 
 const MODES: { value: CardFixedPayment; label: string }[] = [
-  { value: 'no_interest', label: 'Sin intereses' },
-  { value: 'minimum', label: 'Mínimo' },
+  { value: 'no_interest', label: 'Todo' },
+  { value: 'minimum', label: 'Lo mínimo' },
   { value: 'custom', label: 'Otro monto' },
 ];
 
 const MODE_HINT: Record<CardFixedPayment, string> = {
-  no_interest: 'Pagas el saldo completo del estado de cuenta: no pagas intereses.',
-  minimum: 'Pagas solo el mínimo. El resto genera intereses.',
-  custom: 'Pagas el monto que elijas (nunca más que el saldo).',
+  no_interest: 'Pagas todo lo que debes del mes: el banco no te cobra intereses. Es lo mejor.',
+  minimum: 'Pagas lo menos posible. Lo que no pagas te cobra intereses y la deuda crece.',
+  custom: 'Pagas la cantidad que elijas (nunca más de lo que debes). Lo que falte te cobra intereses.',
 };
 
 interface Draft {
@@ -65,7 +65,7 @@ export function CardFixedLink({ card, status, state, today }: { card: CreditCard
     const acc = state.accounts.find((a) => a.id === d.accountId);
     const ok = await confirm({
       title: '¿Guardar cómo pagas esta tarjeta?',
-      message: `Pagarás ${formatMXN(planned)} de ${card.name}${acc ? ` desde ${acc.name}` : ''}. En Fijos se apartan ${formatMXN(reserve)}.`,
+      message: `Pagarás ${formatMXN(planned)} de ${card.name}${acc ? ` desde ${acc.name}` : ''}. Se apartan ${formatMXN(reserve)} en tus pagos fijos.`,
       confirmLabel: 'Guardar',
     });
     if (!ok) return;
@@ -77,16 +77,16 @@ export function CardFixedLink({ card, status, state, today }: { card: CreditCard
       <CardTitle>Cómo la pagas</CardTitle>
       <Segmented options={MODES} value={d.mode} onChange={(mode) => setD({ ...d, mode })} />
       <Text className="text-sm text-ink2 dark:text-ink2-dark">{MODE_HINT[d.mode]}</Text>
-      {d.mode === 'custom' ? <MoneyField value={d.amount} onChange={(amount) => setD({ ...d, amount })} accessibilityLabel="Monto a apartar para la tarjeta" /> : null}
+      {d.mode === 'custom' ? <MoneyField value={d.amount} onChange={(amount) => setD({ ...d, amount })} accessibilityLabel="Cuánto pagarás de la tarjeta" /> : null}
       <Text className="text-base text-ink dark:text-ink-dark">
-        Pago de este estado de cuenta: {formatMXN(planned)} antes del {status.paymentDue.split('-').reverse().join('/')}
+        Pagarás {formatMXN(planned)} antes del {status.paymentDue.split('-').reverse().join('/')}
       </Text>
       <Text className="text-sm text-ink2 dark:text-ink2-dark">
         {reserve > 0
-          ? `En Fijos se apartan ${formatMXN(reserve)}: la deuda que traías de antes, intereses o comisiones. Tus compras con la tarjeta ya salieron de su cubeta el día que las hiciste.`
-          : 'No se aparta nada en Fijos: tus compras con la tarjeta ya salieron de su cubeta el día que las hiciste. Pagarla es pasar dinero de tu cuenta a la tarjeta.'}
+          ? `Aparto ${formatMXN(reserve)} en tus pagos fijos: es lo que ya debías antes de usar FinaMind, más intereses o comisiones. Tus compras con la tarjeta ya las conté como gasto el día que las hiciste.`
+          : 'No tengo que apartar nada: tus compras con la tarjeta ya las conté como gasto el día que las hiciste. Pagarla es solo pasar dinero de tu cuenta a la tarjeta.'}
       </Text>
-      <Field label="Pagar desde" hint="Se propone al registrar el pago y de ahí baja el saldo.">
+      <Field label="Pagar desde" hint="Cuando registres el pago, el dinero sale de esta cuenta.">
         <AccountChips accounts={state.accounts} value={d.accountId} onChange={(accountId) => setD({ ...d, accountId })} noneLabel="Elegir al pagar" />
       </Field>
       <PrimaryButton label="Guardar" tone="plain" onPress={save} disabled={!valid || !changed(card, d)} />
@@ -103,7 +103,7 @@ function ChargedFixed({ card, list }: { card: CreditCard; list: FixedExpense[] }
   const toggle = async (fe: FixedExpense, on: boolean) => {
     const ok = await confirm({
       title: on ? `¿Pagar ${fe.name} con ${card.name}?` : `¿Dejar de pagar ${fe.name} con ${card.name}?`,
-      message: on ? 'Se cobra solo a la tarjeta en su fecha y cuenta como gasto de Fijos; no lo registres a mano.' : 'Se pagará desde tus cuentas.',
+      message: on ? 'Se carga solo a la tarjeta en su fecha y cuenta como pago fijo; no lo tienes que registrar.' : 'Se pagará desde tus cuentas.',
       confirmLabel: on ? 'Ligar' : 'Quitar',
     });
     if (ok) await mutate((r) => r.setFixedExpenseCard(fe.id, on ? card.id : null));
@@ -111,7 +111,7 @@ function ChargedFixed({ card, list }: { card: CreditCard; list: FixedExpense[] }
 
   return (
     <View className="gap-2">
-      <Text className="text-sm font-semibold text-ink dark:text-ink-dark">Gastos fijos que pagas con esta tarjeta</Text>
+      <Text className="text-sm font-semibold text-ink dark:text-ink-dark">Pagos fijos que haces con esta tarjeta</Text>
       {list.map((fe) => (
         <View key={fe.id} className="flex-row items-center justify-between">
           <Text className="flex-1 text-base text-ink dark:text-ink-dark">

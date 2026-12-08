@@ -102,7 +102,7 @@ describe('FM-34 Fijos acumulable', () => {
     // Disponible en Fijos: $2,092.80 acumulados + $1,046.40 de la semana = $3,139.20; faltan $360.80.
     expect(b.fixedOverCents).toBe(36080);
     expect(b.freeAvailableCents).toBe(62784 - 36080);
-    expect(b.warnings).toContain('Fijos gastó $360.80 más de lo apartado; se descuenta de Libre.');
+    expect(b.warnings).toContain('Tus pagos fijos costaron $360.80 más de lo que apartaste; lo tomé de “Para gastar”.');
     expect(buildDashboard(s, week('2026-12-15'), '2026-12-20').freeAvailableCents).toBe(62784 - 36080);
     // La semana siguiente empieza sin apartado.
     expect(fixedCarryIn(s, week('2026-12-22'))).toBe(0);

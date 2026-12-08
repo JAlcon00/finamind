@@ -6,7 +6,7 @@ import { Alert, Pressable, Switch, Text, View } from 'react-native';
 import { Chips, Field, FormScreen, PrimaryButton, Segmented, TextField } from '@/components/form';
 import { Card, CardTitle } from '@/components/screen';
 import { SortableList } from '@/components/sortable-list';
-import { bucketKeyFrom, bucketsDemand, CATEGORY_COLORS, CATEGORY_ICONS, SUGGESTED_BUCKETS, type BucketConfig, type Category, type CategoryKind } from '@/domain';
+import { bucketKeyFrom, bucketsDemand, CATEGORY_COLORS, FREE_LABEL, CATEGORY_ICONS, SUGGESTED_BUCKETS, type BucketConfig, type Category, type CategoryKind } from '@/domain';
 import { FixedBucketFields } from '@/features/budget/fixed-bucket-fields';
 import { Stepper } from '@/features/onboarding/shared';
 import { useCurrentPeriod } from '@/hooks/use-period';
@@ -37,7 +37,7 @@ function BucketRow({
           </View>
           <Text className="text-base font-medium text-ink dark:text-ink-dark">{b.label}</Text>
         </View>
-        {b.key !== 'fixed' ? <Switch value={b.enabled} onValueChange={(enabled) => onChange({ enabled })} accessibilityLabel={`${b.label} activada`} /> : null}
+        {b.key !== 'fixed' ? <Switch value={b.enabled} onValueChange={(enabled) => onChange({ enabled })} accessibilityLabel={`${b.label} encendido`} /> : null}
       </View>
       {b.key === 'fixed' ? (
         <FixedBucketFields bucket={b} onChange={onReplace} incomeCents={budget.incomeCents} commitmentsCents={budget.fixedCommitmentsCents} period={state.settings.period} />
@@ -45,8 +45,8 @@ function BucketRow({
         <Stepper value={b.pct} onChange={(pct) => onChange({ pct })} min={0} max={100} step={5} suffix="%" label={`Porcentaje de ${b.label}`} />
       ) : null}
       {!BASE.has(b.key) ? (
-        <Pressable onPress={onRemove} hitSlop={6} accessibilityRole="button" accessibilityLabel={`Quitar cubeta ${b.label}`}>
-          <Text className="text-sm text-danger dark:text-danger-dark">Quitar cubeta</Text>
+        <Pressable onPress={onRemove} hitSlop={6} accessibilityRole="button" accessibilityLabel={`Quitar el apartado ${b.label}`}>
+          <Text className="text-sm text-danger dark:text-danger-dark">Quitar apartado</Text>
         </Pressable>
       ) : null}
     </View>
@@ -57,7 +57,7 @@ function renumber(list: BucketConfig[]): BucketConfig[] {
   return list.map((b, i) => ({ ...b, priority: i + 1 }));
 }
 
-/** RF-32: cubetas con %, prioridad y extras sugeridas. Libre siempre es el residual. */
+/** RF-32: apartados (cubetas) con %, orden y extras sugeridos. "Para gastar" siempre es el residual. */
 function BucketsEditor() {
   const budget = useFinance((f) => f.state.budget);
   const mutate = useFinance((f) => f.mutate);
@@ -76,8 +76,8 @@ function BucketsEditor() {
   const remove = async (key: string) => {
     const label = list.find((b) => b.key === key)?.label ?? key;
     const ok = await confirm({
-      title: `¿Quitar la cubeta ${label}?`,
-      message: 'Su porcentaje pasa a Libre. Sus categorías vuelven a la cubeta automática y los movimientos se conservan.',
+      title: `¿Quitar el apartado ${label}?`,
+      message: `Su porcentaje pasa a “${FREE_LABEL}”. Sus categorías vuelven a donde estaban y tus movimientos se conservan.`,
       confirmLabel: 'Quitar',
       destructive: true,
     });
@@ -88,8 +88,12 @@ function BucketsEditor() {
 
   return (
     <Card className="gap-3">
-      <CardTitle>Cubetas · Libre recibe el {Math.max(0, 100 - total)}% restante</CardTitle>
-      <Text className="-mt-2 text-[13px] text-ink2 dark:text-ink2-dark">El orden es la prioridad: mantén presionada una cubeta y arrástrala.</Text>
+      <CardTitle>
+        Cómo divides tu dinero · “{FREE_LABEL}” recibe el {Math.max(0, 100 - total)}% que sobra
+      </CardTitle>
+      <Text className="-mt-2 text-[13px] text-ink2 dark:text-ink2-dark">
+        Cada vez que te pagan, el dinero llena primero el apartado de arriba y luego los de abajo. Mantén presionado uno y arrástralo para cambiar el orden.
+      </Text>
       <SortableList
         data={list}
         keyOf={(b) => b.key}
@@ -102,7 +106,7 @@ function BucketsEditor() {
       ) : null}
       <View className="flex-row gap-2">
         <View className="flex-1">
-          <TextField value={custom} onChangeText={setCustom} placeholder="Otra cubeta" label="Nombre de la cubeta nueva" />
+          <TextField value={custom} onChangeText={setCustom} placeholder="Otro apartado" label="Nombre del apartado nuevo" />
         </View>
         <PrimaryButton
           label="Agregar"
@@ -114,15 +118,15 @@ function BucketsEditor() {
           }}
         />
       </View>
-      {demand.over ? <Text className="text-sm text-danger dark:text-danger-dark">Tus cubetas piden {total}% de tu ingreso: bájalas a 100% o menos.</Text> : null}
+      {demand.over ? <Text className="text-sm text-danger dark:text-danger-dark">Tus apartados suman {total}% de lo que ganas: bájalos a 100% o menos.</Text> : null}
       <PrimaryButton
-        label="Guardar cubetas"
+        label="Guardar apartados"
         disabled={demand.over}
         onPress={async () => {
-          const ok = await confirm({ title: '¿Guardar cubetas?', message: 'El reparto nuevo se aplica a tu presupuesto desde ahora.', confirmLabel: 'Guardar' });
+          const ok = await confirm({ title: '¿Guardar apartados?', message: 'Tu dinero se dividirá así desde ahora.', confirmLabel: 'Guardar' });
           if (!ok) return;
           await mutate((r) => r.saveBuckets(list, budget.fixedCoversCommitments));
-          Alert.alert('Listo', 'Cubetas guardadas.');
+          Alert.alert('Listo', 'Apartados guardados.');
         }}
       />
     </Card>
@@ -155,8 +159,8 @@ function NewCategory() {
       </Field>
       <Segmented
         options={[
-          { value: 'variable', label: 'Variable (Libre)' },
-          { value: 'fixed', label: 'Fija' },
+          { value: 'variable', label: 'Del día a día' },
+          { value: 'fixed', label: 'Pago fijo' },
         ]}
         value={kind}
         onChange={setKind}
@@ -188,7 +192,7 @@ function NewCategory() {
         ))}
       </View>
       {buckets.length ? (
-        <Chips options={[{ value: 'auto', label: 'Cubeta automática' }, ...buckets.map((b) => ({ value: b.key, label: b.label }))]} value={bucketKey} onChange={setBucketKey} />
+        <Chips options={[{ value: 'auto', label: 'Apartado automático' }, ...buckets.map((b) => ({ value: b.key, label: b.label }))]} value={bucketKey} onChange={setBucketKey} />
       ) : null}
       <PrimaryButton label="Crear categoría" tone="plain" disabled={!name.trim()} onPress={save} />
     </Card>
@@ -206,7 +210,7 @@ function categoryMenu(c: Category, toggle: () => void) {
   );
 }
 
-/** FM-20: categorías propias y cubetas extra. */
+/** FM-20: categorías propias y apartados extra. */
 export default function CategoriesScreen() {
   const categories = useFinance((f) => f.state.categories);
   const buckets = useFinance((f) => f.state.budget.buckets);
@@ -235,7 +239,7 @@ export default function CategoriesScreen() {
               </View>
               <Text className="flex-1 text-base text-ink dark:text-ink-dark">{c.name}</Text>
               <Text className="text-xs text-ink2 dark:text-ink2-dark">
-                {c.hidden ? 'Oculta' : (buckets.find((b) => b.key === c.bucketKey)?.label ?? (c.kind === 'fixed' ? 'Fijos' : 'Libre'))}
+                {c.hidden ? 'Oculta' : (buckets.find((b) => b.key === c.bucketKey)?.label ?? (c.kind === 'fixed' ? 'Pagos fijos' : FREE_LABEL))}
               </Text>
               <Icon name="chevron.right" color={colors.muted} size={12} />
             </Pressable>

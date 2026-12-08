@@ -3,6 +3,7 @@
  * Funciones puras: se prueban sin base de datos.
  */
 import type { Account, BucketConfig, MsiPlan, PeriodClose, Category, CreditCard, FixedExpense, Goal, Income, PeriodSettings, Transaction, Weekday } from '@/domain';
+import { bucketLabel } from '@/domain';
 
 import type * as s from './schema';
 
@@ -102,7 +103,7 @@ export const toTransaction = (r: Row<typeof s.transactions>): Transaction => ({
 
 export const toBucket = (r: Row<typeof s.buckets>): BucketConfig => ({
   key: r.key,
-  label: r.label,
+  label: bucketLabel(r.key, r.label),
   pct: r.pct,
   amountCents: opt(r.amountCents),
   priority: r.priority,

@@ -36,7 +36,10 @@ export function AccountsStep({ next }: StepProps) {
 
   return (
     <FormScreen footer={<PrimaryButton label="Continuar" onPress={next} disabled={accounts.length === 0} />}>
-      <StepIntro title="¿Dónde está tu dinero?" detail="Agrega tus cuentas con lo que tienen hoy. Cada movimiento se etiqueta con una cuenta para que veas su saldo." />
+      <StepIntro
+        title="¿Dónde está tu dinero?"
+        detail="Anota dónde guardas tu dinero (efectivo, tarjeta de débito, banco) y cuánto tienes hoy en cada lugar. Así siempre sabrás cuánto te queda."
+      />
       <AddedList
         items={accounts.map((a) => ({ id: a.id, title: a.name + (a.isDefault ? ' (por defecto)' : ''), detail: formatMXN(a.initialBalanceCents) }))}
         onRemove={(id) => mutate((r) => r.deleteAccount(id))}

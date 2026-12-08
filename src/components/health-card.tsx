@@ -9,14 +9,14 @@ import { useIsDark } from '@/theme/use-theme-sync';
 import { ScoreRing } from './score-ring';
 import { Card, CardTitle } from './screen';
 
-/** Semáforo: color, ícono y texto, nunca solo color (RNF-06). */
+/** Semáforo ("¿Cómo vas?"): color, ícono y texto, nunca solo color (RNF-06). */
 export function HealthCard({ health }: { health: HealthResult }) {
   const { level, score } = health;
   const dark = useIsDark();
   return (
     <Card>
-      <CardTitle>Semáforo</CardTitle>
-      <View className="flex-row items-center gap-3" accessible accessibilityLabel={`Salud financiera: ${level.label}, ${level.text}, ${score} de 100`}>
+      <CardTitle>¿Cómo vas?</CardTitle>
+      <View className="flex-row items-center gap-3" accessible accessibilityLabel={`Cómo vas con tu dinero: ${level.text}, ${score} de 100, ${level.label}`}>
         <ScoreRing score={score} color={healthColor(level.key, dark)} icon={toIconName(level.icon)} />
         <View className="flex-1">
           <Text className="text-xl font-bold text-ink dark:text-ink-dark">{level.text}</Text>

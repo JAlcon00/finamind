@@ -54,30 +54,30 @@ export function FixedBucketFields({
       />
       {mode === 'amount' ? (
         <Field
-          label={`¿Cuánto suman tus fijos por ${word}?`}
-          hint={incomeCents > 0 ? `Equivale al ${pct}% de tu ingreso por ${word} (${formatMXN(incomeCents)}).` : `Registra tu ingreso para ver qué % representa.`}>
+          label={`¿Cuánto pagas de cosas fijas por ${word}?`}
+          hint={incomeCents > 0 ? `Es el ${pct}% de lo que ganas por ${word} (${formatMXN(incomeCents)}).` : `Anota lo que ganas para ver qué parte representa.`}>
           <MoneyField
             value={text}
             onChange={(t) => {
               setText(t);
               onChange(withBucketAmount(bucket, Math.max(0, parseMXN(t) ?? 0), incomeCents));
             }}
-            accessibilityLabel={`Gastos fijos por ${word}`}
+            accessibilityLabel={`Pagos fijos por ${word}`}
           />
         </Field>
       ) : (
-        <Field label="Porcentaje de tu ingreso" hint={incomeCents > 0 ? `Equivale a ${formatMXN(target)} por ${word}.` : undefined}>
-          <Stepper value={bucket.pct} onChange={(p) => onChange(withBucketPct(bucket, p))} min={0} max={100} step={5} suffix="%" label="Porcentaje para fijos" />
+        <Field label="¿Qué parte de lo que ganas?" hint={incomeCents > 0 ? `Son ${formatMXN(target)} por ${word}.` : undefined}>
+          <Stepper value={bucket.pct} onChange={(p) => onChange(withBucketPct(bucket, p))} min={0} max={100} step={5} suffix="%" label="Porcentaje para pagos fijos" />
         </Field>
       )}
       {commitmentsCents > 0 ? (
         <View className="gap-1">
           <Text className="text-sm text-ink2 dark:text-ink2-dark">
-            Lo que tienes registrado (gastos fijos, MSI y tarjetas que vencen) suma {formatMXN(commitmentsCents)} por {word}.
+            Lo que ya anotaste (renta, servicios, compras a meses y tarjetas) suma {formatMXN(commitmentsCents)} por {word}.
           </Text>
           {commitmentsCents > target ? (
             <Text className="text-sm font-medium text-warning dark:text-warning-dark">
-              Es más de lo que asignas a Fijos ({formatMXN(target)}): te faltan {formatMXN(commitmentsCents - target)}.
+              Es más de lo que apartas para ellos ({formatMXN(target)}): te faltan {formatMXN(commitmentsCents - target)}.
             </Text>
           ) : null}
           {target !== commitmentsCents ? <LinkButton label={`Usar ${formatMXN(commitmentsCents)}`} onPress={() => setAmount(commitmentsCents)} /> : null}

@@ -58,7 +58,11 @@ export default function SettingsScreen() {
   const toggleReminders = async (on: boolean) => {
     const ok = await confirm(
       on
-        ? { title: '¿Activar recordatorios?', message: 'Te avisaremos a las 9:00 de pagos, gastos fijos, cortes y fechas límite.', confirmLabel: 'Activar' }
+        ? {
+            title: '¿Activar recordatorios?',
+            message: 'Te avisaremos a las 9:00 cuando te paguen, cuando toque un pago fijo y antes de que cierre o venza tu tarjeta.',
+            confirmLabel: 'Activar',
+          }
         : {
             title: '¿Desactivar recordatorios?',
             message: 'Se cancelarán los avisos programados y no recibirás más hasta que los vuelvas a activar.',
@@ -182,7 +186,7 @@ export default function SettingsScreen() {
           icon="bell.badge.fill"
           tint={tiles.red}
           label="Recordatorios"
-          detail="Pagos, gastos fijos, corte y fecha límite, a las 9:00"
+          detail="Días de pago, pagos fijos y fechas de tu tarjeta, a las 9:00"
           accessory={<Switch value={remindersOn} onValueChange={toggleReminders} accessibilityLabel="Recordatorios de pagos" />}
         />
         <SettingsRow
@@ -203,11 +207,14 @@ export default function SettingsScreen() {
         <SettingsRow
           icon="square.grid.2x2.fill"
           tint={tiles.purple}
-          label="Categorías y cubetas"
-          detail="Ordena, crea y ajusta porcentajes"
+          label="Categorías y apartados"
+          detail="Cómo divides tu dinero y en qué gastas"
           onPress={() => router.push('/categorias')}
           last
         />
+      </SettingsGroup>
+      <SettingsGroup title="Ayuda">
+        <SettingsRow icon="book.fill" tint={tiles.teal} label="¿Qué significa?" detail="Las palabras de dinero, explicadas fácil" onPress={() => router.push('/glosario')} last />
       </SettingsGroup>
       <SettingsGroup title="Respaldo" footer="Tus datos solo viven en este teléfono. Exporta un respaldo de vez en cuando y guárdalo en Archivos o iCloud Drive.">
         <SettingsRow icon="square.and.arrow.up" tint={tiles.blue} label="Exportar respaldo" onPress={exportBackup} />

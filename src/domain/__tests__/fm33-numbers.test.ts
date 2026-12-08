@@ -102,8 +102,8 @@ describe('FM-33 avisos', () => {
   it('Fijos no aparece como recortado de sí mismo', () => {
     const s = base();
     const b = computeBudget(s, periodOf('2026-12-08', WEEKLY), '2026-12-08');
-    const msg = b.warnings.find((w) => w.startsWith('Tus compromisos fijos'));
-    expect(msg).toContain('Se recortó de: Ahorro.');
-    expect(msg).not.toContain('Fijos, ');
+    const msg = b.warnings.find((w) => w.startsWith('Tus pagos fijos'));
+    expect(msg).toContain('Lo tomé de: Ahorro.');
+    expect(msg).not.toContain('Pagos fijos, ');
   });
 });

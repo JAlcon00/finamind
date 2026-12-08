@@ -64,7 +64,7 @@ export default function HomeScreen() {
         if (editing) toggleEditing();
       }}
       title={editing ? 'Personalizar' : 'FinaMind'}
-      subtitle={editing ? 'Mueve, estira y elige tus widgets' : `Periodo ${formatDate(d.range.start)} al ${formatDate(d.range.end)}`}
+      subtitle={editing ? 'Mueve, estira y elige tus widgets' : `Del ${formatDate(d.range.start)} al ${formatDate(d.range.end)}`}
       action={
         <View className="flex-row items-center gap-2">
           <EditToggle editing={editing} onPress={toggleEditing} />

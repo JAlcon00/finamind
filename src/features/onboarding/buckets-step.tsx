@@ -32,7 +32,7 @@ export function BucketsStep({ next }: StepProps) {
   }, [state]);
   // Por defecto se pregunta en pesos y se precarga con la suma de gastos fijos, MSI y tarjetas.
   const [fixedCfg, setFixedCfg] = useState<BucketConfig>(() => {
-    const f = fixed ?? { key: 'fixed', label: 'Fijos', pct: 50, priority: 1, enabled: true };
+    const f = fixed ?? { key: 'fixed', label: 'Pagos fijos', pct: 50, priority: 1, enabled: true };
     return f.amountCents === undefined && base.fixedCommitmentsCents > 0 ? withBucketAmount(f, base.fixedCommitmentsCents, base.incomeCents) : f;
   });
   const [savingsPct, setSavingsPct] = useState(savings?.pct ?? 20);
@@ -54,22 +54,25 @@ export function BucketsStep({ next }: StepProps) {
 
   return (
     <FormScreen footer={<PrimaryButton label="Continuar" onPress={save} disabled={over} />}>
-      <StepIntro title="Reparte tu ingreso" detail="Cada periodo tu ingreso llena las cubetas en orden de prioridad. Lo que sobra es Libre para gastar." />
-      <SubForm title="Fijos">
+      <StepIntro
+        title="Divide tu dinero"
+        detail="Cada vez que te pagan, separo una parte para tus pagos fijos y otra para ahorrar. Lo que sobra es lo que puedes gastar sin culpa."
+      />
+      <SubForm title="Pagos fijos">
         <FixedBucketFields bucket={fixedCfg} onChange={setFixedCfg} incomeCents={base.incomeCents} commitmentsCents={base.fixedCommitmentsCents} period={state.settings.period} />
       </SubForm>
       <SubForm title="Ahorro">
         <View className="flex-row items-center justify-between">
-          <Text className="text-base text-ink2 dark:text-ink2-dark">Activado</Text>
+          <Text className="text-base text-ink2 dark:text-ink2-dark">Quiero ahorrar</Text>
           <Switch value={savingsOn} onValueChange={setSavingsOn} />
         </View>
         {savingsOn ? <Stepper value={savingsPct} onChange={setSavingsPct} min={0} max={100} step={5} suffix="%" label="Porcentaje para ahorro" /> : null}
       </SubForm>
       {savingsOn ? (
-        <Field label="¿Qué se llena primero si no alcanza?">
+        <Field label="Si no alcanza, ¿qué va primero?">
           <Segmented
             options={[
-              { value: 'fixed', label: 'Fijos' },
+              { value: 'fixed', label: 'Pagos fijos' },
               { value: 'savings', label: 'Ahorro' },
             ]}
             value={first}
@@ -77,7 +80,7 @@ export function BucketsStep({ next }: StepProps) {
           />
         </Field>
       ) : null}
-      {over ? <Text className="text-sm text-danger dark:text-danger-dark">Fijos y Ahorro piden más que tu ingreso: baja alguno para continuar.</Text> : null}
+      {over ? <Text className="text-sm text-danger dark:text-danger-dark">Tus pagos fijos y tu ahorro suman más de lo que ganas: baja alguno para continuar.</Text> : null}
       <BucketBars budget={preview} />
     </FormScreen>
   );

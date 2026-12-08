@@ -7,6 +7,14 @@ export const PERIODS_PER_YEAR: Record<BudgetPeriod, number> = {
   monthly: 12,
 };
 
+/** Cómo se dice el periodo en palabras de todos los días. */
+export const PERIOD_WORD: Record<BudgetPeriod, string> = { weekly: 'semana', semimonthly: 'quincena', monthly: 'mes' };
+
+/** "esta semana", "esta quincena" o "este mes". */
+export function thisPeriod(period: BudgetPeriod): string {
+  return period === 'monthly' ? 'este mes' : `esta ${PERIOD_WORD[period]}`;
+}
+
 /** Rango del periodo de presupuesto que contiene `date`. */
 export function periodOf(date: ISODate, s: PeriodSettings): DateRange {
   const { year, month } = ymOf(date);

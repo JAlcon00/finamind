@@ -26,14 +26,15 @@ export default function GoalsScreen() {
         <EmptyState
           icon={<Icon name="flag.checkered" color={colors.brand} size={28} />}
           title="Aún no tienes metas"
-          detail="Crea una meta con monto y fecha límite y te diré cuánto apartar cada periodo."
+          detail={`Dime cuánto quieres juntar y para cuándo, y te digo cuánto guardar cada ${per}.`}
         />
       ) : null}
 
       {fit.missingCents > 0 ? (
         <Card className="bg-warning-soft dark:bg-warning-soft-dark">
           <Text className="text-sm text-warning dark:text-warning-dark">
-            Tus metas piden {formatMXN(fit.neededCents)} por {per}, pero Ahorro tiene {formatMXN(fit.availableCents)}. Faltan {formatMXN(fit.missingCents)}.
+            Para tus metas tendrías que guardar {formatMXN(fit.neededCents)} por {per}, pero solo apartas {formatMXN(fit.availableCents)} para ahorrar. Te faltan{' '}
+            {formatMXN(fit.missingCents)}.
           </Text>
         </Card>
       ) : null}
@@ -55,7 +56,7 @@ export default function GoalsScreen() {
                 </Text>
                 {p.suggestedPerPeriodCents ? (
                   <Text className="text-sm font-medium text-ink dark:text-ink-dark">
-                    Aparta {formatMXN(p.suggestedPerPeriodCents)} por {per} ({p.periodsLeft} restantes)
+                    Guarda {formatMXN(p.suggestedPerPeriodCents)} cada {per} (te quedan {p.periodsLeft})
                   </Text>
                 ) : null}
               </Card>
