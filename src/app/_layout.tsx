@@ -81,6 +81,7 @@ export default function RootLayout() {
           <Stack.Screen name="cierre" options={{ ...modal, title: 'Cierre de periodo' }} />
           <Stack.Screen name="categorias" options={{ ...modal, title: 'Categorías y cubetas' }} />
           <Stack.Screen name="bloqueo" options={{ ...modal, title: 'Bloqueo' }} />
+          <Stack.Screen name="dashboard-orden" options={{ ...modal, title: 'Personalizar dashboard' }} />
         </Stack.Protected>
       </Stack>
       {showLock && onboardingDone ? <LockScreen /> : null}

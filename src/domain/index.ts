@@ -21,3 +21,4 @@ export * from './schedule';
 export * from './spending';
 export * from './types';
 export * from './lock';
+export * from './trend';
