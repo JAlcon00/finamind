@@ -110,8 +110,16 @@ export function createFinanceRepository(db: DB) {
 
     async addGoal(goal: Omit<Goal, 'id'>): Promise<string> {
       const id = randomUUID();
-      await db.insert(s.goals).values({ ...goal, id, deadline: goal.deadline ?? null });
+      await db.insert(s.goals).values({ ...goal, id, deadline: goal.deadline ?? null, contributionCents: goal.contributionCents ?? null });
       return id;
+    },
+
+    /** FM-17: retiro (RN-11) y si se mantiene la aportación o se recalcula. */
+    async withdrawFromGoal(goalId: string, amountCents: number, date: string, accountId: string | undefined, keepContributionCents: number | null): Promise<void> {
+      await db.transaction(async (t) => {
+        await t.insert(s.transactions).values({ id: randomUUID(), date, type: 'goal_withdrawal', amountCents, goalId, accountId: accountId ?? null, description: 'Retiro de meta', isRefund: false });
+        await t.update(s.goals).set({ contributionCents: keepContributionCents, updatedAt: now() }).where(eq(s.goals.id, goalId));
+      });
     },
 
     async deleteGoal(id: string): Promise<void> {

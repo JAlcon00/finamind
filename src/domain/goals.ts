@@ -41,7 +41,8 @@ export function goalProgress(state: FinanceState, goal: Goal, today: ISODate): G
   const remainingCents = Math.max(0, goal.targetCents - savedCents);
   const pct = goal.targetCents > 0 ? Math.min(1, Math.max(0, savedCents / goal.targetCents)) : 0;
   const periodsLeft = goal.deadline ? periodsUntil(today, goal.deadline, state.settings) : null;
-  const suggestedPerPeriodCents = periodsLeft && remainingCents > 0 ? Math.ceil(remainingCents / periodsLeft) : null;
+  const computed = periodsLeft && remainingCents > 0 ? Math.ceil(remainingCents / periodsLeft) : null;
+  const suggestedPerPeriodCents = remainingCents > 0 && goal.contributionCents ? goal.contributionCents : computed;
   return { goal, savedCents, remainingCents, pct, level: progressLevel(pct), suggestedPerPeriodCents, periodsLeft };
 }
 
@@ -58,4 +59,19 @@ export function savedInRange(txs: Transaction[], range: DateRange): number {
       .filter((t) => inRange(t.date, range.start, range.end))
       .map((t) => (t.type === 'saving' ? t.amountCents : t.type === 'goal_withdrawal' ? -t.amountCents : 0)),
   );
+}
+
+/** RN-11: texto de responsabilidad que se confirma antes de retirar. */
+export const WITHDRAWAL_WARNING = 'Retirar de tu meta es bajo tu responsabilidad y retrasa tu objetivo';
+
+/** FM-17: lo máximo que se puede retirar es lo ahorrado. */
+export function maxWithdrawal(state: FinanceState, goal: Goal): number {
+  return Math.max(0, goalSaved(goal, state.transactions));
+}
+
+/** FM-17: aportación antes y después de un retiro para ofrecer recalcular o mantener (RN-11). */
+export function withdrawalImpact(state: FinanceState, goal: Goal, amountCents: number, today: ISODate) {
+  const before = goalProgress(state, goal, today);
+  const after = goalProgress({ ...state, transactions: [...state.transactions, { id: '_', date: today, type: 'goal_withdrawal', amountCents, goalId: goal.id }] }, { ...goal, contributionCents: undefined }, today);
+  return { keepCents: before.suggestedPerPeriodCents, recalculatedCents: after.suggestedPerPeriodCents, pctBefore: before.pct, pctAfter: after.pct };
 }

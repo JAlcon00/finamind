@@ -136,6 +136,8 @@ export interface Goal {
   initialCents: Cents;
   deadline?: ISODate;
   color: string;
+  /** Aportación por periodo que el usuario decidió mantener (RN-11). Sin valor = se calcula con RN-10. */
+  contributionCents?: Cents;
 }
 
 /** Cierre de periodo: a dónde fue el sobrante de Libre (RN-12). */

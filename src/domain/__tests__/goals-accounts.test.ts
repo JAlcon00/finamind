@@ -1,5 +1,5 @@
 import { accountBalance, accountBalances } from '../accounts';
-import { crossedLevel, goalProgress, goalsFitInSavings, progressLevel, savedInRange } from '../goals';
+import { crossedLevel, goalProgress, goalsFitInSavings, maxWithdrawal, progressLevel, savedInRange, withdrawalImpact, WITHDRAWAL_WARNING } from '../goals';
 import type { Goal } from '../types';
 import { MONTHLY, WEEKLY, stateWith } from './helpers';
 
@@ -67,5 +67,21 @@ describe('FM-11 saldos por cuenta (RN-13)', () => {
       ],
     );
     expect(r.balanceCents).toBe(500000 + 100000 - 50000 + 20000);
+  });
+});
+
+describe('FM-17 retiro de meta (RN-11)', () => {
+  const s = stateWith({ settings: MONTHLY, goals: [goal({ targetCents: 6000000, initialCents: 2000000, deadline: '2027-04-01' })] });
+  it('retirar $5,000 del fondo baja el avance y ofrece recalcular la aportación', () => {
+    const r = withdrawalImpact(s, s.goals[0], 500000, '2026-12-07');
+    expect(r).toEqual({ keepCents: 1000000, recalculatedCents: 1125000, pctBefore: 2000000 / 6000000, pctAfter: 1500000 / 6000000 });
+    expect(WITHDRAWAL_WARNING).toBe('Retirar de tu meta es bajo tu responsabilidad y retrasa tu objetivo');
+    expect(maxWithdrawal(s, s.goals[0])).toBe(2000000);
+  });
+  it('si decide mantener, la aportación fija se respeta mientras falte dinero', () => {
+    const kept = { ...s.goals[0], contributionCents: 1000000 };
+    expect(goalProgress(s, kept, '2026-12-07').suggestedPerPeriodCents).toBe(1000000);
+    expect(goalProgress(s, { ...kept, initialCents: 6000000 }, '2026-12-07').suggestedPerPeriodCents).toBeNull();
+    expect(maxWithdrawal(stateWith({ transactions: [{ id: '1', date: '2026-12-01', type: 'goal_withdrawal', amountCents: 5, goalId: 'g' }] }), goal())).toBe(0);
   });
 });
