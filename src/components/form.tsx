@@ -131,6 +131,8 @@ export function DateField({ value, onChange, minimumDate }: { value: ISODate; on
   }
   return (
     <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`Fecha ${formatDate(value)}`}
       className="rounded-xl bg-white px-4 py-3 dark:bg-[#1c1c1e]"
       onPress={() => DateTimePickerAndroid.open({ value: parseISO(value), mode: 'date', minimumDate: min, onChange: (_, d) => d && onChange(toISO(d)) })}>
       <Text className="text-base text-slate-900 dark:text-slate-50">{formatDate(value)}</Text>

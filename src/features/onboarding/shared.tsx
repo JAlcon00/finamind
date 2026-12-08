@@ -46,18 +46,28 @@ export function SubForm({ title, children }: { title: string; children: ReactNod
 }
 
 /** Selector numérico simple para porcentajes y días. */
-export function Stepper({ value, onChange, min, max, step = 1, suffix = '' }: { value: number; onChange: (v: number) => void; min: number; max: number; step?: number; suffix?: string }) {
+export function Stepper({ value, onChange, min, max, step = 1, suffix = '', label }: { value: number; onChange: (v: number) => void; min: number; max: number; step?: number; suffix?: string; label?: string }) {
   const btn = 'h-10 w-10 items-center justify-center rounded-full bg-slate-200 dark:bg-slate-700';
+  const dec = () => onChange(Math.max(min, value - step));
+  const inc = () => onChange(Math.min(max, value + step));
+  // FM-23: con VoiceOver es un solo control ajustable (desliza arriba/abajo).
   return (
-    <View className="flex-row items-center gap-3" accessibilityRole="adjustable" accessibilityValue={{ now: value, min, max }}>
-      <Pressable className={btn} onPress={() => onChange(Math.max(min, value - step))} accessibilityLabel="Menos">
+    <View
+      className="flex-row items-center gap-3"
+      accessible
+      accessibilityRole="adjustable"
+      accessibilityLabel={label}
+      accessibilityValue={{ text: `${value}${suffix}` }}
+      accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
+      onAccessibilityAction={(e) => (e.nativeEvent.actionName === 'increment' ? inc() : dec())}>
+      <Pressable className={btn} onPress={dec} accessibilityLabel="Menos">
         <Text className="text-xl text-slate-900 dark:text-slate-50">−</Text>
       </Pressable>
       <Text className="min-w-14 text-center text-lg font-semibold text-slate-900 dark:text-slate-50">
         {value}
         {suffix}
       </Text>
-      <Pressable className={btn} onPress={() => onChange(Math.min(max, value + step))} accessibilityLabel="Más">
+      <Pressable className={btn} onPress={inc} accessibilityLabel="Más">
         <Text className="text-xl text-slate-900 dark:text-slate-50">+</Text>
       </Pressable>
     </View>

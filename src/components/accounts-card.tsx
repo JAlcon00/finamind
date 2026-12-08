@@ -18,6 +18,7 @@ export function AccountsCard({ state, onPressAccount }: { state: FinanceState; o
           <Pressable
             key={account.id}
             disabled={!onPressAccount}
+            accessibilityRole={onPressAccount ? 'button' : undefined}
             onPress={() => onPressAccount?.(account.id)}
             className="flex-row items-center justify-between py-1"
             accessibilityLabel={`${account.name}: ${formatMXN(balanceCents)}${account.isDefault ? ', cuenta por defecto' : ''}`}>

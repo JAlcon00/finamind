@@ -28,9 +28,9 @@ function BucketRow({ b, onChange, onMove, onRemove }: { b: BucketConfig; onChang
           {b.key !== 'fixed' ? <Switch value={b.enabled} onValueChange={(enabled) => onChange({ enabled })} accessibilityLabel={`${b.label} activada`} /> : null}
         </View>
       </View>
-      {b.enabled ? <Stepper value={b.pct} onChange={(pct) => onChange({ pct })} min={0} max={100} step={5} suffix="%" /> : null}
+      {b.enabled ? <Stepper value={b.pct} onChange={(pct) => onChange({ pct })} min={0} max={100} step={5} suffix="%" label={`Porcentaje de ${b.label}`} /> : null}
       {!BASE.has(b.key) ? (
-        <Pressable onPress={onRemove} hitSlop={6}>
+        <Pressable onPress={onRemove} hitSlop={6} accessibilityRole="button" accessibilityLabel={`Quitar cubeta ${b.label}`}>
           <Text className="text-sm text-red-600">Quitar cubeta</Text>
         </Pressable>
       ) : null}
@@ -124,14 +124,14 @@ function NewCategory() {
       />
       <View className="flex-row flex-wrap gap-2">
         {CATEGORY_ICONS.map((i) => (
-          <Pressable key={i} onPress={() => setIcon(i)} accessibilityRole="radio" accessibilityState={{ selected: i === icon }} className={`h-10 w-10 items-center justify-center rounded-full ${i === icon ? 'bg-brand' : 'bg-slate-100 dark:bg-slate-800'}`}>
+          <Pressable key={i} onPress={() => setIcon(i)} accessibilityRole="radio" accessibilityState={{ selected: i === icon }} accessibilityLabel={`Ícono ${i.split('.')[0]}`} className={`h-10 w-10 items-center justify-center rounded-full ${i === icon ? 'bg-brand' : 'bg-slate-100 dark:bg-slate-800'}`}>
             <SymbolView name={i as SFSymbol} tintColor={i === icon ? '#fff' : colors.text} size={18} />
           </Pressable>
         ))}
       </View>
       <View className="flex-row flex-wrap gap-2">
         {CATEGORY_COLORS.map((c) => (
-          <Pressable key={c} onPress={() => setColor(c)} accessibilityRole="radio" accessibilityState={{ selected: c === color }} className={`h-8 w-8 rounded-full ${c === color ? 'border-4 border-slate-300' : ''}`} style={{ backgroundColor: c }} />
+          <Pressable key={c} onPress={() => setColor(c)} accessibilityRole="radio" accessibilityState={{ selected: c === color }} accessibilityLabel={`Color ${c}`} className={`h-8 w-8 rounded-full ${c === color ? 'border-4 border-slate-300' : ''}`} style={{ backgroundColor: c }} />
         ))}
       </View>
       {buckets.length ? <Chips options={[{ value: 'auto', label: 'Cubeta automática' }, ...buckets.map((b) => ({ value: b.key, label: b.label }))]} value={bucketKey} onChange={setBucketKey} /> : null}
@@ -160,7 +160,9 @@ export default function CategoriesScreen() {
       <Card className="gap-2">
         <CardTitle>Categorías</CardTitle>
         {categories.map((c) => (
-          <Pressable key={c.id} onPress={() => categoryMenu(c, () => mutate((r) => r.updateCategory(c.id, { hidden: !c.hidden })))} className={`flex-row items-center gap-3 py-1 ${c.hidden ? 'opacity-40' : ''}`}>
+          <Pressable key={c.id} onPress={() => categoryMenu(c, () => mutate((r) => r.updateCategory(c.id, { hidden: !c.hidden })))} accessibilityRole="button"
+            accessibilityLabel={`${c.name}${c.hidden ? ', oculta' : ''}`}
+            className={`flex-row items-center gap-3 py-1 ${c.hidden ? 'opacity-40' : ''}`}>
             <View className="h-8 w-8 items-center justify-center rounded-full" style={{ backgroundColor: c.color }}>
               <SymbolView name={c.icon as SFSymbol} tintColor="#fff" size={16} fallback={<Text className="text-xs text-white">•</Text>} />
             </View>

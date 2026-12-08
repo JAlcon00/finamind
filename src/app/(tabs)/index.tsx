@@ -48,7 +48,7 @@ export default function HomeScreen() {
       {layout.order
         .filter((k) => !layout.hidden.includes(k))
         .map((k) => (
-          <Pressable key={k} onLongPress={customize} delayLongPress={400} accessibilityHint="Mantén presionado para ordenar u ocultar tarjetas">
+          <Pressable key={k} onLongPress={customize} delayLongPress={400} accessible={false}>
             {cards[k]}
           </Pressable>
         ))}

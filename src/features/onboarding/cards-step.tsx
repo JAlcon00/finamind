@@ -31,7 +31,7 @@ function MsiForm({ cardId }: { cardId: string }) {
       <TextField value={name} onChangeText={setName} placeholder="Qué compraste" />
       <MoneyField value={monthly} onChange={setMonthly} accessibilityLabel="Mensualidad" />
       <Field label="Meses restantes">
-        <Stepper value={months} onChange={setMonths} min={1} max={48} />
+        <Stepper value={months} onChange={setMonths} min={1} max={48} label="Meses restantes" />
       </Field>
       <PrimaryButton label="Agregar MSI" tone="plain" onPress={add} disabled={!cents} />
     </SubForm>

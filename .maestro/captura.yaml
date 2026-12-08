@@ -1,0 +1,13 @@
+appId: com.jalcon00.finamind
+name: captura
+---
+# Requiere haber pasado onboarding.yaml.
+- launchApp
+- tapOn: Capturar movimiento
+- assertVisible: Nuevo movimiento
+- inputText: '250'
+- tapOn: Comida y súper
+- tapOn: Guardar
+- assertVisible: Capturar movimiento
+- tapOn: Movimientos
+- assertVisible: Comida y súper
