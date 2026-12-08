@@ -51,7 +51,11 @@ Otros grupos en `tokens.json`: `buckets` (Fijos petróleo, Ahorro esmeralda, Lib
 
 ## Iconografía (`src/theme/icons.ts` y `src/components/icon.tsx`)
 
-Un solo set en toda la app: **SF Symbols** en iOS y su equivalente en **Material Symbols** en Android y web, los dos vía `expo-symbols` (ya viene en Expo Go). No se usan emojis, glifos de texto (‹, ⌫, ☆, −) ni íconos generados.
+Un solo set en toda la app, nativo en cada plataforma y vía `expo-symbols` (ya viene en Expo Go):
+
+- **iOS**: SF Symbols del sistema, idénticos a los de las apps de iPhone.
+- **Android y web**: Material Symbols **Rounded** (`@expo-google-fonts/material-symbols-rounded`), el estilo de Google en Pixel y el más cercano a One UI de Samsung. Los SF Symbols `.fill` usan la variante rellena y los demás el contorno, igual que en iOS. Las fuentes solo se cargan fuera de iOS (`src/theme/android-icon-font.ios.ts`).
+- Las pestañas en Android usan `md` de Expo Router, que dibuja Material Symbols con el estilo de contorno estándar. No se usan emojis, glifos de texto (‹, ⌫, ☆, −) ni íconos generados.
 
 - Siempre `<Icon name="…" />`; nunca `SymbolView` directo. `name` es el nombre del SF Symbol y TypeScript solo acepta los que están en `ICONS`.
 - Para agregar un ícono: añade la pareja SF Symbol → Material Symbol en `ICONS` (el tipo valida que ambos nombres existan).

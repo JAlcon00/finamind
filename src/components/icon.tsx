@@ -1,10 +1,12 @@
 import { SymbolView, type SymbolWeight } from 'expo-symbols';
 import type { ColorValue, StyleProp, ViewStyle } from 'react-native';
 
+import { androidIconFont } from '@/theme/android-icon-font';
 import { platformSymbol, type IconName } from '@/theme/icons';
 
 /**
- * Único componente de íconos de la app: SF Symbols en iOS y Material Symbols en Android.
+ * Único componente de íconos de la app: SF Symbols del sistema en iOS (idénticos a los de iPhone)
+ * y Material Symbols Rounded en Android (estilo Pixel, cercano a One UI de Samsung).
  *
  * Por defecto es decorativo y VoiceOver lo ignora (el texto de al lado ya dice qué es).
  * Si el ícono va solo y comunica algo, pasa `label` y se anuncia como imagen.
@@ -27,5 +29,7 @@ export function Icon({
   const a11y = label
     ? { accessible: true, accessibilityRole: 'image' as const, accessibilityLabel: label }
     : { accessible: false, accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' as const };
-  return <SymbolView name={platformSymbol(name)} size={size} tintColor={color} weight={weight} style={style} {...a11y} />;
+  const font = androidIconFont(name.endsWith('.fill'));
+  const w = font ? { ios: weight ?? 'unspecified', android: font } : weight;
+  return <SymbolView name={platformSymbol(name)} size={size} tintColor={color} weight={w} style={style} {...a11y} />;
 }
