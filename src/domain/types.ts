@@ -30,10 +30,18 @@ export interface DateRange {
 /** Frecuencia de un ingreso fijo (RF-11). Catorcenal = 'biweekly'. */
 export type IncomeFrequency = 'weekly' | 'biweekly' | 'semimonthly' | 'monthly' | 'annual' | 'once';
 
+/** Cambio de lo que te pagan (p. ej. un aumento): desde `from` cada pago vale `amountCents`. */
+export interface IncomeAmountChange {
+  from: ISODate;
+  amountCents: Cents;
+}
+
 export interface Income {
   id: string;
   name: string;
-  amountCents: Cents; // monto de cada pago
+  amountCents: Cents; // monto de cada pago antes de cualquier cambio
+  /** Cambios de monto ordenados por fecha. Los pagos anteriores a cada cambio conservan el monto de antes. */
+  amountChanges?: IncomeAmountChange[];
   frequency: IncomeFrequency;
   /** Primer pago: ancla para semanal, catorcenal, mensual, anual y único. */
   startDate: ISODate;
