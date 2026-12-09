@@ -2,11 +2,11 @@ import { router } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import type { ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { BarChart, PieChart } from 'react-native-gifted-charts';
 
 import { AccountsCard } from '@/components/accounts-card';
 import { BucketBars } from '@/components/bucket-bars';
 import { CardsCard } from '@/components/cards-card';
+import { IncomeExpenseBars, SpendingDonut } from '@/components/charts';
 import { CategoryDonut } from '@/components/category-donut';
 import { HealthCard } from '@/components/health-card';
 import { PaycheckCard } from '@/components/paycheck-card';
@@ -438,10 +438,6 @@ function TrendWidget({ trend, size }: { trend: MonthTrend[]; size: WidgetSize })
       </Pad>
     );
   }
-  const data = trend.flatMap((m) => [
-    { value: m.incomeCents / 100, frontColor: colors.income, spacing: 2, label: m.label, labelWidth: 30, labelTextStyle: { color: colors.muted, fontSize: 10 } },
-    { value: Math.max(0, m.expenseCents) / 100, frontColor: colors.expense },
-  ]);
   const summary = trend.map((m) => `${m.label}: ingresos ${formatMXN(m.incomeCents)}, gastos ${formatMXN(m.expenseCents)}`).join('. ');
   return (
     <Pad>
@@ -453,21 +449,7 @@ function TrendWidget({ trend, size }: { trend: MonthTrend[]; size: WidgetSize })
         </View>
       </View>
       <View accessible accessibilityLabel={summary}>
-        <BarChart
-          data={data}
-          barWidth={9}
-          spacing={14}
-          initialSpacing={4}
-          roundedTop
-          hideRules
-          hideYAxisText
-          yAxisThickness={0}
-          xAxisThickness={0}
-          yAxisLabelWidth={0}
-          noOfSections={2}
-          height={72}
-          disableScroll
-        />
+        <IncomeExpenseBars trend={trend} height={84} mini />
       </View>
     </Pad>
   );
@@ -577,7 +559,6 @@ function CardsWidget({ state, today, size }: { state: FinanceState; today: ISODa
 // ----- Gasto por categoría -----
 
 function DonutWidget({ d, size }: { d: Dashboard; size: WidgetSize }) {
-  const colors = usePalette();
   if (size === 'l')
     return (
       <Full>
@@ -588,9 +569,7 @@ function DonutWidget({ d, size }: { d: Dashboard; size: WidgetSize }) {
   if (total <= 0) return <Empty icon="chart.pie.fill" title="¿En qué gastas?" detail="Aún no hay gastos en estos días." />;
   const small = size === 's';
   const radius = small ? 38 : 50;
-  const pie = (
-    <PieChart data={d.byCategory.map((c) => ({ value: c.amountCents / 100, color: c.color }))} donut radius={radius} innerRadius={radius * 0.66} innerCircleColor={colors.card} />
-  );
+  const pie = <SpendingDonut byCategory={d.byCategory} radius={radius} />;
   return (
     <Pad>
       <Title icon="chart.pie.fill">{small ? 'Gastos' : '¿En qué gastas?'}</Title>
