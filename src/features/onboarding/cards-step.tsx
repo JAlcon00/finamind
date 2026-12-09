@@ -2,7 +2,8 @@ import { useState } from 'react';
 
 import { CardForm } from '@/components/card-form';
 import { Field, FormScreen, MoneyField, PrimaryButton, TextField, moneyValue } from '@/components/form';
-import { cardStatus, cardStatusIn, formatMXN, msiAsFixedExpense, todayISO } from '@/domain';
+import { cardStatus, cardStatusIn, fixedSource, formatMXN, msiAsFixedExpense, todayISO } from '@/domain';
+import { confirmNotDuplicate } from '@/features/debts/confirm-not-duplicate';
 import { useFinance } from '@/state/finance-store';
 
 import { AddedList, StepIntro, Stepper, SubForm, type StepProps } from './shared';
@@ -18,6 +19,7 @@ function MsiForm({ cardId }: { cardId: string }) {
 
   const add = async () => {
     if (!cents || !card) return;
+    if (!(await confirmNotDuplicate(state, { name: name.trim(), amountCents: cents, cardId: card.id }))) return;
     // La siguiente mensualidad entra en el próximo estado de cuenta; se paga en la fecha límite que sigue.
     const s = cardStatusIn(card, state, todayISO());
     const firstDue = s.paymentDue >= todayISO() ? s.paymentDue : cardStatus(card, [], s.nextCutoff).paymentDue;
@@ -45,7 +47,7 @@ export function CardsStep({ next }: StepProps) {
   const { cards, fixedExpenses } = useFinance((f) => f.state);
   const mutate = useFinance((f) => f.mutate);
   // MSI vigentes: gastos fijos de tarjeta con fin. El gym o las recargas se ligan en el paso de gastos fijos.
-  const msi = fixedExpenses.filter((f) => f.cardId && f.endDate);
+  const msi = fixedExpenses.filter((f) => f.cardId && fixedSource(f) === 'msi');
   return (
     <FormScreen footer={<PrimaryButton label={cards.length ? 'Continuar' : 'No tengo tarjetas'} onPress={next} />}>
       <StepIntro title="Tarjetas de crédito" detail="Opcional. Con el día en que cierra y el último día para pagar, te aviso cuándo y cuánto pagar para no pagar intereses." />

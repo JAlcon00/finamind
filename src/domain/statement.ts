@@ -1,5 +1,6 @@
 import { addDays, dateOf, daysInMonth, monthLabel, ymOf, type YM } from './dates';
 import { fixedExpenseSchedule, isOneTimePayment } from './fixed-expenses';
+import { allFixedExpenses } from './msi';
 import { PAYS_PER_YEAR, payDatesInRange } from './income';
 import { sum } from './money';
 import { perPeriod } from './period';
@@ -61,7 +62,8 @@ export function monthRange(ym: YM): DateRange {
 
 /** Gastos fijos que se pagan desde tus cuentas en (desde, hasta]; los de tarjeta ya van como cargos automáticos. */
 function upcomingFixedCents(state: FinanceState, from: ISODate, to: ISODate): number {
-  const own = state.fixedExpenses.filter((fe) => !fe.cardId && !isOneTimePayment(fe));
+  // Incluye las mensualidades de préstamos (FM-40); los MSI van con tarjeta.
+  const own = allFixedExpenses(state).filter((fe) => !fe.cardId && !isOneTimePayment(fe));
   return sum(fixedExpenseSchedule(own, { start: addDays(from, 1), end: to }).map((p) => p.amountCents));
 }
 

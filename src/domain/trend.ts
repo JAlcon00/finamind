@@ -16,7 +16,7 @@ export function monthlyTrend(
   txs: Transaction[],
   today: ISODate,
   months = 6,
-  auto: Pick<FinanceState, 'msiPlans' | 'fixedExpenses'> = { msiPlans: [], fixedExpenses: [] },
+  auto: Pick<FinanceState, 'msiPlans' | 'fixedExpenses'> & { transactions?: Transaction[] } = { msiPlans: [], fixedExpenses: [] },
 ): MonthTrend[] {
   const current = ymOf(today);
   return Array.from({ length: months }, (_, i) => {

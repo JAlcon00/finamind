@@ -53,7 +53,7 @@ function netCharges(txs: Transaction[], from: ISODate, to: ISODate): number {
   return sum(inCycle.map((t) => (t.type === 'card_payment' ? -t.amountCents : signed(t))));
 }
 
-type AutoSource = Pick<FinanceState, 'msiPlans' | 'fixedExpenses'>;
+type AutoSource = Pick<FinanceState, 'msiPlans' | 'fixedExpenses'> & { transactions?: Transaction[] };
 const NO_AUTO: AutoSource = { msiPlans: [], fixedExpenses: [] };
 
 /**
@@ -96,6 +96,8 @@ export function rolledStatement(card: CreditCard, cardTxs: Transaction[], lastCu
  * las compras a MSI cuenten por mensualidad y que los cargos automáticos entren al saldo.
  */
 export function cardStatus(card: CreditCard, txs: Transaction[], today: ISODate, auto: AutoSource = NO_AUTO): CardStatus {
+  // Un cargo automático que registraste a mano cuenta por el movimiento, no solo.
+  auto = { ...auto, transactions: auto.transactions ?? txs };
   const lastCutoff = lastCutoffOn(card.cutoffDay, today);
   const nym = addMonths(ymOf(lastCutoff), 1);
   const nextCutoff = dateOf(nym.year, nym.month, card.cutoffDay);

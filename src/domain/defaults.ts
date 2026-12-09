@@ -13,6 +13,8 @@ export const DEFAULT_CATEGORIES: Category[] = [
   { id: 'salud', name: 'Salud', kind: 'variable', color: '#14b8a6', icon: 'cross.case.fill' },
   { id: 'ropa', name: 'Ropa', kind: 'variable', color: '#f97316', icon: 'tshirt.fill' },
   { id: 'otros', name: 'Otros', kind: 'variable', color: '#64748b', icon: 'ellipsis.circle.fill' },
+  // FM-40: al final para no mover el orden de quien ya tiene sus categorías.
+  { id: 'prestamos', name: 'Préstamos', kind: 'fixed', color: '#0f766e', icon: 'banknote.fill' },
 ];
 
 /** RF-32: apartados extra sugeridos. */
@@ -78,6 +80,7 @@ export function emptyState(): FinanceState {
     accounts: [],
     cards: [],
     msiPlans: [],
+    loans: [],
     transactions: [],
     goals: [],
     budget: defaultBudget(),

@@ -2,7 +2,7 @@
  * Conversión entre filas de SQLite y tipos del dominio.
  * Funciones puras: se prueban sin base de datos.
  */
-import type { Account, BucketConfig, MsiPlan, PeriodClose, Category, CreditCard, FixedExpense, Goal, Income, PeriodSettings, Transaction, Weekday } from '@/domain';
+import type { Account, BucketConfig, Loan, MsiPlan, PeriodClose, Category, CreditCard, FixedExpense, Goal, Income, PeriodSettings, Transaction, Weekday } from '@/domain';
 import { bucketLabel } from '@/domain';
 
 import type * as s from './schema';
@@ -75,6 +75,20 @@ export const toFixedExpense = (r: Row<typeof s.fixedExpenses>): FixedExpense => 
   anchorDate: r.anchorDate,
   cardId: opt(r.cardId),
   endDate: opt(r.endDate),
+  source: opt(r.source),
+});
+
+export const toLoan = (r: Row<typeof s.loans>): Loan => ({
+  id: r.id,
+  name: r.name,
+  kind: r.kind,
+  balanceCents: r.balanceCents,
+  balanceDate: r.balanceDate,
+  paymentCents: r.paymentCents,
+  annualRateBp: opt(r.annualRateBp),
+  nextPaymentDate: r.nextPaymentDate,
+  categoryId: r.categoryId,
+  payFromAccountId: opt(r.payFromAccountId),
 });
 
 export const toGoal = (r: Row<typeof s.goals>): Goal => ({
@@ -99,6 +113,7 @@ export const toTransaction = (r: Row<typeof s.transactions>): Transaction => ({
   incomeId: opt(r.incomeId),
   goalId: opt(r.goalId),
   isRefund: r.isRefund,
+  autoChargeKey: opt(r.autoChargeKey),
 });
 
 export const toBucket = (r: Row<typeof s.buckets>): BucketConfig => ({

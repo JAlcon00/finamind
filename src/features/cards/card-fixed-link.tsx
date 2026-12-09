@@ -7,6 +7,7 @@ import { Card, CardTitle } from '@/components/screen';
 import {
   cardPlannedPayment,
   cardUnbudgetedDebt,
+  fixedSource,
   formatMXN,
   type CardFixedPayment,
   type CardStatus,
@@ -47,7 +48,7 @@ function changed(card: CreditCard, d: Draft): boolean {
 
 /** Gastos fijos recurrentes que se pueden cargar a esta tarjeta (los MSI y planes ya están ligados solos). */
 function linkable(list: FixedExpense[], cardId: string): FixedExpense[] {
-  return list.filter((fe) => !fe.endDate && (!fe.cardId || fe.cardId === cardId));
+  return list.filter((fe) => fixedSource(fe) === 'expense' && (!fe.cardId || fe.cardId === cardId));
 }
 
 /** La tarjeta como gasto fijo: cuánto se aparta en Fijos, desde qué cuenta se paga y qué gastos fijos se le cargan. */

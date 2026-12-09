@@ -2,7 +2,7 @@ import { addMonths, dateOf, dayOf, inRange, ymOf } from './dates';
 import { sum } from './money';
 import { perPeriod } from './period';
 import { everyNMonths } from './schedule';
-import type { DateRange, FixedExpense, FixedFrequency, ISODate, PeriodSettings } from './types';
+import type { DateRange, FixedExpense, FixedFrequency, FixedSource, ISODate, PeriodSettings } from './types';
 
 export const MONTHS_BETWEEN_PAYMENTS: Record<FixedFrequency, number> = {
   monthly: 1,
@@ -27,9 +27,25 @@ export function reservePerPeriod(fe: FixedExpense, s: PeriodSettings): number {
   return perPeriod(fe.amountCents, 12 / MONTHS_BETWEEN_PAYMENTS[fe.frequency], s.period);
 }
 
-/** Pago único (p. ej. un pago del plan "pagar todo"): empieza y termina el mismo día. */
+/**
+ * De dónde sale un gasto fijo. Los datos de antes de guardarlo se deducen: un pago único es del plan
+ * "pagar todo" y uno con tarjeta y fecha de fin es un MSI.
+ */
+export function fixedSource(fe: Pick<FixedExpense, 'source' | 'cardId' | 'endDate' | 'anchorDate'>): FixedSource {
+  if (fe.source) return fe.source;
+  if (fe.endDate && fe.endDate === fe.anchorDate) return 'payoff';
+  if (fe.cardId && fe.endDate) return 'msi';
+  return 'expense';
+}
+
+/** El pago es de una deuda (MSI, plan "pagar todo" o préstamo): se edita en esa deuda, no como pago fijo. */
+export function isDebtPayment(fe: FixedExpense): boolean {
+  return fixedSource(fe) !== 'expense';
+}
+
+/** Pago único del plan "pagar todo": se aparta completo en su periodo y baja la deuda de la tarjeta. */
 export function isOneTimePayment(fe: FixedExpense): boolean {
-  return fe.endDate === fe.anchorDate;
+  return fixedSource(fe) === 'payoff';
 }
 
 /**
@@ -66,5 +82,14 @@ export function fixedExpenseSchedule(list: FixedExpense[], range: DateRange): Du
 export function msiAsFixedExpense(name: string, monthlyCents: number, remainingMonths: number, firstDue: ISODate, categoryId: string, cardId: string): Omit<FixedExpense, 'id'> {
   const months = Math.max(1, Math.floor(remainingMonths));
   const last = addMonths(ymOf(firstDue), months - 1);
-  return { name, amountCents: monthlyCents, categoryId, frequency: 'monthly', anchorDate: firstDue, cardId, endDate: dateOf(last.year, last.month, dayOf(firstDue)) };
+  return {
+    name,
+    amountCents: monthlyCents,
+    categoryId,
+    frequency: 'monthly',
+    anchorDate: firstDue,
+    cardId,
+    endDate: dateOf(last.year, last.month, dayOf(firstDue)),
+    source: 'msi',
+  };
 }

@@ -59,6 +59,12 @@ export interface Category {
   bucketKey?: string;
 }
 
+/**
+ * De dónde sale un gasto fijo. Un pago que viene de una deuda (MSI, plan "pagar todo", préstamo) es
+ * de esa deuda: no se edita ni se captura aparte, para no contarlo dos veces.
+ */
+export type FixedSource = 'expense' | 'msi' | 'payoff' | 'loan';
+
 /** Frecuencia de un gasto fijo (RF-23). */
 export type FixedFrequency = 'monthly' | 'bimonthly' | 'quarterly' | 'semiannual' | 'annual';
 
@@ -74,6 +80,31 @@ export interface FixedExpense {
   cardId?: string;
   /** Último pago (p. ej. MSI vigente). Sin valor = indefinido. */
   endDate?: ISODate;
+  /** De dónde sale. Sin valor (datos viejos) se deduce con `fixedSource`. */
+  source?: FixedSource;
+}
+
+/** Tipo de préstamo: el de casa (hipoteca) no paga IVA sobre sus intereses. */
+export type LoanKind = 'personal' | 'auto' | 'mortgage' | 'store' | 'other';
+
+/** FM-40: préstamo con mensualidad fija (auto, personal, tienda, casa). */
+export interface Loan {
+  id: string;
+  name: string;
+  kind: LoanKind;
+  /** Lo que debes a la fecha `balanceDate`, antes de la próxima mensualidad. */
+  balanceCents: Cents;
+  balanceDate: ISODate;
+  /** Mensualidad. */
+  paymentCents: Cents;
+  /** Tasa de interés anual sin IVA en puntos base. Sin valor = desconocida (se calcula sin intereses). */
+  annualRateBp?: number;
+  /** Fecha de la próxima mensualidad; las siguientes, el mismo día de cada mes. */
+  nextPaymentDate: ISODate;
+  /** Categoría de la mensualidad (por omisión, Préstamos, que cuenta en Pagos fijos). */
+  categoryId: string;
+  /** Cuenta desde la que se paga. */
+  payFromAccountId?: string;
 }
 
 export type AccountType = 'cash' | 'debit' | 'bank' | 'other';
@@ -161,6 +192,11 @@ export interface Transaction {
   goalId?: string;
   /** Devolución o reembolso: resta al gasto de su categoría (RN-14). */
   isRefund?: boolean;
+  /**
+   * Cargo automático que este movimiento registra a mano (`autoChargeKey`). Ese cargo deja de
+   * sumarse solo: así el gym que se cobra a la tarjeta y que también anotaste cuenta una sola vez.
+   */
+  autoChargeKey?: string;
 }
 
 export interface Goal {
@@ -216,6 +252,8 @@ export interface FinanceState {
   accounts: Account[];
   cards: CreditCard[];
   msiPlans: MsiPlan[];
+  /** FM-40. */
+  loans: Loan[];
   transactions: Transaction[];
   goals: Goal[];
   budget: BudgetSettings;

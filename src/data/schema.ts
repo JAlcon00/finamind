@@ -110,6 +110,28 @@ export const fixedExpenses = sqliteTable('fixed_expenses', {
   anchorDate: text('anchor_date').notNull(),
   cardId: text('card_id').references(() => cards.id),
   endDate: text('end_date'),
+  /** De dónde sale: gasto, MSI, plan "pagar todo" o préstamo. Nulo = datos viejos (se deduce). */
+  source: text('source', { enum: ['expense', 'msi', 'payoff', 'loan'] }),
+  ...timestamps,
+});
+
+/** FM-40: préstamos con mensualidad fija. Su mensualidad se aparta sola en Pagos fijos. */
+export const loans = sqliteTable('loans', {
+  id: text('id').primaryKey(),
+  name: text('name').notNull(),
+  kind: text('kind', { enum: ['personal', 'auto', 'mortgage', 'store', 'other'] })
+    .notNull()
+    .default('personal'),
+  balanceCents: integer('balance_cents').notNull(),
+  balanceDate: text('balance_date').notNull(),
+  paymentCents: integer('payment_cents').notNull(),
+  /** Tasa de interés anual sin IVA en puntos base. */
+  annualRateBp: integer('annual_rate_bp'),
+  nextPaymentDate: text('next_payment_date').notNull(),
+  categoryId: text('category_id')
+    .notNull()
+    .references(() => categories.id),
+  payFromAccountId: text('pay_from_account_id').references(() => accounts.id),
   ...timestamps,
 });
 
@@ -139,6 +161,8 @@ export const transactions = sqliteTable(
     incomeId: text('income_id').references(() => incomes.id),
     goalId: text('goal_id').references(() => goals.id),
     isRefund: integer('is_refund', { mode: 'boolean' }).notNull().default(false),
+    /** Cargo automático que este gasto registra a mano (`<origen>@<fecha>`): ese cargo ya no cuenta solo. */
+    autoChargeKey: text('auto_charge_key'),
     ...timestamps,
   },
   (t) => [index('transactions_date_idx').on(t.date), index('transactions_card_idx').on(t.cardId)],
