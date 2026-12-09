@@ -20,6 +20,7 @@ import type {
   Weekday,
 } from '@/domain';
 
+import { withAmountChange } from '@/domain';
 import type { DB } from '../db';
 import { toAccount, toBucket, toCard, toCategory, toFixedExpense, toGoal, toIncome, toLoan, toMsiPlan, toPeriodClose, toPeriodSettings, toTransaction } from '../mappers';
 import * as s from '../schema';
@@ -250,6 +251,20 @@ export function createFinanceRepository(db: DB) {
     /** Cambia la cuenta donde se deposita un ingreso (null = ninguna). */
     async setIncomeAccount(id: string, accountId: string | null): Promise<void> {
       await db.update(s.incomes).set({ accountId, updatedAt: now() }).where(eq(s.incomes.id, id));
+    },
+
+    /**
+     * Cambia lo que te pagan desde `from` (p. ej. un aumento). Los pagos anteriores conservan
+     * el monto de antes; presupuesto, ¿Cómo vas?, plan para dejar de deber y logros usan el nuevo desde esa fecha.
+     */
+    async changeIncomeAmount(id: string, from: string, amountCents: number): Promise<void> {
+      const [row] = await db.select().from(s.incomes).where(eq(s.incomes.id, id));
+      if (!row) return;
+      const next = withAmountChange(toIncome(row), from, amountCents);
+      await db
+        .update(s.incomes)
+        .set({ amountCents: next.amountCents, amountChanges: next.amountChanges?.length ? next.amountChanges : null, updatedAt: now() })
+        .where(eq(s.incomes.id, id));
     },
 
     async deleteIncome(id: string): Promise<void> {

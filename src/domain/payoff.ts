@@ -1,6 +1,6 @@
 import { computeBudget } from './budget';
 import { cardStatus, cardStatusIn } from './cards';
-import { addMonths, dateOf, dayOf, ymOf } from './dates';
+import { addMonths, dateOf, dayOf, monthIndex, ymOf } from './dates';
 import { fixedReserveForPeriod, fixedSource, isOneTimePayment } from './fixed-expenses';
 import { goalProgress } from './goals';
 import { cardUnbudgetedDebt } from './links';
@@ -45,6 +45,10 @@ export function averageVariableSpending(state: FinanceState, today: ISODate): nu
  * ni la deuda de tarjetas, que es justo lo que se va a planear.
  */
 export function payoffAvailablePerMonth(state: FinanceState, today: ISODate): number {
+  return toMonthly(availablePerPeriod(state, today), state);
+}
+
+function availablePerPeriod(state: FinanceState, today: ISODate): number {
   const range = periodOf(today, state.settings);
   const income = periodIncome(state.incomes, state.transactions, range, state.settings).projected;
   // FM-40: las mensualidades de préstamos no se restan: el plan las paga como pago mínimo de cada préstamo.
@@ -52,8 +56,32 @@ export function payoffAvailablePerMonth(state: FinanceState, today: ISODate): nu
   const fixed = fixedReserveForPeriod(recurring, range, state.settings);
   const goals = sum(state.goals.map((g) => goalProgress(state, g, today).suggestedPerPeriodCents ?? 0));
   const variable = averageVariableSpending(state, today) ?? computeBudget({ ...state, cards: [] }, range, today).free.allocatedCents;
-  const perPeriod = Math.max(0, income - fixed - goals - variable);
-  return Math.floor((perPeriod * PERIODS_PER_YEAR[state.settings.period]) / 12);
+  return income - fixed - goals - variable;
+}
+
+function toMonthly(perPeriodCents: number, state: FinanceState): number {
+  return Math.floor((Math.max(0, perPeriodCents) * PERIODS_PER_YEAR[state.settings.period]) / 12);
+}
+
+/**
+ * Lo disponible para deudas mes a mes (el primero es hoy). Si ya anotaste que te suben (o bajan) el sueldo
+ * desde una fecha futura, desde ese mes el plan cuenta con el monto nuevo; lo demás se queda igual.
+ */
+export function payoffAvailableByMonth(state: FinanceState, today: ISODate): number[] {
+  const base = availablePerPeriod(state, today);
+  const upcoming = state.incomes.filter((i) => i.active).flatMap((i) => (i.amountChanges ?? []).map((c) => c.from).filter((d) => d > today));
+  if (!upcoming.length) return [toMonthly(base, state)];
+  const last = upcoming.sort().at(-1) as ISODate;
+  const projected = (d: ISODate) => periodIncome(state.incomes, [], periodOf(d, state.settings), state.settings).projected;
+  const now = projected(today);
+  // Un mes más que el del último cambio, para que su monto ya aplique completo.
+  const months = monthIndex(ymOf(last)) - monthIndex(ymOf(today)) + 2;
+  return Array.from({ length: months }, (_, n) => toMonthly(base + projected(addMonthsTo(today, n)) - now, state));
+}
+
+function addMonthsTo(d: ISODate, n: number): ISODate {
+  const ym = addMonths(ymOf(d), n);
+  return dateOf(ym.year, ym.month, dayOf(d));
 }
 
 /** Tope de meses que se simulan: si no se liquida antes, el plan no es viable. */
@@ -108,7 +136,9 @@ export interface PayoffSimulation {
  * (con IVA) sobre el saldo que quedó, se paga el mínimo de cada tarjeta y lo que sobra va a la de
  * tasa más alta (método avalancha). El primer pago es en la fecha límite de cada tarjeta.
  */
-export function simulatePayoff(debts: PayoffDebt[], availableMonthlyCents: number): PayoffSimulation {
+export function simulatePayoff(debts: PayoffDebt[], available: number | number[]): PayoffSimulation {
+  // Con una lista, el mes n usa su valor; después del último se repite el último (p. ej. el sueldo nuevo).
+  const byMonth = typeof available === 'number' ? [available] : available;
   const balances = new Map(debts.map((d) => [d.id, Math.max(0, d.balanceCents)]));
   const schedules = new Map(debts.map((d): [string, PayoffSchedule] => [d.id, { id: d.id, installments: [], interestCents: 0 }]));
   const bal = (d: PayoffDebt) => balances.get(d.id) as number;
@@ -121,6 +151,7 @@ export function simulatePayoff(debts: PayoffDebt[], availableMonthlyCents: numbe
     for (const d of open) balances.set(d.id, bal(d) + (interest.get(d.id) as number));
     const pay = new Map(open.map((d) => [d.id, Math.min(d.minPaymentCents, bal(d))]));
     const mins = sum([...pay.values()]);
+    const availableMonthlyCents = byMonth[Math.min(n, byMonth.length - 1)];
     shortCents = Math.max(shortCents, mins - availableMonthlyCents);
     let left = Math.max(0, availableMonthlyCents - mins);
     for (const d of [...open].sort(byAvalanche)) {
@@ -199,8 +230,9 @@ function debtNames(state: FinanceState): Map<string, string> {
  */
 export function payoffPlanForCard(card: CreditCard, state: FinanceState, today: ISODate): PayoffPlan {
   const debts = payoffDebts(state, today);
-  const available = payoffAvailablePerMonth(state, today);
-  const sim = simulatePayoff(debts, available);
+  const byMonth = payoffAvailableByMonth(state, today);
+  const available = byMonth[0];
+  const sim = simulatePayoff(debts, byMonth);
   const mine = sim.schedules.find((x) => x.id === card.id) ?? { installments: [], interestCents: 0 };
   return {
     debtCents: debts.find((d) => d.id === card.id)?.balanceCents ?? 0,
@@ -233,7 +265,7 @@ export interface LoanPayoffAdvice {
  * (primero la que cobra más interés). Se compara contra pagar solo la mensualidad.
  */
 export function payoffAdviceForLoan(loan: Loan, state: FinanceState, today: ISODate): LoanPayoffAdvice {
-  const sim = simulatePayoff(payoffDebts(state, today), payoffAvailablePerMonth(state, today));
+  const sim = simulatePayoff(payoffDebts(state, today), payoffAvailableByMonth(state, today));
   const mine = sim.schedules.find((x) => x.id === loanDebtId(loan.id)) ?? { installments: [], interestCents: 0 };
   const base = loanStatus(loan, today);
   const planned = sim.feasible && base.ends && mine.installments.length > 0;

@@ -354,6 +354,14 @@ Formato Dado / Cuando / Entonces. Cada historia también cumple la Definición d
 - En Metas › Mis logros veo mis puntos, cuántos llevo por medalla y, por grupo, las ganadas a color con su fecha y las que faltan en gris con candado, lo que hay que hacer y cuánto llevo ("4 de 6").
 - Los logros viajan en el respaldo; un respaldo de antes se sigue importando. "Borrar todo" también los borra.
 
+**FM-42 Me subieron el sueldo** (pedido del 9/12/2026)
+
+- En Ajustes › Ingresos, cada ingreso tiene "Me subieron o bajaron lo que me pagan". Escribo el monto nuevo de cada pago y elijo desde qué pago aplica: el último que ya llegó, los 3 siguientes u "Otro día".
+- Dado que mi sueldo de $10,000 sube a $12,000 desde el 15 de enero, entonces los pagos antes de esa fecha se quedan en $10,000 (historial, Lo que entró y salió, periodos pasados) y desde ese pago cuentan $12,000.
+- Tus apartados, ¿Cómo vas?, el recordatorio y la pantalla del día de pago, y los logros usan el monto que aplica en cada periodo. Si el cambio cae a la mitad del periodo, se promedian los pagos de ese periodo.
+- El plan para dejar de deber cuenta con el dinero nuevo desde el mes del aumento (si es en el futuro) y termina antes.
+- Un cambio nuevo reemplaza los que estaban anotados para esa fecha o después; un cambio desde el primer pago corrige el monto original. La lista muestra el monto de hoy y el aviso "Desde el … te llegarán …".
+
 ## 6. Definición de Listo (para empezar una historia)
 
 - Tiene RF y RN enlazados, criterios de aceptación y CC estimada.

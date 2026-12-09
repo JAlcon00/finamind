@@ -62,6 +62,8 @@ export const incomes = sqliteTable('incomes', {
   id: text('id').primaryKey(),
   name: text('name').notNull(),
   amountCents: integer('amount_cents').notNull(),
+  /** JSON con los cambios de monto, p. ej. [{"from":"2027-01-15","amountCents":250000}]. */
+  amountChanges: text('amount_changes', { mode: 'json' }).$type<{ from: string; amountCents: number }[]>(),
   frequency: text('frequency', { enum: ['weekly', 'biweekly', 'semimonthly', 'monthly', 'annual', 'once'] }).notNull(),
   startDate: text('start_date').notNull(),
   /** JSON con los días de pago quincenal, p. ej. [15,31]. */

@@ -1,7 +1,7 @@
 import { addDays, dateOf, daysInMonth, monthLabel, ymOf, type YM } from './dates';
 import { fixedExpenseSchedule, isOneTimePayment } from './fixed-expenses';
 import { allFixedExpenses } from './msi';
-import { PAYS_PER_YEAR, payDatesInRange } from './income';
+import { PAYS_PER_YEAR, amountForRange, amountOn, payDatesInRange } from './income';
 import { sum } from './money';
 import { perPeriod } from './period';
 import { periodTotals, txsInRange } from './spending';
@@ -81,18 +81,18 @@ export function monthStatement(state: FinanceState, ymOrDate: YM | ISODate, toda
   const incomes = state.incomes
     .map((inc): StatementIncomeLine => {
       const payDates = payDatesInRange(inc, range);
-      const expectedCents = payDates.length * inc.amountCents;
+      const expectedCents = sum(payDates.map((d) => amountOn(inc, d)));
       const receivedCents = sum(txs.filter((t) => t.incomeId === inc.id).map((t) => t.amountCents));
       return {
         incomeId: inc.id,
         name: inc.name,
         frequency: inc.frequency,
-        amountCents: inc.amountCents,
+        amountCents: amountOn(inc, range.end),
         payDates,
         expectedCents,
         receivedCents,
         amountForMonthCents: Math.max(expectedCents, receivedCents),
-        monthlyAverageCents: perPeriod(inc.amountCents, PAYS_PER_YEAR[inc.frequency], 'monthly'),
+        monthlyAverageCents: perPeriod(amountForRange(inc, range), PAYS_PER_YEAR[inc.frequency], 'monthly'),
       };
     })
     .filter((l) => l.amountForMonthCents > 0);

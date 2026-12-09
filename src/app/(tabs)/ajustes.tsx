@@ -202,7 +202,7 @@ export default function SettingsScreen() {
       <AccountsCard state={state} onPressAccount={accountMenu} />
       <SettingsGroup title="Tu dinero">
         <SettingsRow icon="building.columns.fill" tint={tiles.blue} label="Nueva cuenta" onPress={() => router.push('/cuenta-nueva')} />
-        <SettingsRow icon="banknote.fill" tint={tiles.teal} label="Ingresos" detail="Dónde te deposita cada ingreso" onPress={() => router.push('/ingresos')} />
+        <SettingsRow icon="banknote.fill" tint={tiles.teal} label="Ingresos" detail="Cuánto te pagan y dónde te deposita" onPress={() => router.push('/ingresos')} />
         <SettingsRow icon="wallet.pass.fill" tint={tiles.green} label="Cartera" detail="Tus tarjetas de crédito y débito" onPress={() => router.push('/cartera')} />
         <SettingsRow icon="creditcard.fill" tint={tiles.orange} label="Nueva tarjeta de crédito" onPress={() => router.push('/tarjeta-nueva')} />
         <SettingsRow icon="car.fill" tint={tiles.blue} label="Préstamos" detail="Auto, personal, de tienda o de casa" onPress={() => router.push('/prestamos')} />

@@ -1,8 +1,8 @@
-import { inRange } from './dates';
+import { addDays, inRange } from './dates';
 import { sum } from './money';
 import { perPeriod } from './period';
 import { everyNDays, everyNMonths, fixedDaysOfMonth } from './schedule';
-import type { DateRange, Income, IncomeFrequency, ISODate, PeriodSettings, Transaction } from './types';
+import type { Cents, DateRange, Income, IncomeFrequency, ISODate, PeriodSettings, Transaction } from './types';
 
 /** RN-01: pagos por año de cada frecuencia. */
 export const PAYS_PER_YEAR: Record<IncomeFrequency, number> = {
@@ -47,13 +47,55 @@ export interface PayEvent {
 /** Calendario de pagos de todos los ingresos en un rango, ordenado por fecha. */
 export function incomeSchedule(incomes: Income[], range: DateRange): PayEvent[] {
   return incomes
-    .flatMap((inc) => payDatesInRange(inc, range).map((date) => ({ date, incomeId: inc.id, name: inc.name, amountCents: inc.amountCents })))
+    .flatMap((inc) => payDatesInRange(inc, range).map((date) => ({ date, incomeId: inc.id, name: inc.name, amountCents: amountOn(inc, date) })))
     .sort((a, b) => a.date.localeCompare(b.date));
 }
 
-/** RN-01: equivalente de un ingreso fijo en el periodo de presupuesto. */
-export function incomePerPeriod(inc: Income, s: PeriodSettings): number {
-  return perPeriod(inc.amountCents, PAYS_PER_YEAR[inc.frequency], s.period);
+/** Monto de cada pago en una fecha: el del último cambio que ya empezó, o el original. */
+export function amountOn(inc: Income, date: ISODate): Cents {
+  let amount = inc.amountCents;
+  for (const c of inc.amountChanges ?? []) if (c.from <= date) amount = c.amountCents;
+  return amount;
+}
+
+/**
+ * Monto de cada pago dentro de un rango. Si en el rango hay pagos con montos distintos
+ * (el aumento empieza a la mitad), se promedian; sin pagos en el rango, vale el monto del inicio.
+ */
+export function amountForRange(inc: Income, range: DateRange): Cents {
+  if (!inc.amountChanges?.length) return inc.amountCents;
+  const dates = payDatesInRange(inc, range);
+  if (!dates.length) return amountOn(inc, range.start);
+  return Math.round(sum(dates.map((d) => amountOn(inc, d))) / dates.length);
+}
+
+/**
+ * Registra que desde `from` cada pago vale `amountCents`. Los pagos anteriores se quedan como estaban;
+ * cualquier cambio que ya estuviera anotado para esa fecha o después se reemplaza por este.
+ * Si el cambio es desde el primer pago (o antes), simplemente corrige el monto original.
+ */
+export function withAmountChange(inc: Income, from: ISODate, amountCents: Cents): Pick<Income, 'amountCents' | 'amountChanges'> {
+  if (from <= inc.startDate) return { amountCents, amountChanges: [] };
+  const before = (inc.amountChanges ?? []).filter((c) => c.from < from);
+  const previous = before.length ? before[before.length - 1].amountCents : inc.amountCents;
+  if (previous === amountCents) return { amountCents: inc.amountCents, amountChanges: before };
+  return { amountCents: inc.amountCents, amountChanges: [...before, { from, amountCents }] };
+}
+
+/**
+ * Fechas para elegir desde cuándo aplica un cambio: el último pago que ya llegó y los siguientes.
+ * Así la persona toca "el 15 de enero" en vez de buscar en un calendario.
+ */
+export function payDateChoices(inc: Income, today: ISODate, count = 3): ISODate[] {
+  const past = payDatesInRange(inc, { start: addDays(today, -62), end: today }).slice(-1);
+  const next = payDatesInRange(inc, { start: addDays(today, 1), end: addDays(today, 400) }).slice(0, count);
+  return [...past, ...next];
+}
+
+/** RN-01: equivalente de un ingreso fijo en el periodo de presupuesto, con el monto que aplica en `range`. */
+export function incomePerPeriod(inc: Income, s: PeriodSettings, range?: DateRange): number {
+  const amount = range ? amountForRange(inc, range) : inc.amountCents;
+  return perPeriod(amount, PAYS_PER_YEAR[inc.frequency], s.period);
 }
 
 /**
@@ -63,7 +105,7 @@ export function incomePerPeriod(inc: Income, s: PeriodSettings): number {
 export function periodIncome(incomes: Income[], txs: Transaction[], range: DateRange, s: PeriodSettings) {
   const active = incomes.filter((i) => i.active);
   // Un ingreso cuyo primer pago es posterior al periodo todavía no cuenta.
-  const projected = sum(active.filter((i) => i.frequency !== 'once' && i.startDate <= range.end).map((i) => incomePerPeriod(i, s)));
+  const projected = sum(active.filter((i) => i.frequency !== 'once' && i.startDate <= range.end).map((i) => incomePerPeriod(i, s, range)));
   const once = sum(active.filter((i) => i.frequency === 'once' && inRange(i.startDate, range.start, range.end)).map((i) => i.amountCents));
   // Un cobro ligado a un ingreso borrado o pausado ya no se proyecta: cuenta como variable para no perderlo.
   const projectedIds = new Set(active.map((i) => i.id));

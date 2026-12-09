@@ -40,6 +40,7 @@ export const toIncome = (r: Row<typeof s.incomes>): Income => ({
   id: r.id,
   name: r.name,
   amountCents: r.amountCents,
+  amountChanges: r.amountChanges?.length ? r.amountChanges : undefined,
   frequency: r.frequency,
   startDate: r.startDate,
   payDays: opt(r.payDays),
