@@ -1,15 +1,13 @@
 import { View } from 'react-native';
 import { Text } from '@/components/text';
-import { PieChart } from 'react-native-gifted-charts';
 
 import { formatMXN, type CategorySpending } from '@/domain';
-import { usePalette } from '@/theme/use-theme-sync';
 
+import { SpendingDonut } from './charts';
 import { Card, CardTitle } from './screen';
 
 /** RF-61: dona de gasto por categoría y top 5. */
 export function CategoryDonut({ byCategory, top5, radius = 90 }: { byCategory: CategorySpending[]; top5: CategorySpending[]; radius?: number }) {
-  const colors = usePalette();
   const total = byCategory.reduce((a, c) => a + c.amountCents, 0);
   if (total <= 0) {
     return (
@@ -23,19 +21,10 @@ export function CategoryDonut({ byCategory, top5, radius = 90 }: { byCategory: C
     <Card>
       <CardTitle>¿En qué gastas?</CardTitle>
       <View className="items-center py-2" accessible accessibilityLabel={`Gasto total ${formatMXN(total)}`}>
-        <PieChart
-          data={byCategory.map((c) => ({ value: c.amountCents / 100, color: c.color }))}
-          donut
-          radius={radius}
-          innerRadius={Math.round(radius * 0.69)}
-          innerCircleColor={colors.card}
-          centerLabelComponent={() => (
-            <View className="items-center">
-              <Text className="text-xs text-ink2 dark:text-ink2-dark">Gastado</Text>
-              <Text className="text-base font-bold text-ink dark:text-ink-dark">{formatMXN(total)}</Text>
-            </View>
-          )}
-        />
+        <SpendingDonut byCategory={byCategory} radius={radius}>
+          <Text className="text-xs text-ink2 dark:text-ink2-dark">Gastado</Text>
+          <Text className="text-base font-bold text-ink tabular-nums dark:text-ink-dark">{formatMXN(total)}</Text>
+        </SpendingDonut>
       </View>
       <View className="mt-2 gap-2">
         {top5.map((c, i) => (
