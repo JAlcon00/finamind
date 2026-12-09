@@ -6,7 +6,9 @@ import { PrimaryButton } from '@/components/form';
 import { GoalBar } from '@/components/goal-bar';
 import { PressableScale } from '@/components/pressable-scale';
 import { Card, EmptyState, Reveal, Screen } from '@/components/screen';
-import { formatDate, formatMXN, goalProgress, goalsFitInSavings } from '@/domain';
+import { ACHIEVEMENTS, formatDate, formatMXN, goalProgress, goalsFitInSavings } from '@/domain';
+import { Medal } from '@/features/achievements/medal';
+import { useAchievements } from '@/features/achievements/use-achievements';
 import { useCurrentPeriod } from '@/hooks/use-period';
 import { usePalette } from '@/theme/use-theme-sync';
 
@@ -19,9 +21,26 @@ export default function GoalsScreen() {
   const savings = budget.buckets.find((b) => b.key === 'savings')?.allocatedCents ?? 0;
   const fit = goalsFitInSavings(state, savings, today);
   const per = PERIOD_WORD[state.settings.period];
+  const achievements = useAchievements();
 
   return (
     <Screen title="Metas">
+      <PressableScale
+        onPress={() => router.push('/logros')}
+        accessibilityRole="button"
+        accessibilityLabel={`Mis logros: ${achievements.points} puntos, ${achievements.unlockedCount} de ${ACHIEVEMENTS.length} logros`}>
+        <Card className="flex-row items-center gap-3">
+          <Medal tier="gold" icon="trophy.fill" unlocked size={44} />
+          <View className="flex-1">
+            <Text className="text-base font-semibold text-ink dark:text-ink-dark">Mis logros</Text>
+            <Text className="text-sm text-ink2 dark:text-ink2-dark" style={{ fontVariant: ['tabular-nums'] }}>
+              {achievements.points.toLocaleString('es-MX')} puntos · {achievements.unlockedCount} de {ACHIEVEMENTS.length} medallas
+            </Text>
+          </View>
+          <Icon name="chevron.right" color={colors.muted} size={14} />
+        </Card>
+      </PressableScale>
+
       {state.goals.length === 0 ? (
         <EmptyState
           icon={<Icon name="flag.checkered" color={colors.brand} size={28} />}

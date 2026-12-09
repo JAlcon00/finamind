@@ -10,6 +10,7 @@ import { Text, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { db } from '@/data/db';
+import { useAchievementWatcher } from '@/features/achievements/use-achievements';
 import { LockScreen } from '@/features/lock/lock-screen';
 import { useAppLock } from '@/features/lock/use-app-lock';
 import { seedDatabase } from '@/data/seed';
@@ -55,6 +56,8 @@ export default function RootLayout() {
   const remindersOn = usePreferences((p) => p.reminders);
   const hydrated = usePreferencesHydrated();
   const showLock = useAppLock();
+  // FM-41: guarda y festeja los logros nuevos (no durante el onboarding).
+  useAchievementWatcher(loaded && onboardingDone);
 
   // FM-18: cada cambio en los datos reprograma los recordatorios.
   useEffect(() => {
@@ -110,6 +113,7 @@ export default function RootLayout() {
             <Stack.Screen name="categorias" options={{ ...modal, title: 'Categorías y apartados' }} />
             <Stack.Screen name="bloqueo" options={{ ...modal, title: 'Bloqueo' }} />
             <Stack.Screen name="glosario" options={{ ...modal, title: '¿Qué significa?' }} />
+            <Stack.Screen name="logros" options={{ ...modal, title: 'Mis logros' }} />
           </Stack.Protected>
         </Stack>
         <UndoToast />

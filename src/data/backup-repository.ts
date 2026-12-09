@@ -19,6 +19,7 @@ const TABLES: Record<BackupTable, SQLiteTable> = {
   periodCloses: s.periodCloses,
   payoffPlans: s.payoffPlans,
   loans: s.loans,
+  achievements: s.achievements,
 };
 
 const CHUNK = 50;

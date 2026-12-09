@@ -346,6 +346,14 @@ Formato Dado / Cuando / Entonces. Cada historia también cumple la Definición d
 - "Pagar todo lo que debo" planea tarjetas y préstamos juntos: la mensualidad es el mínimo y lo que sobra va primero a la deuda que cobra más interés. En cada préstamo se ve cuánto abonar de más y cuántos meses e intereses me ahorro.
 - Un respaldo de antes de los préstamos se sigue importando.
 
+**FM-41 Logros y medallas** (pedido del 9/12/2026)
+
+- Hay 51 logros en 4 grupos (¿Cómo vas?, Ahorro y metas, Deudas y tarjetas, Hábitos) con medallas de Bronce (10 puntos), Plata (25), Oro (50) y Esmeralda (100). Muchos vienen en escalera sobre la misma medida (por ejemplo, 1, 3, 6 y 12 periodos seguidos en "Vas bien").
+- Las medidas por periodo se revisan en los periodos ya terminados desde el primer movimiento: calificación de ¿Cómo vas? (Vas bien ≥ 70, Excelente ≥ 85, De regreso = de < 55 a ≥ 70), no pasarse de Para gastar, gastar menos de lo que entra, guardar ≥ 20% de lo que entra, tarjetas sin pagos vencidos, en ceros y con uso ≤ 30% del límite. La racha de ahorro también cuenta el periodo en curso.
+- Dado que mis datos cumplen un logro, cuando abro la app o guardo algo, entonces se guarda con la fecha de hoy, vibra y sale "¡Ganaste un logro!" con botón Ver. Un logro ganado nunca se pierde, aunque después baje o borre el movimiento.
+- En Metas › Mis logros veo mis puntos, cuántos llevo por medalla y, por grupo, las ganadas a color con su fecha y las que faltan en gris con candado, lo que hay que hacer y cuánto llevo ("4 de 6").
+- Los logros viajan en el respaldo; un respaldo de antes se sigue importando. "Borrar todo" también los borra.
+
 ## 6. Definición de Listo (para empezar una historia)
 
 - Tiene RF y RN enlazados, criterios de aceptación y CC estimada.

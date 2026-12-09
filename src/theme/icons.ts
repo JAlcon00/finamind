@@ -79,6 +79,20 @@ export const ICONS = {
   'star.fill': 'star',
   'party.popper.fill': 'celebration',
 
+  // Logros y medallas (FM-41)
+  'medal.fill': 'military_tech',
+  'trophy.fill': 'emoji_events',
+  'flame.fill': 'local_fire_department',
+  'crown.fill': 'workspace_premium',
+  sparkles: 'auto_awesome',
+  target: 'track_changes',
+  scope: 'my_location',
+  percent: 'percent',
+  'shield.fill': 'shield',
+  'gauge.with.dots.needle.33percent': 'speed',
+  pencil: 'edit',
+  'lock.fill': 'lock',
+
   // Categorías (las que se pueden elegir y las predeterminadas)
   'cart.fill': 'shopping_cart',
   'car.fill': 'directions_car',

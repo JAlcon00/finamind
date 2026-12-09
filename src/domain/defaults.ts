@@ -85,6 +85,7 @@ export function emptyState(): FinanceState {
     goals: [],
     budget: defaultBudget(),
     periodCloses: [],
+    achievements: [],
   };
 }
 

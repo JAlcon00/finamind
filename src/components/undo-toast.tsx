@@ -9,7 +9,7 @@ import { useToast } from '@/state/toast-store';
 
 const VISIBLE_MS = 5000;
 
-/** Aviso flotante sobre la barra de pestañas con acción "Deshacer" durante 5 s (docs/DISENO.md). */
+/** Aviso flotante sobre la barra de pestañas con acción "Deshacer" (u otra, como "Ver") durante 5 s (docs/DISENO.md). */
 export function UndoToast() {
   const toast = useToast((t) => t.toast);
   const dismiss = useToast((t) => t.dismiss);
@@ -33,7 +33,7 @@ export function UndoToast() {
         accessibilityLiveRegion="polite"
         className="w-full max-w-[440px] flex-row items-center gap-3 rounded-2xl bg-[#1C1C1E] py-2 pl-4 pr-2 dark:bg-[#3A3A3C]"
         style={{ shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 16, shadowOffset: { width: 0, height: 8 } }}>
-        <Icon name="checkmark.circle.fill" color="#86EFAC" size={18} />
+        <Icon name={toast.icon ?? 'checkmark.circle.fill'} color={toast.icon ? '#EAD7AE' : '#86EFAC'} size={18} />
         <Text className="flex-1 text-[15px] text-white">{toast.message}</Text>
         {toast.undo ? (
           <Pressable
@@ -45,6 +45,16 @@ export function UndoToast() {
             accessibilityRole="button"
             className="min-h-11 justify-center rounded-xl px-3 active:bg-white/10">
             <Text className="text-[15px] font-semibold text-[#6EE7B7]">Deshacer</Text>
+          </Pressable>
+        ) : toast.action ? (
+          <Pressable
+            onPress={async () => {
+              dismiss(toast.id);
+              await toast.action?.run();
+            }}
+            accessibilityRole="button"
+            className="min-h-11 justify-center rounded-xl px-3 active:bg-white/10">
+            <Text className="text-[15px] font-semibold text-[#6EE7B7]">{toast.action.label}</Text>
           </Pressable>
         ) : null}
       </Animated.View>

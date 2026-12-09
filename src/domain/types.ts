@@ -244,6 +244,12 @@ export interface BudgetSettings {
   fixedCoversCommitments: boolean;
 }
 
+/** FM-41: logro ganado y guardado (no se pierde aunque después bajes). */
+export interface UnlockedAchievement {
+  key: string;
+  unlockedAt: ISODate;
+}
+
 export interface FinanceState {
   settings: PeriodSettings;
   incomes: Income[];
@@ -258,4 +264,6 @@ export interface FinanceState {
   goals: Goal[];
   budget: BudgetSettings;
   periodCloses: PeriodClose[];
+  /** FM-41. */
+  achievements: UnlockedAchievement[];
 }
