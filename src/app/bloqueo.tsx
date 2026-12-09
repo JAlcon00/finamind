@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '@/components/text';
 
 import { isValidPin, PIN_LENGTH } from '@/domain';
 import { PinPad } from '@/features/lock/pin-pad';

@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import type { ReactNode } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Text } from '@/components/text';
 
 import { AccountsCard } from '@/components/accounts-card';
 import { BucketBars } from '@/components/bucket-bars';

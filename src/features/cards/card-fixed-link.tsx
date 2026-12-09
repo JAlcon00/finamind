@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Switch, Text, View } from 'react-native';
+import { Switch, View } from 'react-native';
+import { Text } from '@/components/text';
 
 import { AccountChips } from '@/components/account-chips';
 import { Field, MoneyField, PrimaryButton, Segmented, moneyText, moneyValue } from '@/components/form';

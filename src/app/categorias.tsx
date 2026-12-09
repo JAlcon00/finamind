@@ -1,7 +1,8 @@
 import { Icon } from '@/components/icon';
 import { toIconName } from '@/theme/icons';
 import { useState } from 'react';
-import { Alert, Pressable, Switch, Text, View } from 'react-native';
+import { Alert, Pressable, Switch, View } from 'react-native';
+import { Text } from '@/components/text';
 
 import { Chips, Field, FormScreen, PrimaryButton, Segmented, TextField } from '@/components/form';
 import { Card, CardTitle } from '@/components/screen';

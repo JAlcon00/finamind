@@ -14,6 +14,17 @@ module.exports = defineConfig([
     },
   },
   {
+    // Una sola tipografía: el texto se importa de @/components/text, que aplica Roboto.
+    files: ['src/**/*.tsx'],
+    ignores: ['src/components/text.tsx'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { paths: [{ name: 'react-native', importNames: ['Text', 'TextInput'], message: "Usa Text y TextInput de '@/components/text' para que tomen la fuente de la app." }] },
+      ],
+    },
+  },
+  {
     // RNF-09: el dominio es TypeScript puro; no conoce React, Expo ni SQLite.
     files: ['src/domain/**/*.ts'],
     rules: {

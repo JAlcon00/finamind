@@ -1,4 +1,5 @@
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '@/components/text';
 
 import { formatMXN, type MonthTrend } from '@/domain';
 import { usePalette } from '@/theme/use-theme-sync';

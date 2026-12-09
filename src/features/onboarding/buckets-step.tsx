@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Switch, Text, View } from 'react-native';
+import { Switch, View } from 'react-native';
+import { Text } from '@/components/text';
 
 import { BucketBars } from '@/components/bucket-bars';
 import { Field, FormScreen, PrimaryButton, Segmented } from '@/components/form';

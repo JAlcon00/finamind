@@ -1,6 +1,7 @@
-import { matchFont } from '@shopify/react-native-skia';
+import { Roboto_400Regular } from '@expo-google-fonts/roboto/400Regular';
+import { useFont } from '@shopify/react-native-skia';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Platform, View } from 'react-native';
+import { View } from 'react-native';
 import { BarGroup, CartesianChart, Pie, PolarChart } from 'victory-native';
 
 import type { CategorySpending, MonthTrend } from '@/domain';
@@ -13,9 +14,9 @@ import { usePalette } from '@/theme/use-theme-sync';
 
 const ANIMATION = { type: 'timing', duration: 600 } as const;
 
-/** Fuente del sistema para los ejes (no hay que empaquetar un .ttf). */
+/** Roboto en los ejes, igual que el resto de la app. Skia lee el .ttf directo; mientras carga, `null` oculta las etiquetas. */
 function useAxisFont(size: number) {
-  return useMemo(() => matchFont({ fontFamily: Platform.select({ ios: 'Helvetica', default: 'sans-serif' }), fontSize: size }), [size]);
+  return useFont(Roboto_400Regular, size);
 }
 
 /** Empieza en ceros y al montar cambia a los datos reales: así las barras "crecen". */

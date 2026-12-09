@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Text } from 'react-native';
+import { Text } from '@/components/text';
 
 import { AccountChips } from '@/components/account-chips';
 import { Chips, DateField, Field, FormScreen, LinkButton, MoneyField, PrimaryButton, TextField, moneyText, moneyValue } from '@/components/form';

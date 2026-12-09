@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Switch, Text, View } from 'react-native';
+import { Switch, View } from 'react-native';
+import { Text } from '@/components/text';
 
 import { CardLookFields, emptyLookDraft } from '@/components/card-look-fields';
 import { Field, FormScreen, MoneyField, PrimaryButton, Segmented, TextField } from '@/components/form';

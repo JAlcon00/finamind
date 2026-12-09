@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
-import { Alert, Switch, Text, View } from 'react-native';
+import { Alert, Switch, View } from 'react-native';
+import { Text } from '@/components/text';
 
 import { AccountsCard } from '@/components/accounts-card';
 import { Segmented } from '@/components/form';

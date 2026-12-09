@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Text } from 'react-native';
+import { Text } from '@/components/text';
 
 import { Chips, Field, FormScreen, PrimaryButton } from '@/components/form';
 import { Card } from '@/components/screen';
