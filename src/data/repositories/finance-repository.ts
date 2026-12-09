@@ -105,6 +105,7 @@ export function createFinanceRepository(db: DB) {
           incomeId: tx.incomeId ?? null,
           goalId: tx.goalId ?? null,
           isRefund: tx.isRefund ?? false,
+          autoChargeKey: tx.autoChargeKey ?? null,
           updatedAt: now(),
         })
         .where(eq(s.transactions.id, id));
@@ -243,7 +244,7 @@ export function createFinanceRepository(db: DB) {
 
     async addFixedExpense(fe: Omit<FixedExpense, 'id'>): Promise<string> {
       const id = randomUUID();
-      await db.insert(s.fixedExpenses).values({ ...fe, id, cardId: fe.cardId ?? null, endDate: fe.endDate ?? null });
+      await db.insert(s.fixedExpenses).values({ ...fe, id, cardId: fe.cardId ?? null, endDate: fe.endDate ?? null, source: fe.source ?? 'expense' });
       return id;
     },
 
@@ -294,7 +295,7 @@ export function createFinanceRepository(db: DB) {
         for (const fe of payments) {
           const fixedExpenseId = randomUUID();
           t.insert(s.fixedExpenses)
-            .values({ ...fe, id: fixedExpenseId, cardId: fe.cardId ?? null, endDate: fe.endDate ?? null })
+            .values({ ...fe, id: fixedExpenseId, cardId: fe.cardId ?? null, endDate: fe.endDate ?? null, source: fe.source ?? 'payoff' })
             .run();
           installments.push({ date: fe.anchorDate, amountCents: fe.amountCents, fixedExpenseId });
         }

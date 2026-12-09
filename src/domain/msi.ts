@@ -51,6 +51,7 @@ export function msiPlanAsFixedExpense(plan: MsiPlan): FixedExpense {
     anchorDate: plan.firstDue,
     cardId: plan.cardId,
     endDate: list[list.length - 1].date,
+    source: 'msi',
   };
 }
 

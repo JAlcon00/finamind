@@ -1,6 +1,6 @@
 import { computeBudget, enabledBuckets, FREE_LABEL, fixedCarryIn, type BudgetResult } from './budget';
 import { addDays } from './dates';
-import { fixedExpenseSchedule } from './fixed-expenses';
+import { fixedExpenseSchedule, isOneTimePayment } from './fixed-expenses';
 import { incomeSchedule } from './income';
 import { cardCommitments } from './links';
 import { formatMXN, sum } from './money';
@@ -106,7 +106,7 @@ export function dueBeforeNextPay(state: FinanceState, window: DateRange, today: 
   const all = allFixedExpenses(state);
   const kindOf = (id: string): PaycheckDue['kind'] => {
     const fe = all.find((f) => f.id === id);
-    return fe?.cardId && fe.endDate !== fe.anchorDate ? 'card_charge' : 'fixed';
+    return fe?.cardId && !isOneTimePayment(fe) ? 'card_charge' : 'fixed';
   };
   const items: PaycheckDue[] = fixed.map((p) => ({ date: p.date, name: p.name, amountCents: p.amountCents, kind: kindOf(p.fixedExpenseId) }));
   for (const c of cardCommitments(state, window, today)) items.push({ date: c.dueDate, name: `Tarjeta ${c.name}`, amountCents: c.amountCents, kind: 'card' });

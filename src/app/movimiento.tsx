@@ -4,8 +4,23 @@ import { useState } from 'react';
 import { Alert, Switch, Text, View } from 'react-native';
 
 import { Chips, DateField, Field, FormScreen, LinkButton, MoneyField, PrimaryButton, Segmented, TextField, moneyText, moneyValue, type Option } from '@/components/form';
-import { cardPayAccount, formatMXN, incomeAccount, msiFirstDue, msiInstallments, todayISO, type FinanceState, type MsiPlan, type Transaction, type TxType } from '@/domain';
+import {
+  cardPayAccount,
+  chargeMatchText,
+  findChargeMatch,
+  formatMXN,
+  incomeAccount,
+  keepChargeLink,
+  msiFirstDue,
+  msiInstallments,
+  todayISO,
+  type FinanceState,
+  type MsiPlan,
+  type Transaction,
+  type TxType,
+} from '@/domain';
 import { announce } from '@/services/a11y';
+import { confirm } from '@/services/confirm';
 import { useFinance } from '@/state/finance-store';
 
 type Kind = Extract<TxType, 'expense' | 'income' | 'card_payment'>;
@@ -232,6 +247,25 @@ function payFromHint(state: FinanceState, cardId: string | undefined): string | 
 const FIELDS = { expense: ExpenseFields, income: IncomeFields, card_payment: CardPaymentFields };
 
 /**
+ * C: si el gasto con tarjeta parece un cargo que ya se cobra solo (gym, mensualidad), pregunta si es ese.
+ * Si sí, el movimiento lo registra (toma su categoría) y el cargo deja de sumarse solo: cuenta una vez.
+ * Un movimiento ya ligado conserva su vínculo mientras siga con la misma tarjeta.
+ */
+async function withChargeLink(state: FinanceState, tx: Omit<Transaction, 'id'>, editing: Transaction | undefined, isMsiPurchase: boolean): Promise<Omit<Transaction, 'id'>> {
+  const kept = keepChargeLink(state, tx, editing?.autoChargeKey);
+  if (kept || isMsiPurchase) return { ...tx, autoChargeKey: kept };
+  const match = findChargeMatch(state, tx, editing?.id);
+  if (!match) return { ...tx, autoChargeKey: undefined };
+  const same = await confirm({
+    title: `¿Es el cargo de ${match.name}?`,
+    message: `${chargeMatchText(match, state)} Si es ese, lo junto con este gasto para no contarlo dos veces.`,
+    confirmLabel: 'Sí, es ese',
+    cancelLabel: 'No, es otro',
+  });
+  return same ? { ...tx, autoChargeKey: match.key, categoryId: match.categoryId } : { ...tx, autoChargeKey: undefined };
+}
+
+/**
  * FM-09 / FM-10: capturar o editar un movimiento.
  * Gasto en 3 toques: "+", categoría y Guardar (con la cuenta por defecto).
  */
@@ -247,8 +281,8 @@ export default function MovementScreen() {
   const save = async () => {
     const cents = moneyValue(f.amount);
     if (!cents || !valid) return;
-    const tx = buildTx(f, cents);
     const plan = msiPlanFor(f, cents, state);
+    const tx = await withChargeLink(state, buildTx(f, cents), editing, !!plan);
     const hadPlan = !!editing && state.msiPlans.some((p) => p.transactionId === editing.id);
     await mutate(async (r) => {
       let txId = editing?.id;
@@ -288,6 +322,9 @@ export default function MovementScreen() {
       <Segmented options={KINDS} value={f.kind} onChange={(kind) => set({ kind, payWith: linkedPayWith(state, { ...f, kind }) })} />
       <MoneyField value={f.amount} onChange={(amount) => set({ amount })} large autoFocus={!editing} />
       <Fields f={f} set={set} state={state} />
+      {f.kind === 'expense' && editing?.autoChargeKey ? (
+        <Text className="text-sm text-ink2 dark:text-ink2-dark">Este gasto es un cargo que se cobra solo a tu tarjeta. Lo cuento una sola vez.</Text>
+      ) : null}
       <Field label="Fecha">
         <DateField value={f.date} onChange={(date) => set({ date })} />
       </Field>

@@ -75,6 +75,7 @@ export const toFixedExpense = (r: Row<typeof s.fixedExpenses>): FixedExpense => 
   anchorDate: r.anchorDate,
   cardId: opt(r.cardId),
   endDate: opt(r.endDate),
+  source: opt(r.source),
 });
 
 export const toGoal = (r: Row<typeof s.goals>): Goal => ({
@@ -99,6 +100,7 @@ export const toTransaction = (r: Row<typeof s.transactions>): Transaction => ({
   incomeId: opt(r.incomeId),
   goalId: opt(r.goalId),
   isRefund: r.isRefund,
+  autoChargeKey: opt(r.autoChargeKey),
 });
 
 export const toBucket = (r: Row<typeof s.buckets>): BucketConfig => ({

@@ -204,5 +204,6 @@ export function payoffAsFixedExpenses(plan: PayoffPlan, card: CreditCard, catego
     anchorDate: p.date,
     cardId: card.id,
     endDate: p.date,
+    source: 'payoff',
   }));
 }

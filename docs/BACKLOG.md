@@ -329,6 +329,14 @@ Formato Dado / Cuando / Entonces. Cada historia también cumple la Definición d
 - La pantalla "De tu pago" deja ver el pago anterior y el siguiente. El widget llega hasta arriba de Inicio también a quien ya lo tenía acomodado.
 - Usa el mismo cálculo que Tus apartados (computeBudget); no hay una segunda regla.
 
+**FM-39 Cada deuda se cuenta una sola vez** (RN-06; pedido del 9/12/2026)
+
+- Cada pago fijo guarda de dónde sale: gasto, compra a meses, plan para pagar todo o préstamo (`source`). Los datos viejos se deducen con la misma regla de antes y la migración 0008 los guarda.
+- Dado que mi tarjeta BBVA ya está registrada, cuando agrego un pago fijo "Pago BBVA" (o "tarjeta", "crédito", o un monto ±5% de su pago planeado o mínimo) pagado desde una cuenta, entonces la app pregunta "¿Esto ya lo tienes registrado?" y puedo no agregarlo.
+- Lo mismo si el pago fijo se parece (nombre o mensualidad ±5%) a una compra a meses vigente de esa tarjeta o a un préstamo.
+- Dado que el gym ($500) se cobra solo a mi tarjeta el día 5, cuando registro a mano un gasto con esa tarjeta de $490 a $525 entre el día 1 y el 10, entonces la app pregunta "¿Es el cargo de Gym?". Si digo que sí, el movimiento toma la categoría del gym, gasta Pagos fijos y el cargo automático deja de sumarse: el gym cuenta una vez en apartados, categorías, el mes y la tarjeta.
+- Un cargo ya registrado no se ofrece otra vez; al editar, el vínculo se conserva mientras siga con la misma tarjeta.
+
 ## 6. Definición de Listo (para empezar una historia)
 
 - Tiene RF y RN enlazados, criterios de aceptación y CC estimada.

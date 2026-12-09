@@ -1,5 +1,5 @@
 import { inRange } from './dates';
-import { dueDatesInRange, isOneTimePayment } from './fixed-expenses';
+import { dueDatesInRange, fixedSource } from './fixed-expenses';
 import { msiInstallments, msiTransactionIds } from './msi';
 import type { Category, DateRange, FinanceState, ISODate, MsiPlan, Transaction } from './types';
 
@@ -26,6 +26,10 @@ export interface BucketSpending {
  * Cuenta como gasto de Fijos en su fecha y forma parte del saldo de la tarjeta.
  */
 export interface AutoCharge {
+  /** Identifica este cargo en su fecha: `<gasto fijo o plan MSI>@<fecha>`. */
+  key: string;
+  /** Nombre del gasto fijo o de la compra a MSI. */
+  name: string;
   date: ISODate;
   cardId: string;
   categoryId: string;
@@ -34,20 +38,42 @@ export interface AutoCharge {
   installment: boolean;
 }
 
-type AutoSource = Pick<FinanceState, 'msiPlans' | 'fixedExpenses'>;
+type AutoSource = Pick<FinanceState, 'msiPlans' | 'fixedExpenses'> & { transactions?: Transaction[] };
 
-export function autoCharges(src: AutoSource, range: DateRange): AutoCharge[] {
+export const autoChargeKey = (sourceId: string, date: ISODate) => `${sourceId}@${date}`;
+
+/** Cargos automáticos que ya registraste a mano: cuentan por el movimiento, no solos. */
+export function registeredChargeKeys(txs: Transaction[] = []): Set<string> {
+  return new Set(txs.filter((t) => t.autoChargeKey && t.type === 'expense').map((t) => t.autoChargeKey as string));
+}
+
+/** Todos los cargos automáticos del rango, también los que ya registraste a mano. */
+export function scheduledAutoCharges(src: Pick<FinanceState, 'msiPlans' | 'fixedExpenses'>, range: DateRange): AutoCharge[] {
   const fromPlans = src.msiPlans.flatMap((p) =>
     msiInstallments(p)
       .filter((i) => inRange(i.date, range.start, range.end))
-      .map((i) => ({ date: i.date, cardId: p.cardId, categoryId: p.categoryId, amountCents: i.amountCents, installment: true })),
+      .map((i) => ({ key: autoChargeKey(p.id, i.date), name: p.name, date: i.date, cardId: p.cardId, categoryId: p.categoryId, amountCents: i.amountCents, installment: true })),
   );
-  // Los pagos únicos del plan "pagar todo" no son cargos: son pagos a la tarjeta.
-  const recurring = src.fixedExpenses.filter((fe) => fe.cardId && !isOneTimePayment(fe));
-  const fromFixed = recurring.flatMap((fe) =>
-    dueDatesInRange(fe, range).map((date) => ({ date, cardId: fe.cardId as string, categoryId: fe.categoryId, amountCents: fe.amountCents, installment: !!fe.endDate })),
+  // Los pagos del plan "pagar todo" y de un préstamo no son cargos: son pagos a una deuda.
+  const charged = src.fixedExpenses.filter((fe) => fe.cardId && (fixedSource(fe) === 'expense' || fixedSource(fe) === 'msi'));
+  const fromFixed = charged.flatMap((fe) =>
+    dueDatesInRange(fe, range).map((date) => ({
+      key: autoChargeKey(fe.id, date),
+      name: fe.name,
+      date,
+      cardId: fe.cardId as string,
+      categoryId: fe.categoryId,
+      amountCents: fe.amountCents,
+      installment: fixedSource(fe) === 'msi',
+    })),
   );
   return [...fromPlans, ...fromFixed];
+}
+
+/** Cargos automáticos que cuentan solos: los programados menos los que registraste a mano. */
+export function autoCharges(src: AutoSource, range: DateRange): AutoCharge[] {
+  const registered = registeredChargeKeys(src.transactions);
+  return scheduledAutoCharges(src, range).filter((c) => !registered.has(c.key));
 }
 
 const sumAuto = (list: AutoCharge[]) => list.reduce((a, c) => a + c.amountCents, 0);
@@ -83,6 +109,8 @@ export function bucketSpending(state: FinanceState, range: DateRange): BucketSpe
 export function bucketOfTx(t: Transaction, cats: Map<string, Category>): string | null {
   if (t.type === 'saving' || t.type === 'goal_withdrawal') return 'savings';
   if (t.type !== 'expense') return null;
+  // Un cargo automático registrado a mano sigue siendo pago fijo, como cuando se cobra solo.
+  if (t.autoChargeKey) return 'fixed';
   const c = cats.get(t.categoryId ?? '');
   if (c?.bucketKey) return c.bucketKey;
   return c?.kind === 'fixed' ? 'fixed' : 'free';
@@ -122,6 +150,7 @@ export interface PeriodTotals {
 
 /** Totales registrados en el periodo. El gasto incluye compras con tarjeta y los cargos automáticos que vencen. */
 export function periodTotals(txs: Transaction[], range: DateRange, auto: AutoSource = { msiPlans: [], fixedExpenses: [] }): PeriodTotals {
+  auto = { ...auto, transactions: auto.transactions ?? txs };
   const out: PeriodTotals = { incomeCents: 0, expenseCents: 0, savingCents: 0 };
   for (const t of countedTxs(txs, auto.msiPlans, range)) {
     if (t.type === 'income') out.incomeCents += t.amountCents;

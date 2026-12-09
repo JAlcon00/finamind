@@ -110,6 +110,8 @@ export const fixedExpenses = sqliteTable('fixed_expenses', {
   anchorDate: text('anchor_date').notNull(),
   cardId: text('card_id').references(() => cards.id),
   endDate: text('end_date'),
+  /** De dónde sale: gasto, MSI, plan "pagar todo" o préstamo. Nulo = datos viejos (se deduce). */
+  source: text('source', { enum: ['expense', 'msi', 'payoff', 'loan'] }),
   ...timestamps,
 });
 
@@ -139,6 +141,8 @@ export const transactions = sqliteTable(
     incomeId: text('income_id').references(() => incomes.id),
     goalId: text('goal_id').references(() => goals.id),
     isRefund: integer('is_refund', { mode: 'boolean' }).notNull().default(false),
+    /** Cargo automático que este gasto registra a mano (`<origen>@<fecha>`): ese cargo ya no cuenta solo. */
+    autoChargeKey: text('auto_charge_key'),
     ...timestamps,
   },
   (t) => [index('transactions_date_idx').on(t.date), index('transactions_card_idx').on(t.cardId)],
