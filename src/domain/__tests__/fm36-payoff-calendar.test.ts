@@ -42,7 +42,7 @@ describe('FM-36 tasa de interés', () => {
 
 describe('FM-36 "pagar todo" con intereses y un solo disponible', () => {
   it('cobra intereses sobre lo que queda y los suma al plan', () => {
-    const sim = simulatePayoff([{ cardId: 'oro', balanceCents: 2000000, annualRateBp: 7000, minPaymentCents: 100000, firstDue: '2026-12-10' }], 500000);
+    const sim = simulatePayoff([{ id: 'oro', balanceCents: 2000000, annualRateBp: 7000, minPaymentCents: 100000, firstDue: '2026-12-10' }], 500000);
     const s = sim.schedules[0];
     expect(s.installments[0]).toEqual({ date: '2026-12-10', amountCents: 500000, interestCents: 0 });
     // Segundo mes: $15,000 × 70% ÷ 12 × 1.16 = $1,015 de intereses.
@@ -53,14 +53,14 @@ describe('FM-36 "pagar todo" con intereses y un solo disponible', () => {
   });
 
   it('si lo que alcanza no cubre los intereses, el plan no es viable', () => {
-    const sim = simulatePayoff([{ cardId: 'oro', balanceCents: 10000000, annualRateBp: 9000, minPaymentCents: 0, firstDue: '2026-12-10' }], 50000);
+    const sim = simulatePayoff([{ id: 'oro', balanceCents: 10000000, annualRateBp: 9000, minPaymentCents: 0, firstDue: '2026-12-10' }], 50000);
     expect(sim.feasible).toBe(false);
   });
 
   it('dos tarjetas comparten el disponible: mínimos a las dos y lo demás a la de tasa más alta', () => {
     const s = base({ cards: [oro, azul] });
     const debts = payoffDebts(s, '2026-12-01');
-    expect(debts.map((d) => [d.cardId, d.balanceCents])).toEqual([
+    expect(debts.map((d) => [d.id, d.balanceCents])).toEqual([
       ['oro', 2000000],
       ['azul', 1000000],
     ]);
@@ -80,8 +80,8 @@ describe('FM-36 "pagar todo" con intereses y un solo disponible', () => {
   it('a igual tasa va primero la de menor saldo', () => {
     const sim = simulatePayoff(
       [
-        { cardId: 'a', balanceCents: 500000, annualRateBp: 5000, minPaymentCents: 0, firstDue: '2026-12-10' },
-        { cardId: 'b', balanceCents: 100000, annualRateBp: 5000, minPaymentCents: 0, firstDue: '2026-12-10' },
+        { id: 'a', balanceCents: 500000, annualRateBp: 5000, minPaymentCents: 0, firstDue: '2026-12-10' },
+        { id: 'b', balanceCents: 100000, annualRateBp: 5000, minPaymentCents: 0, firstDue: '2026-12-10' },
       ],
       200000,
     );
@@ -89,8 +89,8 @@ describe('FM-36 "pagar todo" con intereses y un solo disponible', () => {
     // Sin mínimo y sin dinero sobrante, la otra no recibe pago ese mes.
     const tight = simulatePayoff(
       [
-        { cardId: 'a', balanceCents: 500000, annualRateBp: 0, minPaymentCents: 0, firstDue: '2026-12-10' },
-        { cardId: 'b', balanceCents: 500000, annualRateBp: 1000, minPaymentCents: 0, firstDue: '2026-12-10' },
+        { id: 'a', balanceCents: 500000, annualRateBp: 0, minPaymentCents: 0, firstDue: '2026-12-10' },
+        { id: 'b', balanceCents: 500000, annualRateBp: 1000, minPaymentCents: 0, firstDue: '2026-12-10' },
       ],
       500000,
     );

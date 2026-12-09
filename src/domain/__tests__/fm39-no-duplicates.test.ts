@@ -4,7 +4,8 @@
  */
 import { computeBudget } from '../budget';
 import { cardStatus } from '../cards';
-import { chargeMatchText, debtLookalikes, findChargeMatch, keepChargeLink, lookalikeMessage, nearAmount, normalizeName } from '../duplicates';
+import { chargeMatchText, debtLookalikes, findChargeMatch, keepChargeLink, lookalikeMessage } from '../duplicates';
+import { nearAmount, normalizeName } from '../match';
 import { fixedSource, isDebtPayment, isOneTimePayment, msiAsFixedExpense } from '../fixed-expenses';
 import { msiPlanAsFixedExpense } from '../msi';
 import { payoffAsFixedExpenses } from '../payoff';

@@ -1,4 +1,6 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
+import { Text } from 'react-native';
 
 import { Chips, DateField, Field, FormScreen, MoneyField, PrimaryButton, TextField, moneyValue } from '@/components/form';
 import { fixedSource, formatMXN, todayISO, type FixedFrequency } from '@/domain';
@@ -74,6 +76,12 @@ export function FixedStep({ next }: StepProps) {
           </Field>
         ) : null}
         <PrimaryButton label="Agregar pago fijo" tone="plain" onPress={add} disabled={!cents || !name.trim()} />
+      </SubForm>
+      <SubForm title="¿Pagas un préstamo?">
+        <Text className="text-sm text-ink2 dark:text-ink2-dark">
+          Auto, personal, de tienda o de casa: regístralo como préstamo, no como pago fijo. Así sé cuánto debes y cuándo terminas, y su mensualidad se aparta sola.
+        </Text>
+        <PrimaryButton label={state.loans.length ? `Préstamos (${state.loans.length})` : 'Agregar préstamo'} tone="plain" onPress={() => router.push('/prestamos')} />
       </SubForm>
     </FormScreen>
   );

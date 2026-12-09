@@ -14,12 +14,13 @@ import type {
   FixedExpense,
   Goal,
   Income,
+  Loan,
   Transaction,
   Weekday,
 } from '@/domain';
 
 import type { DB } from '../db';
-import { toAccount, toBucket, toCard, toCategory, toFixedExpense, toGoal, toIncome, toMsiPlan, toPeriodClose, toPeriodSettings, toTransaction } from '../mappers';
+import { toAccount, toBucket, toCard, toCategory, toFixedExpense, toGoal, toIncome, toLoan, toMsiPlan, toPeriodClose, toPeriodSettings, toTransaction } from '../mappers';
 import * as s from '../schema';
 
 const now = () => new Date().toISOString();
@@ -55,7 +56,7 @@ export function createFinanceRepository(db: DB) {
     /** Carga todo lo que necesita el motor de cálculo. */
     async loadState(): Promise<FinanceState> {
       const [cfg] = await db.select().from(s.settings).where(eq(s.settings.id, 1));
-      const [cats, accs, incs, crds, fixed, gls, txs, bkts, msi, closes] = await Promise.all([
+      const [cats, accs, incs, crds, fixed, gls, txs, bkts, msi, closes, lns] = await Promise.all([
         db.select().from(s.categories).where(isNull(s.categories.deletedAt)).orderBy(s.categories.sortOrder),
         db.select().from(s.accounts).where(isNull(s.accounts.deletedAt)).orderBy(s.accounts.createdAt),
         db.select().from(s.incomes).where(isNull(s.incomes.deletedAt)),
@@ -66,6 +67,7 @@ export function createFinanceRepository(db: DB) {
         db.select().from(s.buckets),
         db.select().from(s.msiPlans).where(isNull(s.msiPlans.deletedAt)),
         db.select().from(s.periodCloses).where(isNull(s.periodCloses.deletedAt)),
+        db.select().from(s.loans).where(isNull(s.loans.deletedAt)).orderBy(s.loans.createdAt),
       ]);
       return {
         settings: cfg ? toPeriodSettings(cfg) : { period: 'monthly', weekStartsOn: 1 },
@@ -74,6 +76,7 @@ export function createFinanceRepository(db: DB) {
         incomes: incs.map(toIncome),
         cards: crds.map(toCard),
         msiPlans: msi.map(toMsiPlan),
+        loans: lns.map(toLoan),
         fixedExpenses: fixed.map(toFixedExpense),
         goals: gls.map(toGoal),
         transactions: txs.map(toTransaction),
@@ -255,6 +258,44 @@ export function createFinanceRepository(db: DB) {
 
     async deleteFixedExpense(id: string): Promise<void> {
       await db.update(s.fixedExpenses).set(softDelete()).where(eq(s.fixedExpenses.id, id));
+    },
+
+    // ---------- Préstamos (FM-40) ----------
+
+    /**
+     * Guarda un préstamo. Si `replacesFixedId` viene, ese pago fijo era la mensualidad capturada aparte:
+     * se quita en la misma transacción para que la mensualidad no se aparte dos veces.
+     */
+    async saveLoan(loan: Omit<Loan, 'id'> & { id?: string }, replacesFixedId?: string): Promise<string> {
+      const id = loan.id ?? randomUUID();
+      const row = {
+        name: loan.name,
+        kind: loan.kind,
+        balanceCents: loan.balanceCents,
+        balanceDate: loan.balanceDate,
+        paymentCents: loan.paymentCents,
+        annualRateBp: loan.annualRateBp ?? null,
+        nextPaymentDate: loan.nextPaymentDate,
+        categoryId: loan.categoryId,
+        payFromAccountId: loan.payFromAccountId ?? null,
+      };
+      db.transaction((t) => {
+        if (loan.id)
+          t.update(s.loans)
+            .set({ ...row, updatedAt: now() })
+            .where(eq(s.loans.id, id))
+            .run();
+        else
+          t.insert(s.loans)
+            .values({ ...row, id })
+            .run();
+        if (replacesFixedId) t.update(s.fixedExpenses).set(softDelete()).where(eq(s.fixedExpenses.id, replacesFixedId)).run();
+      });
+      return id;
+    },
+
+    async deleteLoan(id: string): Promise<void> {
+      await db.update(s.loans).set(softDelete()).where(eq(s.loans.id, id));
     },
 
     async addCard(card: Omit<CreditCard, 'id'>): Promise<string> {

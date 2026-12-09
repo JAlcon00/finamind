@@ -1,6 +1,7 @@
 import { cutoffOnOrAfter, paymentDueAfter } from './card-cycle';
 import { addMonths, dateOf, dayOf, ymOf } from './dates';
-import type { CreditCard, FixedExpense, ISODate, MsiPlan } from './types';
+import { loanAsFixedExpense } from './loans';
+import type { CreditCard, FixedExpense, ISODate, Loan, MsiPlan } from './types';
 
 /** RN-08: la primera mensualidad se paga en la fecha límite del corte que sigue a la compra. */
 export function msiFirstDue(card: Pick<CreditCard, 'cutoffDay' | 'paymentDay'>, purchaseDate: ISODate): ISODate {
@@ -55,7 +56,7 @@ export function msiPlanAsFixedExpense(plan: MsiPlan): FixedExpense {
   };
 }
 
-/** Gastos fijos capturados más los planes MSI vigentes. */
-export function allFixedExpenses(state: { fixedExpenses: FixedExpense[]; msiPlans: MsiPlan[] }): FixedExpense[] {
-  return [...state.fixedExpenses, ...state.msiPlans.map(msiPlanAsFixedExpense)];
+/** Gastos fijos capturados más los planes MSI y las mensualidades de préstamos (FM-40). */
+export function allFixedExpenses(state: { fixedExpenses: FixedExpense[]; msiPlans: MsiPlan[]; loans?: Loan[] }): FixedExpense[] {
+  return [...state.fixedExpenses, ...state.msiPlans.map(msiPlanAsFixedExpense), ...(state.loans ?? []).map(loanAsFixedExpense)];
 }

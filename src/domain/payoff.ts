@@ -1,15 +1,19 @@
 import { computeBudget } from './budget';
 import { cardStatus, cardStatusIn } from './cards';
 import { addMonths, dateOf, dayOf, ymOf } from './dates';
-import { fixedReserveForPeriod, isOneTimePayment } from './fixed-expenses';
+import { fixedReserveForPeriod, fixedSource, isOneTimePayment } from './fixed-expenses';
 import { goalProgress } from './goals';
 import { cardUnbudgetedDebt } from './links';
 import { periodIncome } from './income';
+import { loanPaysVat, loanStatus } from './loans';
 import { sum } from './money';
 import { allFixedExpenses } from './msi';
 import { PERIODS_PER_YEAR, periodOf, shiftPeriod } from './period';
+import { monthlyInterest } from './interest';
 import { bucketSpending } from './spending';
-import type { CreditCard, FinanceState, FixedExpense, ISODate } from './types';
+import type { CreditCard, FinanceState, FixedExpense, ISODate, Loan } from './types';
+
+export { INTEREST_VAT, monthlyInterest } from './interest';
 
 /**
  * Todo lo que se debe en la tarjeta: saldo por pagar + cargos desde el corte + MSI que aún no entran a un
@@ -43,7 +47,8 @@ export function averageVariableSpending(state: FinanceState, today: ISODate): nu
 export function payoffAvailablePerMonth(state: FinanceState, today: ISODate): number {
   const range = periodOf(today, state.settings);
   const income = periodIncome(state.incomes, state.transactions, range, state.settings).projected;
-  const recurring = allFixedExpenses(state).filter((fe) => !(fe.cardId && isOneTimePayment(fe)));
+  // FM-40: las mensualidades de préstamos no se restan: el plan las paga como pago mínimo de cada préstamo.
+  const recurring = allFixedExpenses(state).filter((fe) => !(fe.cardId && isOneTimePayment(fe)) && fixedSource(fe) !== 'loan');
   const fixed = fixedReserveForPeriod(recurring, range, state.settings);
   const goals = sum(state.goals.map((g) => goalProgress(state, g, today).suggestedPerPeriodCents ?? 0));
   const variable = averageVariableSpending(state, today) ?? computeBudget({ ...state, cards: [] }, range, today).free.allocatedCents;
@@ -51,18 +56,19 @@ export function payoffAvailablePerMonth(state: FinanceState, today: ISODate): nu
   return Math.floor((perPeriod * PERIODS_PER_YEAR[state.settings.period]) / 12);
 }
 
-/** IVA que se cobra sobre los intereses de tarjeta en México. */
-export const INTEREST_VAT = 0.16;
 /** Tope de meses que se simulan: si no se liquida antes, el plan no es viable. */
 export const MAX_PAYOFF_MONTHS = 360;
 
 export interface PayoffDebt {
-  cardId: string;
+  /** Id de la tarjeta, o `loan:<id>` para un préstamo. */
+  id: string;
   balanceCents: number;
   /** Tasa anual sin IVA en puntos base; 0 si se desconoce. */
   annualRateBp: number;
   minPaymentCents: number;
   firstDue: ISODate;
+  /** Los intereses pagan IVA (todo menos crédito hipotecario). Sin valor = sí. */
+  vat?: boolean;
 }
 
 export interface PayoffInstallment {
@@ -73,14 +79,10 @@ export interface PayoffInstallment {
 }
 
 export interface PayoffSchedule {
-  cardId: string;
+  /** El mismo `id` de la deuda. */
+  id: string;
   installments: PayoffInstallment[];
   interestCents: number;
-}
-
-/** Interés mensual con IVA: saldo × tasa anual ÷ 12 × 1.16. */
-export function monthlyInterest(balanceCents: number, annualRateBp: number): number {
-  return Math.round(((balanceCents * annualRateBp) / 10000 / 12) * (1 + INTEREST_VAT));
 }
 
 function dueOn(firstDue: ISODate, n: number): ISODate {
@@ -102,37 +104,37 @@ export interface PayoffSimulation {
 }
 
 /**
- * FM-36: plan para todas las tarjetas con un solo disponible al mes. Cada mes se cobran intereses
+ * FM-36 / FM-40: plan para todas las deudas (tarjetas y préstamos) con un solo disponible al mes. Cada mes se cobran intereses
  * (con IVA) sobre el saldo que quedó, se paga el mínimo de cada tarjeta y lo que sobra va a la de
  * tasa más alta (método avalancha). El primer pago es en la fecha límite de cada tarjeta.
  */
 export function simulatePayoff(debts: PayoffDebt[], availableMonthlyCents: number): PayoffSimulation {
-  const balances = new Map(debts.map((d) => [d.cardId, Math.max(0, d.balanceCents)]));
-  const schedules = new Map(debts.map((d): [string, PayoffSchedule] => [d.cardId, { cardId: d.cardId, installments: [], interestCents: 0 }]));
-  const bal = (d: PayoffDebt) => balances.get(d.cardId) as number;
-  const sched = (d: PayoffDebt) => schedules.get(d.cardId) as PayoffSchedule;
+  const balances = new Map(debts.map((d) => [d.id, Math.max(0, d.balanceCents)]));
+  const schedules = new Map(debts.map((d): [string, PayoffSchedule] => [d.id, { id: d.id, installments: [], interestCents: 0 }]));
+  const bal = (d: PayoffDebt) => balances.get(d.id) as number;
+  const sched = (d: PayoffDebt) => schedules.get(d.id) as PayoffSchedule;
   let shortCents = 0;
   for (let n = 0; n < MAX_PAYOFF_MONTHS; n++) {
     const open = debts.filter((d) => bal(d) > 0);
     if (!open.length) return { schedules: [...schedules.values()], feasible: true, shortCents };
-    const interest = new Map(open.map((d) => [d.cardId, n === 0 ? 0 : monthlyInterest(bal(d), d.annualRateBp)]));
-    for (const d of open) balances.set(d.cardId, bal(d) + (interest.get(d.cardId) as number));
-    const pay = new Map(open.map((d) => [d.cardId, Math.min(d.minPaymentCents, bal(d))]));
+    const interest = new Map(open.map((d) => [d.id, n === 0 ? 0 : monthlyInterest(bal(d), d.annualRateBp, d.vat ?? true)]));
+    for (const d of open) balances.set(d.id, bal(d) + (interest.get(d.id) as number));
+    const pay = new Map(open.map((d) => [d.id, Math.min(d.minPaymentCents, bal(d))]));
     const mins = sum([...pay.values()]);
     shortCents = Math.max(shortCents, mins - availableMonthlyCents);
     let left = Math.max(0, availableMonthlyCents - mins);
     for (const d of [...open].sort(byAvalanche)) {
-      const extra = Math.min(left, bal(d) - (pay.get(d.cardId) as number));
-      pay.set(d.cardId, (pay.get(d.cardId) as number) + extra);
+      const extra = Math.min(left, bal(d) - (pay.get(d.id) as number));
+      pay.set(d.id, (pay.get(d.id) as number) + extra);
       left -= extra;
     }
     const paid = sum([...pay.values()]);
     if (paid <= sum([...interest.values()])) break;
     for (const d of open) {
-      const amount = pay.get(d.cardId) as number;
-      balances.set(d.cardId, bal(d) - amount);
-      sched(d).interestCents += interest.get(d.cardId) as number;
-      if (amount > 0) sched(d).installments.push({ date: dueOn(d.firstDue, n), amountCents: amount, interestCents: interest.get(d.cardId) as number });
+      const amount = pay.get(d.id) as number;
+      balances.set(d.id, bal(d) - amount);
+      sched(d).interestCents += interest.get(d.id) as number;
+      if (amount > 0) sched(d).installments.push({ date: dueOn(d.firstDue, n), amountCents: amount, interestCents: interest.get(d.id) as number });
     }
   }
   return { schedules: [...schedules.values()], feasible: false, shortCents };
@@ -159,17 +161,35 @@ function firstDueFor(card: CreditCard, state: FinanceState, today: ISODate): ISO
   return s.paymentDue >= today ? s.paymentDue : cardStatus(card, [], s.nextCutoff).paymentDue;
 }
 
-/** Deudas de todas las tarjetas que se planean juntas. */
+/** Deudas que se planean juntas: lo que no salió del presupuesto en cada tarjeta y lo que debes de cada préstamo. */
 export function payoffDebts(state: FinanceState, today: ISODate): PayoffDebt[] {
-  return state.cards
-    .map((c) => ({
-      cardId: c.id,
-      balanceCents: cardUnbudgetedDebt(c, state, today),
-      annualRateBp: c.annualRateBp ?? 0,
-      minPaymentCents: c.minPaymentCents ?? 0,
-      firstDue: firstDueFor(c, state, today),
-    }))
-    .filter((d) => d.balanceCents > 0);
+  const cards = state.cards.map((c) => ({
+    id: c.id,
+    balanceCents: cardUnbudgetedDebt(c, state, today),
+    annualRateBp: c.annualRateBp ?? 0,
+    minPaymentCents: c.minPaymentCents ?? 0,
+    firstDue: firstDueFor(c, state, today),
+  }));
+  const loans = state.loans.map((l) => {
+    const s = loanStatus(l, today);
+    return {
+      id: loanDebtId(l.id),
+      balanceCents: s.balanceCents,
+      annualRateBp: l.annualRateBp ?? 0,
+      minPaymentCents: l.paymentCents,
+      firstDue: s.next?.date ?? today,
+      vat: loanPaysVat(l),
+    };
+  });
+  return [...cards, ...loans].filter((d) => d.balanceCents > 0);
+}
+
+/** Id de un préstamo dentro del plan para pagar todo. */
+export const loanDebtId = (loanId: string) => `loan:${loanId}`;
+
+/** Nombre de una deuda del plan: la tarjeta o el préstamo. */
+function debtNames(state: FinanceState): Map<string, string> {
+  return new Map([...state.cards.map((c): [string, string] => [c.id, c.name]), ...state.loans.map((l): [string, string] => [loanDebtId(l.id), l.name])]);
 }
 
 /**
@@ -181,16 +201,49 @@ export function payoffPlanForCard(card: CreditCard, state: FinanceState, today: 
   const debts = payoffDebts(state, today);
   const available = payoffAvailablePerMonth(state, today);
   const sim = simulatePayoff(debts, available);
-  const mine = sim.schedules.find((x) => x.cardId === card.id) ?? { installments: [], interestCents: 0 };
+  const mine = sim.schedules.find((x) => x.id === card.id) ?? { installments: [], interestCents: 0 };
   return {
-    debtCents: debts.find((d) => d.cardId === card.id)?.balanceCents ?? 0,
+    debtCents: debts.find((d) => d.id === card.id)?.balanceCents ?? 0,
     availableMonthlyCents: available,
     installments: mine.installments,
     interestCents: mine.interestCents,
     feasible: sim.feasible,
     missingRate: !card.annualRateBp,
-    sharedWith: state.cards.filter((c) => c.id !== card.id && debts.some((d) => d.cardId === c.id)).map((c) => c.name),
+    sharedWith: debts.filter((d) => d.id !== card.id).map((d) => debtNames(state).get(d.id) as string),
     shortCents: sim.shortCents,
+  };
+}
+
+export interface LoanPayoffAdvice {
+  /** El plan para todas tus deudas cabe en lo que te alcanza. */
+  feasible: boolean;
+  /** Pagos del préstamo según el plan (mensualidad + lo que le toque de lo que sobra). */
+  installments: PayoffInstallment[];
+  interestCents: number;
+  /** Lo que te ahorras de intereses contra pagar solo la mensualidad. */
+  savedInterestCents: number;
+  /** Mensualidades menos que con solo la mensualidad. */
+  monthsSaved: number;
+  /** Lo que el plan propone pagar de más en la primera mensualidad (abono a capital). */
+  extraFirstCents: number;
+}
+
+/**
+ * FM-40: qué pasa con un préstamo si lo que te alcanza al mes se reparte entre todas tus deudas
+ * (primero la que cobra más interés). Se compara contra pagar solo la mensualidad.
+ */
+export function payoffAdviceForLoan(loan: Loan, state: FinanceState, today: ISODate): LoanPayoffAdvice {
+  const sim = simulatePayoff(payoffDebts(state, today), payoffAvailablePerMonth(state, today));
+  const mine = sim.schedules.find((x) => x.id === loanDebtId(loan.id)) ?? { installments: [], interestCents: 0 };
+  const base = loanStatus(loan, today);
+  const planned = sim.feasible && base.ends && mine.installments.length > 0;
+  return {
+    feasible: sim.feasible,
+    installments: mine.installments,
+    interestCents: mine.interestCents,
+    savedInterestCents: planned ? Math.max(0, base.interestLeftCents - mine.interestCents) : 0,
+    monthsSaved: planned ? Math.max(0, base.paymentsLeft - mine.installments.length) : 0,
+    extraFirstCents: planned ? Math.max(0, mine.installments[0].amountCents - loan.paymentCents) : 0,
   };
 }
 

@@ -115,6 +115,26 @@ export const fixedExpenses = sqliteTable('fixed_expenses', {
   ...timestamps,
 });
 
+/** FM-40: préstamos con mensualidad fija. Su mensualidad se aparta sola en Pagos fijos. */
+export const loans = sqliteTable('loans', {
+  id: text('id').primaryKey(),
+  name: text('name').notNull(),
+  kind: text('kind', { enum: ['personal', 'auto', 'mortgage', 'store', 'other'] })
+    .notNull()
+    .default('personal'),
+  balanceCents: integer('balance_cents').notNull(),
+  balanceDate: text('balance_date').notNull(),
+  paymentCents: integer('payment_cents').notNull(),
+  /** Tasa de interés anual sin IVA en puntos base. */
+  annualRateBp: integer('annual_rate_bp'),
+  nextPaymentDate: text('next_payment_date').notNull(),
+  categoryId: text('category_id')
+    .notNull()
+    .references(() => categories.id),
+  payFromAccountId: text('pay_from_account_id').references(() => accounts.id),
+  ...timestamps,
+});
+
 export const goals = sqliteTable('goals', {
   id: text('id').primaryKey(),
   name: text('name').notNull(),

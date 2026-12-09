@@ -16,7 +16,11 @@ export const BACKUP_TABLES = [
   'msiPlans',
   'periodCloses',
   'payoffPlans',
+  'loans',
 ] as const;
+
+/** Tablas nuevas que un respaldo viejo no trae: se importan vacías. */
+const OPTIONAL_TABLES: readonly BackupTable[] = ['loans'];
 
 export type BackupTable = (typeof BACKUP_TABLES)[number];
 export type BackupRow = Record<string, unknown>;
@@ -44,6 +48,7 @@ function badRow(row: unknown): boolean {
 
 function checkData(data: unknown): string | null {
   if (!isObject(data)) return 'El archivo no trae datos.';
+  for (const t of OPTIONAL_TABLES) if (data[t] === undefined) data[t] = [];
   for (const t of BACKUP_TABLES) {
     const rows = data[t];
     if (!Array.isArray(rows)) return `Falta la tabla "${t}".`;

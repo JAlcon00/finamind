@@ -8,24 +8,10 @@ import { addDays, daysBetween, shortDate } from './dates';
 import { fixedSource } from './fixed-expenses';
 import { cardPlannedPayment } from './links';
 import { formatMXN } from './money';
+import { nearAmount, normalizeName } from './match';
 import { allFixedExpenses, msiTransactionIds } from './msi';
 import { registeredChargeKeys, scheduledAutoCharges, type AutoCharge } from './spending';
 import type { FinanceState, ISODate, Transaction } from './types';
-
-/** Minúsculas, sin acentos ni signos: "Pago BBVA (1/6)" → "pago bbva 1 6". */
-export function normalizeName(s: string): string {
-  return s
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, ' ')
-    .trim();
-}
-
-/** Montos parecidos: a lo más 5% de diferencia (o $1 en montos chicos). */
-export function nearAmount(a: number, b: number): boolean {
-  return b > 0 && Math.abs(a - b) <= Math.max(100, Math.round(b * 0.05));
-}
 
 /** Palabras con las que la gente nombra el pago de una tarjeta. */
 const CARD_WORDS = /\b(tarjeta|tdc|tc|pago minimo|credito)\b/;

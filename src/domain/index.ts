@@ -30,3 +30,5 @@ export * from './widgets';
 export * from './statement';
 export * from './paycheck';
 export * from './duplicates';
+export * from './loans';
+export * from './match';

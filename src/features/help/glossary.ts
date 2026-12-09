@@ -78,6 +78,15 @@ export const GLOSSARY: GlossaryEntry[] = [
     meaning: 'Pagas una compra en partes iguales y no te cobran extra, siempre que pagues cada mes a tiempo.',
   },
   {
+    term: 'Préstamo',
+    meaning: 'Dinero que te prestaron (para un auto, una casa, en una tienda o de un banco) y que pagas en mensualidades. Su mensualidad se aparta sola en tus pagos fijos.',
+    example: 'Si debes $30,000 y pagas $3,000 al mes, terminas en unos 10 meses más lo que sumen los intereses.',
+  },
+  {
+    term: 'Abonar de más',
+    meaning: 'Pagarle a un préstamo más que la mensualidad. Lo extra baja lo que debes, así terminas antes y pagas menos intereses.',
+  },
+  {
     term: 'Dinero extra',
     meaning: 'Lo que no llega siempre: aguinaldo, utilidades, bonos, una venta. Lo anotas cuando llega.',
   },

@@ -337,6 +337,15 @@ Formato Dado / Cuando / Entonces. Cada historia también cumple la Definición d
 - Dado que el gym ($500) se cobra solo a mi tarjeta el día 5, cuando registro a mano un gasto con esa tarjeta de $490 a $525 entre el día 1 y el 10, entonces la app pregunta "¿Es el cargo de Gym?". Si digo que sí, el movimiento toma la categoría del gym, gasta Pagos fijos y el cargo automático deja de sumarse: el gym cuenta una vez en apartados, categorías, el mes y la tarjeta.
 - Un cargo ya registrado no se ofrece otra vez; al editar, el vínculo se conserva mientras siga con la misma tarjeta.
 
+**FM-40 Préstamos como deuda** (RN-06, RN-09; pedido del 9/12/2026)
+
+- En Ajustes › Préstamos (y desde el paso de pagos fijos del onboarding) registro un préstamo: nombre, tipo (personal, auto, casa, tienda, otro), cuánto debo hoy, mensualidad, próximo pago, tasa anual opcional y cuenta de pago.
+- Dado que debo $10,000 y pago $3,000 al mes sin tasa, entonces la app dice que termino en 4 pagos (el último de $1,000). Con tasa, suma intereses con IVA (la hipoteca sin IVA) y dice cuánto me falta de intereses; si la mensualidad no cubre los intereses, me avisa que la deuda no baja.
+- La mensualidad entra sola a Pagos fijos, al calendario, a "De tu pago" y a "Lo que entró y salió" hasta el último pago, como gasto fijo de origen préstamo (no se guarda un pago fijo aparte).
+- Si al agregarlo ya tengo un pago fijo con nombre parecido o el mismo monto (±5%), me pregunta si es su mensualidad y lo quita. Los pagos fijos que por nombre parecen préstamo (Coppel, crédito, mensualidad…) se pueden cambiar a préstamo.
+- "Pagar todo lo que debo" planea tarjetas y préstamos juntos: la mensualidad es el mínimo y lo que sobra va primero a la deuda que cobra más interés. En cada préstamo se ve cuánto abonar de más y cuántos meses e intereses me ahorro.
+- Un respaldo de antes de los préstamos se sigue importando.
+
 ## 6. Definición de Listo (para empezar una historia)
 
 - Tiene RF y RN enlazados, criterios de aceptación y CC estimada.

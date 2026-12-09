@@ -5,7 +5,7 @@ import { MONTHLY, WEEKLY, inc, stateWith } from './helpers';
 const card: CreditCard = { id: 'c', name: 'TDC', cutoffDay: 20, paymentDay: 10, creditLimitCents: 5000000, statementBalanceCents: 720000, minPaymentCents: 100000 };
 
 describe('FM-15 pagar todo lo que debo (RN-09)', () => {
-  const debt = (p: Partial<PayoffDebt> = {}): PayoffDebt => ({ cardId: 'c', balanceCents: 720000, annualRateBp: 0, minPaymentCents: 100000, firstDue: '2026-12-10', ...p });
+  const debt = (p: Partial<PayoffDebt> = {}): PayoffDebt => ({ id: 'c', balanceCents: 720000, annualRateBp: 0, minPaymentCents: 100000, firstDue: '2026-12-10', ...p });
   it('deuda de $7,200 con $9,000 disponibles: un solo pago', () => {
     const p = simulatePayoff([debt()], 900000);
     expect(p.schedules[0].installments).toEqual([{ date: '2026-12-10', amountCents: 720000, interestCents: 0 }]);

@@ -62,7 +62,9 @@ export default function PayoffScreen() {
       ) : null}
       {plan.shortCents > 0 ? (
         <Card>
-          <Text className="text-base text-warning dark:text-warning-dark">Te faltan {formatMXN(plan.shortCents)} al mes para cubrir los pagos mínimos de tus tarjetas.</Text>
+          <Text className="text-base text-warning dark:text-warning-dark">
+            Te faltan {formatMXN(plan.shortCents)} al mes para cubrir los pagos mínimos de tus tarjetas y préstamos.
+          </Text>
         </Card>
       ) : null}
       {plan.feasible && plan.installments.length ? (
