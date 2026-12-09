@@ -29,7 +29,7 @@ function MsiForm({ cardId }: { cardId: string }) {
   };
 
   return (
-    <SubForm title={`¿Tienes compras a meses en ${card?.name ?? 'la tarjeta'}?`}>
+    <SubForm title={`¿Tienes compras a meses en ${card?.name ?? 'la tarjeta'}?`} help="msi">
       <Field label="Qué compraste">
         <TextField value={name} onChangeText={setName} placeholder="Qué compraste" label="Qué compraste" />
       </Field>
@@ -50,7 +50,7 @@ export function CardsStep({ next }: StepProps) {
   const msi = fixedExpenses.filter((f) => f.cardId && fixedSource(f) === 'msi');
   return (
     <FormScreen footer={<PrimaryButton label={cards.length ? 'Continuar' : 'No tengo tarjetas'} onPress={next} />}>
-      <StepIntro title="Tarjetas de crédito" detail="Opcional. Con el día en que cierra y el último día para pagar, te aviso cuándo y cuánto pagar para no pagar intereses." />
+      <StepIntro title="Tarjetas de crédito" help="tarjetaCredito" detail="Opcional. Con el día en que cierra y el último día para pagar, te aviso cuándo y cuánto pagar para no pagar intereses." />
       <AddedList
         items={[
           ...cards.map((c) => ({

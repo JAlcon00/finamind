@@ -24,7 +24,7 @@ export function AccountsCard({ state, onPressAccount, limit }: { state: FinanceS
   if (!rows.length) return null;
   return (
     <Card>
-      <CardTitle>Cuentas</CardTitle>
+      <CardTitle help="saldo">Cuentas</CardTitle>
       <View>
         {rows.map(({ account, balanceCents }, i) => {
           const t = TYPE_ICON[account.type];

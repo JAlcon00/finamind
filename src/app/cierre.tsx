@@ -1,9 +1,11 @@
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { useState } from 'react';
+import { View } from 'react-native';
 import { Text } from '@/components/text';
 
 import { Chips, Field, FormScreen, PrimaryButton } from '@/components/form';
+import { HelpButton } from '@/components/help-button';
 import { Card } from '@/components/screen';
 import { closeToSavingsTx, formatDate, formatMXN, pendingPeriodClose, todayISO } from '@/domain';
 import { useFinance } from '@/state/finance-store';
@@ -40,9 +42,12 @@ export default function PeriodCloseScreen() {
         </>
       }>
       <Card className="gap-2">
-        <Text className="text-base text-ink2 dark:text-ink2-dark">
-          Del {formatDate(pending.range.start)} al {formatDate(pending.range.end)} te sobraron
-        </Text>
+        <View className="flex-row items-start gap-2">
+          <Text className="flex-1 text-base text-ink2 dark:text-ink2-dark">
+            Del {formatDate(pending.range.start)} al {formatDate(pending.range.end)} te sobraron
+          </Text>
+          <HelpButton topic="teSobro" />
+        </View>
         <Text className="text-4xl font-bold text-positive dark:text-positive-dark">{formatMXN(pending.leftoverCents)}</Text>
         <Text className="text-base text-ink2 dark:text-ink2-dark">que no gastaste. ¿Lo guardo en Ahorro o lo sumo a lo que puedes gastar ahora?</Text>
       </Card>

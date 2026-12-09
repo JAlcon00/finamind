@@ -50,27 +50,28 @@ export function CardForm({ onSaved }: { onSaved?: () => void }) {
   };
 
   return (
-    <SubForm title="Agregar tarjeta de crédito">
+    <SubForm title="Agregar tarjeta de crédito" help="cat">
       <CardLookFields previewId="nueva-tarjeta" kind="credit" value={look} onChange={setLook} />
-      <Field label="¿Cuánto te presta la tarjeta?" hint="Tu límite de crédito: lo máximo que puedes gastar con ella.">
+      <Field label="¿Cuánto te presta la tarjeta?" help="limite" hint="Tu límite de crédito: lo máximo que puedes gastar con ella.">
         <MoneyField value={limit} onChange={setLimit} accessibilityLabel="Límite de crédito" />
       </Field>
-      <Field label="¿Cuánto debes hoy?" hint="Viene en tu último estado de cuenta (el resumen que te manda el banco cada mes) como «pago para no generar intereses».">
+      <Field label="¿Cuánto debes hoy?" help="estadoCuenta" hint="Viene en tu último estado de cuenta (el resumen que te manda el banco cada mes) como «pago para no generar intereses».">
         <MoneyField value={balance} onChange={setBalance} accessibilityLabel="Cuánto debes" />
       </Field>
-      <Field label="Pago mínimo" hint="Opcional. Lo menos que puedes pagar para que no te multen. Ojo: lo que no pagues te cobra intereses.">
+      <Field label="Pago mínimo" help="pagoMinimo" hint="Opcional. Lo menos que puedes pagar para que no te multen. Ojo: lo que no pagues te cobra intereses.">
         <MoneyField value={minPayment} onChange={setMinPayment} accessibilityLabel="Pago mínimo" />
       </Field>
       <Field
         label="¿Cuánto interés te cobra al año?"
+        help="tasa"
         hint="Opcional. Búscalo en tu estado de cuenta como «tasa de interés anual» (p. ej. 65.5). Con él te digo cuánto te cuesta deber.">
         <TextField label="Tasa de interés anual en porcentaje" value={rate} onChangeText={setRate} keyboardType="decimal-pad" placeholder="%" />
       </Field>
       <View className="flex-row justify-between">
-        <Field label="Día de corte">
+        <Field label="Día de corte" help="corte">
           <Stepper value={cutoffDay} onChange={setCutoffDay} min={1} max={31} label="Día de corte" />
         </Field>
-        <Field label="Último día para pagar">
+        <Field label="Último día para pagar" help="ultimoDia">
           <Stepper value={paymentDay} onChange={setPaymentDay} min={1} max={31} label="Último día para pagar" />
         </Field>
       </View>

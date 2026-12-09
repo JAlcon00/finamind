@@ -67,7 +67,7 @@ export function FixedBucketFields({
           />
         </Field>
       ) : (
-        <Field label="¿Qué parte de lo que ganas?" hint={incomeCents > 0 ? `Son ${formatMXN(target)} por ${word}.` : undefined}>
+        <Field label="¿Qué parte de lo que ganas?" help="apartados" hint={incomeCents > 0 ? `Son ${formatMXN(target)} por ${word}.` : undefined}>
           <Stepper value={bucket.pct} onChange={(p) => onChange(withBucketPct(bucket, p))} min={0} max={100} step={5} suffix="%" label="Porcentaje para pagos fijos" />
         </Field>
       )}

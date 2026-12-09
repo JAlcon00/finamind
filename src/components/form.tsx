@@ -6,11 +6,13 @@ import { Text, TextInput } from '@/components/text';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 
 import { formatCentsInput, formatDate, parseISO, parseMXN, toISO, typeCents, type ISODate } from '@/domain';
+import type { HelpTopic } from '@/features/help/glossary';
 import { haptic } from '@/services/haptics';
 import { type IconName } from '@/theme/icons';
 import { spring } from '@/theme/motion';
 import { usePalette } from '@/theme/use-theme-sync';
 
+import { HelpButton } from './help-button';
 import { Icon } from './icon';
 import { PressableScale } from './pressable-scale';
 import { ScrollLockProvider } from './scroll-lock';
@@ -35,10 +37,14 @@ export function FormScreen({ children, footer }: { children: ReactNode; footer?:
   );
 }
 
-export function Field({ label, children, hint }: { label: string; children: ReactNode; hint?: string }) {
+/** Campo con etiqueta. `help` agrega un "?" junto a la etiqueta (src/features/help/glossary.ts). */
+export function Field({ label, children, hint, help }: { label: string; children: ReactNode; hint?: string; help?: HelpTopic }) {
   return (
     <View className="gap-1">
-      <Text className="text-xs font-semibold uppercase tracking-wide text-ink2 dark:text-ink2-dark">{label}</Text>
+      <View className="flex-row items-center gap-1.5">
+        <Text className="flex-shrink text-xs font-semibold uppercase tracking-wide text-ink2 dark:text-ink2-dark">{label}</Text>
+        {help ? <HelpButton topic={help} size={14} /> : null}
+      </View>
       {children}
       {hint ? <Text className="text-xs text-ink2 dark:text-ink2-dark">{hint}</Text> : null}
     </View>

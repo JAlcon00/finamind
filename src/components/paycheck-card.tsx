@@ -39,7 +39,7 @@ export function PaycheckCard({ plan }: { plan: PaycheckPlan }) {
   return (
     <Card className="gap-3">
       <View>
-        <CardTitle>{`Tu pago del ${shortDate(payday.date)} · ${payday.names.join(' + ')}`}</CardTitle>
+        <CardTitle help="deTuPago">{`Tu pago del ${shortDate(payday.date)} · ${payday.names.join(' + ')}`}</CardTitle>
         <Text className="-mt-2 text-[28px] font-bold text-ink tabular-nums dark:text-ink-dark">{formatMXN(payday.amountCents)}</Text>
         <Text className="text-sm text-ink2 dark:text-ink2-dark">Apártalo así:</Text>
       </View>

@@ -4,7 +4,10 @@ import { Text } from '@/components/text';
 import Animated, { useAnimatedRef, useScrollOffset, useSharedValue } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import type { HelpTopic } from '@/features/help/glossary';
 import { enterCard, layoutSpring } from '@/theme/motion';
+
+import { HelpButton } from './help-button';
 
 import { ScrollHostContext, ScrollLockProvider, type ScrollHost } from './scroll-lock';
 
@@ -83,11 +86,19 @@ export function Reveal({ index = 0, children }: { index?: number; children: Reac
   );
 }
 
-export function CardTitle({ children }: { children: ReactNode }) {
-  return (
-    <Text accessibilityRole="header" className="mb-3 text-[13px] font-semibold text-ink2 dark:text-ink2-dark">
+/** Título de tarjeta. `help` agrega un "?" que explica la sección (src/features/help/glossary.ts). */
+export function CardTitle({ children, help }: { children: ReactNode; help?: HelpTopic }) {
+  const title = (
+    <Text accessibilityRole="header" className={`${help ? 'flex-shrink' : 'mb-3'} text-[13px] font-semibold text-ink2 dark:text-ink2-dark`}>
       {children}
     </Text>
+  );
+  if (!help) return title;
+  return (
+    <View className="mb-3 flex-row items-center gap-1.5">
+      {title}
+      <HelpButton topic={help} size={15} />
+    </View>
   );
 }
 

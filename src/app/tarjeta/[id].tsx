@@ -72,7 +72,7 @@ export default function CardScreen() {
 
       {plans.length ? (
         <Card>
-          <CardTitle>Compras a meses sin intereses</CardTitle>
+          <CardTitle help="msi">Compras a meses sin intereses</CardTitle>
           <View className="gap-2">
             {plans.map(({ p, r }) => (
               <View key={p.id}>
@@ -123,7 +123,7 @@ function StatementFields({ card, lastCutoff, statementCents }: { card: CreditCar
         hint="Cámbialo cuando te llegue tu estado de cuenta (el resumen mensual del banco). Mientras, yo sumo tus compras y resto tus pagos sin contar nada dos veces.">
         <MoneyField value={balance} onChange={setBalance} accessibilityLabel="Cuánto debías al cierre" />
       </Field>
-      <Field label="Pago mínimo" hint="Opcional. Lo menos que puedes pagar para que no te multen; lo demás te cobra intereses.">
+      <Field label="Pago mínimo" help="pagoMinimo" hint="Opcional. Lo menos que puedes pagar para que no te multen; lo demás te cobra intereses.">
         <MoneyField value={minPayment} onChange={setMinPayment} accessibilityLabel="Pago mínimo" />
       </Field>
       <Field

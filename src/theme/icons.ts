@@ -41,6 +41,9 @@ export const ICONS = {
   faceid: 'face',
   tray: 'inbox',
   'tray.2.fill': 'inventory_2',
+  'questionmark.circle': 'help',
+  'lightbulb.fill': 'lightbulb',
+  'info.circle.fill': 'info',
 
   // Dinero y movimientos
   'dollarsign.circle.fill': 'paid',

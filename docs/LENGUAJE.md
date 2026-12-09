@@ -13,6 +13,9 @@ tiene que entenderlo alguien que nunca ha leído un estado de cuenta con calma.
 6. **Una palabra del banco solo si la persona la va a ver en su estado de cuenta** (día de corte, pago mínimo, tasa de interés). Entonces se queda, pero con su explicación al lado y en "¿Qué significa?".
 7. **Tú, no usted.** La app habla en primera persona ("te aviso", "lo conté una vez").
 8. Toda palabra de dinero nueva va en `src/features/help/glossary.ts` (pantalla Ajustes › ¿Qué significa?).
+9. **Explica con un «?».** Junto a cada palabra del banco o cada número que pueda confundir, pon un `<HelpButton topic="…" />`
+   (o `help="…"` en `CardTitle`, `Field`, `StepIntro` y `SubForm`). El texto sale del glosario: qué es, **por qué importa**
+   (por qué la app lo hace así) y un **consejo**. No escribas la explicación dos veces.
 
 ## Diccionario
 

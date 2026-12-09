@@ -30,7 +30,7 @@ export function GoalsStep({ finish }: { finish: () => void }) {
 
   return (
     <FormScreen footer={<PrimaryButton label="Terminar" onPress={finish} />}>
-      <StepIntro title="Tus metas" detail="Opcional. ¿Para qué estás ahorrando? Si ya llevas algo guardado, anótalo." />
+      <StepIntro title="Tus metas" help="fondoEmergencia" detail="Opcional. ¿Para qué estás ahorrando? Si ya llevas algo guardado, anótalo." />
       <AddedList
         items={goals.map((g) => ({ id: g.id, title: g.name, detail: `${formatMXN(g.initialCents)} de ${formatMXN(g.targetCents)}` }))}
         onRemove={(id) => mutate((r) => r.deleteGoal(id))}
@@ -39,7 +39,7 @@ export function GoalsStep({ finish }: { finish: () => void }) {
         <Field label="Nombre">
           <TextField value={name} onChangeText={setName} placeholder="Fondo de emergencia" label="Nombre de la meta" />
         </Field>
-        <Field label="¿Cuánto quieres juntar?">
+        <Field label="¿Cuánto quieres juntar?" help="meta">
           <MoneyField value={target} onChange={setTarget} accessibilityLabel="Objetivo" />
         </Field>
         <Field label="¿Cuánto llevas?" hint="Solo lo que tienes guardado aparte, no lo que ya anotaste en una de tus cuentas.">
