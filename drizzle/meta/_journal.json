@@ -85,6 +85,13 @@
       "when": 1796842021468,
       "tag": "0011_income_changes",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "6",
+      "when": 1796859309108,
+      "tag": "0012_no_spend_days",
+      "breakpoints": true
     }
   ]
 }

@@ -4,7 +4,7 @@ import { seedDatabase } from '@/data/seed';
 import { DEFAULT_LAYOUT } from '@/domain';
 import { useFinance } from '@/state/finance-store';
 import { useLock } from '@/state/lock-store';
-import { usePreferences } from '@/state/preferences-store';
+import { DEFAULT_NUDGE_HOUR, usePreferences } from '@/state/preferences-store';
 import { useToast } from '@/state/toast-store';
 
 import { clearPin } from './lock';
@@ -21,7 +21,7 @@ export async function resetEverything(): Promise<void> {
   await seedDatabase(db);
   // Lo que no es SQLite puede fallar sin dejar datos financieros: se intenta todo y se sigue.
   await Promise.allSettled([clearReminders(), clearPin()]);
-  usePreferences.setState({ theme: 'system', reminders: false, lock: false, dashboard: DEFAULT_LAYOUT });
+  usePreferences.setState({ theme: 'system', reminders: false, dailyNudge: false, nudgeHour: DEFAULT_NUDGE_HOUR, lock: false, dashboard: DEFAULT_LAYOUT });
   useLock.setState({ locked: false, backgroundedAt: null });
   useToast.getState().dismiss();
   await useFinance.getState().reload();

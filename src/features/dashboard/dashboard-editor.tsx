@@ -21,6 +21,7 @@ export const CARD_META: Record<DashboardCardKey, { label: string; icon: IconName
   cards: { label: 'Tarjetas', icon: 'creditcard.fill' },
   donut: { label: '¿En qué gastas?', icon: 'chart.pie.fill' },
   accounts: { label: 'Cuentas', icon: 'building.columns.fill' },
+  streak: { label: 'Días seguidos anotando', icon: 'flame.fill' },
 };
 
 /**

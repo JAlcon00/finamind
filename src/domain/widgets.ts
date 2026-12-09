@@ -9,7 +9,7 @@
  * Funciones puras que también corren en el hilo de UI mientras arrastras (directiva 'worklet').
  */
 
-export const DASHBOARD_CARDS = ['paycheck', 'kpis', 'statement', 'health', 'buckets', 'trend', 'upcoming', 'cards', 'donut', 'accounts'] as const;
+export const DASHBOARD_CARDS = ['paycheck', 'kpis', 'statement', 'streak', 'health', 'buckets', 'trend', 'upcoming', 'cards', 'donut', 'accounts'] as const;
 export type DashboardCardKey = (typeof DASHBOARD_CARDS)[number];
 
 export const WIDGET_SIZES = ['s', 'm', 'l'] as const;
@@ -38,6 +38,7 @@ export const DEFAULT_SIZES: Record<DashboardCardKey, WidgetSize> = {
   cards: 'm',
   donut: 'l',
   accounts: 's',
+  streak: 's',
 };
 
 export interface WidgetPlacement {
@@ -175,7 +176,7 @@ function isSize(v: unknown): v is WidgetSize {
 }
 
 /** Widgets nuevos tan importantes que llegan hasta arriba de un Inicio ya acomodado. */
-const NEW_ON_TOP: readonly DashboardCardKey[] = ['paycheck'];
+const NEW_ON_TOP: readonly DashboardCardKey[] = ['paycheck', 'streak'];
 
 /**
  * Normaliza un layout guardado (también los de versiones anteriores, que no tenían tamaños):

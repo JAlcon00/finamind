@@ -16,7 +16,8 @@ import { useAchievementWatcher } from '@/features/achievements/use-achievements'
 import { LockScreen } from '@/features/lock/lock-screen';
 import { useAppLock } from '@/features/lock/use-app-lock';
 import { seedDatabase } from '@/data/seed';
-import { syncReminders } from '@/services/reminders';
+import { clearReminders, syncReminders } from '@/services/reminders';
+import { useToday } from '@/hooks/use-today';
 import { useFinance } from '@/state/finance-store';
 import { usePreferences } from '@/state/preferences-store';
 import { usePreferencesHydrated } from '@/state/use-hydrated';
@@ -69,15 +70,23 @@ export default function RootLayout() {
   const onboardingDone = useFinance((f) => f.onboarding.done);
   const state = useFinance((f) => f.state);
   const remindersOn = usePreferences((p) => p.reminders);
+  const dailyNudge = usePreferences((p) => p.dailyNudge);
+  const nudgeHour = usePreferences((p) => p.nudgeHour);
   const hydrated = usePreferencesHydrated();
   const showLock = useAppLock();
   // FM-41: guarda y festeja los logros nuevos (no durante el onboarding).
   useAchievementWatcher(loaded && onboardingDone);
 
-  // FM-18: cada cambio en los datos reprograma los recordatorios.
+  // FM-18 + FM-43: cada cambio en los datos (o al volver a la app otro día) reprograma los avisos.
+  const day = useToday();
   useEffect(() => {
-    if (loaded && onboardingDone && remindersOn) syncReminders(state).catch(() => undefined);
-  }, [loaded, onboardingDone, remindersOn, state]);
+    if (!loaded || !onboardingDone) return;
+    if (!remindersOn && !dailyNudge) {
+      clearReminders().catch(() => undefined);
+      return;
+    }
+    syncReminders(state, { payments: remindersOn, daily: dailyNudge, nudgeHour }).catch(() => undefined);
+  }, [loaded, onboardingDone, remindersOn, dailyNudge, nudgeHour, state, day]);
 
   useEffect(() => {
     if (!success || !fontsReady) return;

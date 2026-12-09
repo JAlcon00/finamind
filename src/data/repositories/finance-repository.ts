@@ -14,6 +14,7 @@ import type {
   FixedExpense,
   Goal,
   Income,
+  ISODate,
   Loan,
   Transaction,
   UnlockedAchievement,
@@ -58,7 +59,7 @@ export function createFinanceRepository(db: DB) {
     /** Carga todo lo que necesita el motor de cálculo. */
     async loadState(): Promise<FinanceState> {
       const [cfg] = await db.select().from(s.settings).where(eq(s.settings.id, 1));
-      const [cats, accs, incs, crds, fixed, gls, txs, bkts, msi, closes, lns, achs] = await Promise.all([
+      const [cats, accs, incs, crds, fixed, gls, txs, bkts, msi, closes, lns, achs, noSpend] = await Promise.all([
         db.select().from(s.categories).where(isNull(s.categories.deletedAt)).orderBy(s.categories.sortOrder),
         db.select().from(s.accounts).where(isNull(s.accounts.deletedAt)).orderBy(s.accounts.createdAt),
         db.select().from(s.incomes).where(isNull(s.incomes.deletedAt)),
@@ -71,6 +72,7 @@ export function createFinanceRepository(db: DB) {
         db.select().from(s.periodCloses).where(isNull(s.periodCloses.deletedAt)),
         db.select().from(s.loans).where(isNull(s.loans.deletedAt)).orderBy(s.loans.createdAt),
         db.select().from(s.achievements),
+        db.select().from(s.noSpendDays),
       ]);
       return {
         settings: cfg ? toPeriodSettings(cfg) : { period: 'monthly', weekStartsOn: 1 },
@@ -86,6 +88,7 @@ export function createFinanceRepository(db: DB) {
         budget: { buckets: bkts.map(toBucket), fixedCoversCommitments: cfg?.fixedCoversCommitments ?? true },
         periodCloses: closes.map(toPeriodClose),
         achievements: achs.map((a) => ({ key: a.key, unlockedAt: a.unlockedAt })),
+        noSpendDays: noSpend.map((d) => d.date),
       };
     },
 
@@ -95,6 +98,13 @@ export function createFinanceRepository(db: DB) {
     async unlockAchievements(list: UnlockedAchievement[]): Promise<void> {
       if (!list.length) return;
       await db.insert(s.achievements).values(list).onConflictDoNothing();
+    },
+
+    // ---------- Racha (FM-43) ----------
+
+    /** Marca que ese día no gastaste nada: cuenta para tu racha de días anotando. */
+    async markNoSpendDay(date: ISODate): Promise<void> {
+      await db.insert(s.noSpendDays).values({ date }).onConflictDoNothing();
     },
 
     // ---------- Movimientos ----------

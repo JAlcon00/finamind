@@ -229,3 +229,9 @@ export const achievements = sqliteTable('achievements', {
   unlockedAt: text('unlocked_at').notNull(),
   createdAt: timestamps.createdAt,
 });
+
+/** FM-43: días en que marcaste "Hoy no gasté nada". Uno por fecha. */
+export const noSpendDays = sqliteTable('no_spend_days', {
+  date: text('date').primaryKey(),
+  createdAt: timestamps.createdAt,
+});

@@ -4,6 +4,9 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 
 import { DEFAULT_LAYOUT, type DashboardLayout } from '@/domain';
 
+/** FM-43: 8:00 pm, cuando ya pasó casi todo el gasto del día. */
+export const DEFAULT_NUDGE_HOUR = 20;
+
 export type ThemePreference = 'light' | 'dark' | 'system';
 
 interface PreferencesState {
@@ -12,6 +15,12 @@ interface PreferencesState {
   /** FM-18: recordatorios locales de pagos. */
   reminders: boolean;
   setReminders: (on: boolean) => void;
+  /** FM-43: aviso diario para anotar (solo si no anotaste y vas "Con cuidado" o peor). */
+  dailyNudge: boolean;
+  setDailyNudge: (on: boolean) => void;
+  /** FM-43: hora del aviso diario (0-23). */
+  nudgeHour: number;
+  setNudgeHour: (hour: number) => void;
   /** FM-22: pedir Face ID o código al abrir. */
   lock: boolean;
   setLock: (on: boolean) => void;
@@ -28,6 +37,10 @@ export const usePreferences = create<PreferencesState>()(
       setTheme: (theme) => set({ theme }),
       reminders: false,
       setReminders: (reminders) => set({ reminders }),
+      dailyNudge: false,
+      setDailyNudge: (dailyNudge) => set({ dailyNudge }),
+      nudgeHour: DEFAULT_NUDGE_HOUR,
+      setNudgeHour: (nudgeHour) => set({ nudgeHour }),
       lock: false,
       setLock: (lock) => set({ lock }),
       dashboard: DEFAULT_LAYOUT,

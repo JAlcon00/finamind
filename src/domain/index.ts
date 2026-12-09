@@ -33,3 +33,4 @@ export * from './paycheck';
 export * from './duplicates';
 export * from './loans';
 export * from './match';
+export * from './streak';

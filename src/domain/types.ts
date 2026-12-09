@@ -274,4 +274,6 @@ export interface FinanceState {
   periodCloses: PeriodClose[];
   /** FM-41. */
   achievements: UnlockedAchievement[];
+  /** FM-43: días que marcaste "Hoy no gasté nada" (cuentan para la racha). */
+  noSpendDays: ISODate[];
 }
