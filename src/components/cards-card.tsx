@@ -19,7 +19,7 @@ export function CardsCard({ state, today, limit }: { state: FinanceState; today:
   if (!state.cards.length) return null;
   return (
     <Card>
-      <CardTitle>Tarjetas</CardTitle>
+      <CardTitle help="usoLimite">Tarjetas</CardTitle>
       <View className="gap-3">
         {state.cards.slice(0, limit).map((c) => {
           const s = cardStatusIn(c, state, today);

@@ -33,7 +33,7 @@ export default function NewGoalScreen() {
       <Field label="Nombre">
         <TextField value={name} onChangeText={setName} placeholder="Fondo de emergencia" autoFocus label="Nombre de la meta" />
       </Field>
-      <Field label="¿Cuánto quieres juntar?">
+      <Field label="¿Cuánto quieres juntar?" help="meta">
         <MoneyField value={target} onChange={setTarget} accessibilityLabel="Objetivo" />
       </Field>
       <Field

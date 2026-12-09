@@ -2,6 +2,7 @@ import { View } from 'react-native';
 import { Text } from '@/components/text';
 
 import { FormScreen } from '@/components/form';
+import { HelpButton } from '@/components/help-button';
 import { Icon } from '@/components/icon';
 import { ProgressBar } from '@/components/progress-bar';
 import { Card, Reveal } from '@/components/screen';
@@ -26,6 +27,7 @@ function Summary({ list, points, unlockedCount }: { list: AchievementStatus[]; p
             Llevas {unlockedCount} de {ACHIEVEMENTS.length} logros · máximo {TOTAL_POINTS.toLocaleString('es-MX')} puntos
           </Text>
         </View>
+        <HelpButton topic="logros" size={20} />
       </View>
       <ProgressBar ratio={points / TOTAL_POINTS} colors={MEDAL_COLORS.gold.gradient} />
       <View className="flex-row justify-between">

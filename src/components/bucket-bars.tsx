@@ -16,7 +16,7 @@ export function BucketBars({ budget }: { budget: BudgetResult }) {
   const rows = [...budget.buckets, budget.free];
   return (
     <Card>
-      <CardTitle>Tus apartados · {formatMXN(budget.incomeCents)}</CardTitle>
+      <CardTitle help="apartados">Tus apartados · {formatMXN(budget.incomeCents)}</CardTitle>
       <View className="gap-3">
         {rows.map((b) => {
           const ratio = b.allocatedCents > 0 ? b.spentCents / b.allocatedCents : b.spentCents > 0 ? 1 : 0;

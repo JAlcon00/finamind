@@ -169,13 +169,13 @@ export default function LoanScreen() {
         hint="Lo que te falta por pagar sin contar intereses futuros. Viene en tu estado de cuenta o en la app de quien te prestó como «saldo» o «saldo para liquidar».">
         <MoneyField value={f.balance} onChange={(balance) => set({ balance })} accessibilityLabel="Cuánto debes hoy" />
       </Field>
-      <Field label="¿Cuánto pagas cada mes?">
+      <Field label="¿Cuánto pagas cada mes?" help="prestamo">
         <MoneyField value={f.payment} onChange={(payment) => set({ payment })} accessibilityLabel="Mensualidad" />
       </Field>
       <Field label="Próximo pago">
         <DateField value={f.next} onChange={(next) => set({ next })} minimumDate={todayISO()} />
       </Field>
-      <Field label="¿Cuánto interés te cobra al año?" hint="Opcional. Búscalo en tu contrato como «tasa de interés anual» (p. ej. 24.5). Con él te digo cuánto te cuesta deber.">
+      <Field label="¿Cuánto interés te cobra al año?" help="tasa" hint="Opcional. Búscalo en tu contrato como «tasa de interés anual» (p. ej. 24.5). Con él te digo cuánto te cuesta deber.">
         <TextField label="Tasa de interés anual en porcentaje" value={f.rate} onChangeText={(rate) => set({ rate })} keyboardType="decimal-pad" placeholder="%" />
       </Field>
       {state.accounts.length ? (

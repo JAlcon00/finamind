@@ -30,7 +30,7 @@ export default function PayoffScreen() {
     <FormScreen footer={plan.feasible && plan.installments.length ? <PrimaryButton label="Aceptar plan y agendar pagos" onPress={accept} /> : undefined}>
       <Stack.Screen options={{ title: `Pagar ${card.name}` }} />
       <Card className="gap-1">
-        <CardTitle>Lo que debes</CardTitle>
+        <CardTitle help="intereses">Lo que debes</CardTitle>
         <Text className="text-3xl font-bold text-ink dark:text-ink-dark">{formatMXN(debt.totalCents)}</Text>
         <Text className="text-sm text-ink2 dark:text-ink2-dark">
           Del último cierre {formatMXN(debt.statusCents)} · compras desde entonces {formatMXN(debt.chargesCents)} · compras a meses que faltan {formatMXN(debt.msiCents)}
@@ -42,7 +42,7 @@ export default function PayoffScreen() {
         </Text>
       </Card>
       <Card className="gap-1">
-        <CardTitle>Lo que te alcanza al mes</CardTitle>
+        <CardTitle help="planDejarDeDeber">Lo que te alcanza al mes</CardTitle>
         <Text className="text-xl font-semibold text-ink dark:text-ink-dark">{formatMXN(plan.availableMonthlyCents)}</Text>
         <Text className="text-sm text-ink2 dark:text-ink2-dark">
           Lo que esperas ganar, menos tus pagos fijos, lo que guardas para tus metas y lo que sueles gastar en lo demás.

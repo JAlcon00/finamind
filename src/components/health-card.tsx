@@ -16,7 +16,7 @@ export function HealthCard({ health }: { health: HealthResult }) {
   const dark = useIsDark();
   return (
     <Card>
-      <CardTitle>¿Cómo vas?</CardTitle>
+      <CardTitle help="comoVas">¿Cómo vas?</CardTitle>
       <View className="flex-row items-center gap-3" accessible accessibilityLabel={`Cómo vas con tu dinero: ${level.text}, ${score} de 100, ${level.label}`}>
         <ScoreRing score={score} color={healthColor(level.key, dark)} icon={toIconName(level.icon)} />
         <View className="flex-1">

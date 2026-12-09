@@ -6,6 +6,7 @@ import { Text } from '@/components/text';
 import { PrimaryButton } from '@/components/form';
 import { GoalBar } from '@/components/goal-bar';
 import { PressableScale } from '@/components/pressable-scale';
+import { HelpButton } from '@/components/help-button';
 import { Card, EmptyState, Reveal, Screen } from '@/components/screen';
 import { ACHIEVEMENTS, formatDate, formatMXN, goalProgress, goalsFitInSavings } from '@/domain';
 import { Medal } from '@/features/achievements/medal';
@@ -25,7 +26,7 @@ export default function GoalsScreen() {
   const achievements = useAchievements();
 
   return (
-    <Screen title="Metas">
+    <Screen title="Metas" action={<HelpButton topic="meta" size={24} />}>
       <PressableScale
         onPress={() => router.push('/logros')}
         accessibilityRole="button"

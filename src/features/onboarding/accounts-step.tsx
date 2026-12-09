@@ -37,6 +37,7 @@ export function AccountsStep({ next }: StepProps) {
   return (
     <FormScreen footer={<PrimaryButton label="Continuar" onPress={next} disabled={accounts.length === 0} />}>
       <StepIntro
+        help="saldo"
         title="¿Dónde está tu dinero?"
         detail="Anota dónde guardas tu dinero (efectivo, tarjeta de débito, banco) y cuánto tienes hoy en cada lugar. Así siempre sabrás cuánto te queda."
       />

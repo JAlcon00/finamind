@@ -2,20 +2,25 @@ import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 import { Text } from '@/components/text';
 
+import { HelpButton } from '@/components/help-button';
 import { Icon } from '@/components/icon';
 import { Card } from '@/components/screen';
+import type { HelpTopic } from '@/features/help/glossary';
 import { usePalette } from '@/theme/use-theme-sync';
 
 export interface StepProps {
   next: () => void;
 }
 
-export function StepIntro({ title, detail }: { title: string; detail: string }) {
+export function StepIntro({ title, detail, help }: { title: string; detail: string; help?: HelpTopic }) {
   return (
     <View className="gap-1">
-      <Text accessibilityRole="header" className="text-2xl font-bold text-ink dark:text-ink-dark">
-        {title}
-      </Text>
+      <View className="flex-row items-center gap-2">
+        <Text accessibilityRole="header" className="flex-shrink text-2xl font-bold text-ink dark:text-ink-dark">
+          {title}
+        </Text>
+        {help ? <HelpButton topic={help} size={20} /> : null}
+      </View>
       <Text className="text-base text-ink2 dark:text-ink2-dark">{detail}</Text>
     </View>
   );
@@ -41,12 +46,15 @@ export function AddedList({ items, onRemove }: { items: { id: string; title: str
   );
 }
 
-export function SubForm({ title, children }: { title: string; children: ReactNode }) {
+export function SubForm({ title, children, help }: { title: string; children: ReactNode; help?: HelpTopic }) {
   return (
     <Card className="gap-3">
-      <Text accessibilityRole="header" className="text-sm font-semibold text-ink dark:text-ink-dark">
-        {title}
-      </Text>
+      <View className="flex-row items-center gap-1.5">
+        <Text accessibilityRole="header" className="flex-shrink text-sm font-semibold text-ink dark:text-ink-dark">
+          {title}
+        </Text>
+        {help ? <HelpButton topic={help} size={15} /> : null}
+      </View>
       {children}
     </Card>
   );

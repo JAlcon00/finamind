@@ -194,7 +194,7 @@ function MsiFields({ f, set, state }: { f: Form; set: SetForm; state: FinanceSta
 function IncomeFields({ f, set, state }: { f: Form; set: SetForm; state: FinanceState }) {
   return (
     <>
-      <Field label="Tipo de ingreso" hint="Si es tu sueldo, elígelo. Si es dinero que no llega siempre (aguinaldo, utilidades, bonos, una venta), elige Extra.">
+      <Field label="Tipo de ingreso" help="dineroExtra" hint="Si es tu sueldo, elígelo. Si es dinero que no llega siempre (aguinaldo, utilidades, bonos, una venta), elige Extra.">
         <Chips
           options={[{ value: 'variable', label: 'Extra' }, ...state.incomes.map((i) => ({ value: i.id, label: i.name }))]}
           value={f.incomeId}

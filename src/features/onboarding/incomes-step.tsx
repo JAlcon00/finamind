@@ -42,7 +42,7 @@ export function IncomesStep({ next }: StepProps) {
 
   return (
     <FormScreen footer={<PrimaryButton label="Continuar" onPress={next} disabled={incomes.length === 0} />}>
-      <StepIntro title="¿Cuánto te pagan?" detail="Tu sueldo y otros pagos que llegan siempre. El aguinaldo, las utilidades y otros extras los anotas cuando lleguen." />
+      <StepIntro title="¿Cuánto te pagan?" help="dineroExtra" detail="Tu sueldo y otros pagos que llegan siempre. El aguinaldo, las utilidades y otros extras los anotas cuando lleguen." />
       <AddedList
         items={incomes.map((i) => ({ id: i.id, title: i.name, detail: `${formatMXN(i.amountCents)} ${FREQ_LABEL[i.frequency] ?? ''}` }))}
         onRemove={(id) => mutate((r) => r.deleteIncome(id))}

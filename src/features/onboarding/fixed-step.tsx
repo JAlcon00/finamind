@@ -47,6 +47,7 @@ export function FixedStep({ next }: StepProps) {
   return (
     <FormScreen footer={<PrimaryButton label={own.length ? 'Continuar' : 'No tengo pagos fijos'} onPress={next} />}>
       <StepIntro
+        help="pagosFijos"
         title="Tus pagos fijos"
         detail="Lo que pagas siempre: renta, luz, internet, seguros… Si algo se paga cada 2 meses o una vez al año, voy guardando un poquito cada vez para que no te agarre desprevenido."
       />
@@ -77,7 +78,7 @@ export function FixedStep({ next }: StepProps) {
         ) : null}
         <PrimaryButton label="Agregar pago fijo" tone="plain" onPress={add} disabled={!cents || !name.trim()} />
       </SubForm>
-      <SubForm title="¿Pagas un préstamo?">
+      <SubForm title="¿Pagas un préstamo?" help="prestamo">
         <Text className="text-sm text-ink2 dark:text-ink2-dark">
           Auto, personal, de tienda o de casa: regístralo como préstamo, no como pago fijo. Así sé cuánto debes y cuándo terminas, y su mensualidad se aparta sola.
         </Text>

@@ -56,6 +56,7 @@ export function BucketsStep({ next }: StepProps) {
   return (
     <FormScreen footer={<PrimaryButton label="Continuar" onPress={save} disabled={over} />}>
       <StepIntro
+        help="apartados"
         title="Divide tu dinero"
         detail="Cada vez que te pagan, separo una parte para tus pagos fijos y otra para ahorrar. Lo que sobra es lo que puedes gastar sin culpa."
       />
@@ -70,7 +71,7 @@ export function BucketsStep({ next }: StepProps) {
         {savingsOn ? <Stepper value={savingsPct} onChange={setSavingsPct} min={0} max={100} step={5} suffix="%" label="Porcentaje para ahorro" /> : null}
       </SubForm>
       {savingsOn ? (
-        <Field label="Si no alcanza, ¿qué va primero?">
+        <Field label="Si no alcanza, ¿qué va primero?" help="prioridad">
           <Segmented
             options={[
               { value: 'fixed', label: 'Pagos fijos' },

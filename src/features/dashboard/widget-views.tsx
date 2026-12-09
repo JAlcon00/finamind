@@ -9,6 +9,7 @@ import { BucketBars } from '@/components/bucket-bars';
 import { CardsCard } from '@/components/cards-card';
 import { IncomeExpenseBars, SpendingDonut } from '@/components/charts';
 import { CategoryDonut } from '@/components/category-donut';
+import { HelpButton } from '@/components/help-button';
 import { HealthCard } from '@/components/health-card';
 import { PaycheckCard } from '@/components/paycheck-card';
 import { Icon } from '@/components/icon';
@@ -36,6 +37,7 @@ import {
   upcomingEvents,
   type WidgetSize,
 } from '@/domain';
+import type { HelpTopic } from '@/features/help/glossary';
 import { useCountUp } from '@/hooks/use-count-up';
 import { confirm } from '@/services/confirm';
 import { haptic } from '@/services/haptics';
@@ -61,7 +63,7 @@ export interface WidgetData {
   paycheck: PaycheckPlan | null;
 }
 
-function Title({ icon, children, tone }: { icon: IconName; children: ReactNode; tone?: string }) {
+function Title({ icon, children, tone, help }: { icon: IconName; children: ReactNode; tone?: string; help?: HelpTopic }) {
   const colors = usePalette();
   return (
     <View className="mb-2 flex-row items-center gap-1.5">
@@ -69,6 +71,7 @@ function Title({ icon, children, tone }: { icon: IconName; children: ReactNode; 
       <Text accessibilityRole="header" numberOfLines={1} className="flex-1 text-[13px] font-semibold text-ink2 dark:text-ink2-dark">
         {children}
       </Text>
+      {help ? <HelpButton topic={help} size={14} /> : null}
     </View>
   );
 }
@@ -133,7 +136,7 @@ function PaycheckWidget({ plan, size }: { plan: PaycheckPlan | null; size: Widge
   }
   return (
     <Pad onPress={open} label={label}>
-      <Title icon="banknote.fill">{`De tu pago del ${shortDate(plan.payday.date)} · ${formatMXN(plan.payday.amountCents)}`}</Title>
+      <Title icon="banknote.fill" help="deTuPago">{`De tu pago del ${shortDate(plan.payday.date)} · ${formatMXN(plan.payday.amountCents)}`}</Title>
       <View className="flex-1 flex-row items-end gap-3">
         {plan.shares.slice(-4).map((s) => (
           <View key={s.key} className="flex-1">
@@ -177,6 +180,7 @@ function KpisWidget({ d, size }: { d: Dashboard; size: WidgetSize }) {
               <Text className="text-[15px] font-medium" style={{ color: hero.label }}>
                 Puedes gastar hoy
               </Text>
+              <HelpButton topic="puedesGastarHoy" size={15} tone={hero.label} />
             </View>
             <Text className="text-[44px] font-bold tracking-tight text-white tabular-nums" adjustsFontSizeToFit numberOfLines={1}>
               {formatMXN(free)}
@@ -201,6 +205,7 @@ function KpisWidget({ d, size }: { d: Dashboard; size: WidgetSize }) {
           <Text className="text-[13px] font-medium" style={{ color: hero.label }}>
             {small ? 'Para gastar hoy' : 'Puedes gastar hoy'}
           </Text>
+          <HelpButton topic="puedesGastarHoy" size={14} tone={hero.label} />
         </View>
         <Text className={`${small ? 'text-[28px]' : 'text-[36px]'} font-bold tracking-tight text-white tabular-nums`} adjustsFontSizeToFit numberOfLines={1}>
           {formatMXN(free)}
@@ -304,7 +309,7 @@ function HealthWidget({ d, size }: { d: Dashboard; size: WidgetSize }) {
   if (size === 's') {
     return (
       <Pad>
-        <Title icon="heart.text.square.fill">¿Cómo vas?</Title>
+        <Title icon="heart.text.square.fill" help="comoVas">¿Cómo vas?</Title>
         <View accessible accessibilityLabel={label} className="flex-1 justify-between">
           <ScoreRing score={score} color={color} icon={toIconName(level.icon)} size={52} />
           <Text className="text-[15px] font-bold text-ink dark:text-ink-dark" numberOfLines={2}>
@@ -316,7 +321,7 @@ function HealthWidget({ d, size }: { d: Dashboard; size: WidgetSize }) {
   }
   return (
     <Pad>
-      <Title icon="heart.text.square.fill">¿Cómo vas?</Title>
+      <Title icon="heart.text.square.fill" help="comoVas">¿Cómo vas?</Title>
       <View accessible accessibilityLabel={label} className="flex-1 flex-row items-center gap-4">
         <ScoreRing score={score} color={color} icon={toIconName(level.icon)} size={72} />
         <View className="flex-1">
@@ -355,7 +360,7 @@ function BucketsWidget({ d, size }: { d: Dashboard; size: WidgetSize }) {
     const ratio = ratioOf(f.spentCents, f.allocatedCents);
     return (
       <Pad>
-        <Title icon="tray.2.fill">{FREE_LABEL}</Title>
+        <Title icon="tray.2.fill" help="paraGastar">{FREE_LABEL}</Title>
         <View accessible accessibilityLabel={`${FREE_LABEL}: usaste ${formatMXN(f.spentCents)} de ${formatMXN(f.allocatedCents)}`} className="flex-1 justify-end gap-2">
           <Text className="text-xs text-ink2 dark:text-ink2-dark">{left >= 0 ? 'Te quedan' : 'Te pasaste'}</Text>
           <Text
@@ -372,7 +377,7 @@ function BucketsWidget({ d, size }: { d: Dashboard; size: WidgetSize }) {
   const rows = [...budget.buckets, budget.free].slice(0, 4);
   return (
     <Pad>
-      <Title icon="tray.2.fill">Tus apartados · {formatMXN(budget.incomeCents)}</Title>
+      <Title icon="tray.2.fill" help="apartados">Tus apartados · {formatMXN(budget.incomeCents)}</Title>
       <View className="flex-1 justify-around">
         {rows.map((b) => {
           const ratio = ratioOf(b.spentCents, b.allocatedCents);
@@ -539,7 +544,7 @@ function CardsWidget({ state, today, size }: { state: FinanceState; today: ISODa
   }
   return (
     <Pad>
-      <Title icon="creditcard.fill">Tarjetas</Title>
+      <Title icon="creditcard.fill" help="usoLimite">Tarjetas</Title>
       <View className="flex-1 justify-around">
         {rows.slice(0, 2).map((r) => (
           <Pressable
