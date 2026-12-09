@@ -362,6 +362,15 @@ Formato Dado / Cuando / Entonces. Cada historia también cumple la Definición d
 - El plan para dejar de deber cuenta con el dinero nuevo desde el mes del aumento (si es en el futuro) y termina antes.
 - Un cambio nuevo reemplaza los que estaban anotados para esa fecha o después; un cambio desde el primer pago corrige el monto original. La lista muestra el monto de hoy y el aviso "Desde el … te llegarán …".
 
+**FM-43 Que la app me insista en anotar, como Duolingo** (pedido del 9/12/2026)
+
+- En Ajustes › Avisos y seguridad está "Recordarme anotar" (apagado de inicio) y la hora del aviso: 1 pm, 6 pm, 8 pm (de inicio) o 10 pm.
+- Solo insiste si ese día no anoté nada **y** mi "¿Cómo vas?" está en "Con cuidado" o peor. Si voy bien o ya anoté hoy, no suena.
+- Un día cuenta si anoté un movimiento con esa fecha o toqué "Hoy no gasté nada" (widget de Inicio "Días seguidos anotando").
+- Dado que llevo 5 días seguidos y hoy no he anotado, entonces a mi hora recibo "🔥 Tu racha de 5 días está en peligro". Al día siguiente "Se acabó tu racha", al tercero "¿Todo bien?".
+- Después de 3 días sin anotar el aviso baja a uno cada 3 días, y después de 2 semanas para.
+- El logro "días seguidos anotando" también cuenta los días sin gasto.
+
 ## 6. Definición de Listo (para empezar una historia)
 
 - Tiene RF y RN enlazados, criterios de aceptación y CC estimada.

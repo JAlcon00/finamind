@@ -22,6 +22,7 @@ import {
   accountBalances,
   addDays,
   cardStatusIn,
+  dayStreak,
   type Dashboard,
   type DashboardCardKey,
   type FinanceState,
@@ -36,7 +37,10 @@ import {
   type WidgetSize,
 } from '@/domain';
 import { useCountUp } from '@/hooks/use-count-up';
-import { bucketGradient, healthColor, hero } from '@/theme/colors';
+import { confirm } from '@/services/confirm';
+import { haptic } from '@/services/haptics';
+import { useFinance } from '@/state/finance-store';
+import { bucketGradient, healthColor, hero, tiles } from '@/theme/colors';
 import { toIconName, type IconName } from '@/theme/icons';
 import { useIsDark, usePalette } from '@/theme/use-theme-sync';
 
@@ -655,6 +659,80 @@ function AccountsWidget({ state, size }: { state: FinanceState; size: WidgetSize
   );
 }
 
+// ----- Días seguidos anotando (FM-43) -----
+
+function NoSpendButton({ today }: { today: ISODate }) {
+  const mutate = useFinance((f) => f.mutate);
+  const mark = async () => {
+    const ok = await confirm({ title: '¿Hoy no gastaste nada?', message: 'Contará para tu racha de días anotando.', confirmLabel: 'No gasté nada' });
+    if (!ok) return;
+    await mutate((r) => r.markNoSpendDay(today));
+    haptic.success();
+  };
+  return (
+    <Pressable
+      onPress={mark}
+      accessibilityRole="button"
+      accessibilityLabel="Hoy no gasté nada"
+      accessibilityHint="Cuenta el día para tu racha sin anotar un gasto"
+      className="min-h-[36px] items-center justify-center rounded-full bg-brand-soft px-3 dark:bg-brand-soft-dark">
+      <Text className="text-[13px] font-semibold text-brand dark:text-brand-dark" numberOfLines={1} adjustsFontSizeToFit>
+        Hoy no gasté nada
+      </Text>
+    </Pressable>
+  );
+}
+
+function StreakWidget({ state, today, size }: { state: FinanceState; today: ISODate; size: WidgetSize }) {
+  const { current, loggedToday } = dayStreak(state, today);
+  const flame = current > 0 ? tiles.orange : '#8E8E93';
+  const days = `${current} ${current === 1 ? 'día' : 'días'}`;
+  const status = loggedToday ? 'Ya anotaste hoy' : current > 0 ? 'Anota hoy para no perderla' : 'Anota algo para empezar';
+  const label = `Días seguidos anotando: ${days}. ${status}.`;
+  const big = (
+    <View className="flex-row items-center gap-1">
+      <Icon name="flame.fill" color={flame} size={size === 's' ? 22 : 28} />
+      <Text className="text-2xl font-bold tabular-nums text-ink dark:text-ink-dark" numberOfLines={1} adjustsFontSizeToFit>
+        {days}
+      </Text>
+    </View>
+  );
+  const action = loggedToday ? (
+    <Text className="text-xs font-medium text-positive dark:text-positive-dark">✓ {status}</Text>
+  ) : (
+    <NoSpendButton today={today} />
+  );
+  if (size === 's') {
+    return (
+      <Pad>
+        <Title icon="flame.fill" tone={tiles.orange}>
+          Días seguidos
+        </Title>
+        <View className="flex-1 justify-between">
+          <View accessible accessibilityLabel={label}>{big}</View>
+          {action}
+        </View>
+      </Pad>
+    );
+  }
+  return (
+    <Pad>
+      <Title icon="flame.fill" tone={tiles.orange}>
+        Días seguidos anotando
+      </Title>
+      <View className="flex-1 flex-row items-center justify-between gap-3">
+        <View accessible accessibilityLabel={label} className="flex-1">
+          {big}
+          <Text className="text-sm text-ink2 dark:text-ink2-dark" numberOfLines={2}>
+            {status}
+          </Text>
+        </View>
+        {loggedToday ? null : <NoSpendButton today={today} />}
+      </View>
+    </Pad>
+  );
+}
+
 /** Dibuja el widget `k` en el tamaño pedido. */
 export function WidgetView({ k, size, data }: { k: DashboardCardKey; size: WidgetSize; data: WidgetData }) {
   switch (k) {
@@ -678,5 +756,7 @@ export function WidgetView({ k, size, data }: { k: DashboardCardKey; size: Widge
       return <DonutWidget d={data.d} size={size} />;
     case 'accounts':
       return <AccountsWidget state={data.state} size={size} />;
+    case 'streak':
+      return <StreakWidget state={data.state} today={data.today} size={size} />;
   }
 }

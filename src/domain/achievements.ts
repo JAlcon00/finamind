@@ -479,7 +479,7 @@ export function achievementCounts(state: FinanceState, today: ISODate): Achievem
     ...goalCounts(state, today, periods),
     ...debtCounts(state, today, records[records.length - 1]),
     movements: state.transactions.length,
-    dayStreak: longestDayStreak(state.transactions),
+    dayStreak: longestDayStreak([...state.transactions, ...state.noSpendDays.map((date) => ({ date }))]),
   };
 }
 

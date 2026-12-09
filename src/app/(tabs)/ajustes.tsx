@@ -3,6 +3,7 @@ import { Alert, Switch, View } from 'react-native';
 import { Text } from '@/components/text';
 
 import { AccountsCard } from '@/components/accounts-card';
+import { DailyNudgeSettings } from '@/features/reminders/daily-nudge-settings';
 import { Segmented } from '@/components/form';
 import { Screen } from '@/components/screen';
 import { SettingsGroup, SettingsRow } from '@/components/settings-row';
@@ -10,7 +11,7 @@ import { announce } from '@/services/a11y';
 import { pickBackup, restoreBackup, shareBackup } from '@/services/backup';
 import { confirm } from '@/services/confirm';
 import { clearPin } from '@/services/lock';
-import { clearReminders, requestReminderPermission } from '@/services/reminders';
+import { requestReminderPermission } from '@/services/reminders';
 import { resetEverything } from '@/services/reset';
 import { verifyIdentity } from '@/services/verify-identity';
 import { useFinance } from '@/state/finance-store';
@@ -72,9 +73,9 @@ export default function SettingsScreen() {
           },
     );
     if (!ok) return;
+    // Al apagarlo, Inicio vuelve a programar solo lo que siga encendido (por ejemplo, el aviso para anotar).
     if (!on) {
       setReminders(false);
-      await clearReminders();
       return;
     }
     if (await requestReminderPermission()) setReminders(true);
@@ -190,6 +191,7 @@ export default function SettingsScreen() {
           detail="Días de pago, pagos fijos y fechas de tu tarjeta, a las 9:00"
           accessory={<Switch value={remindersOn} onValueChange={toggleReminders} accessibilityLabel="Recordatorios de pagos" />}
         />
+        <DailyNudgeSettings />
         <SettingsRow
           icon="faceid"
           tint={tiles.green}
