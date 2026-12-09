@@ -17,10 +17,11 @@ export const BACKUP_TABLES = [
   'periodCloses',
   'payoffPlans',
   'loans',
+  'achievements',
 ] as const;
 
 /** Tablas nuevas que un respaldo viejo no trae: se importan vacías. */
-const OPTIONAL_TABLES: readonly BackupTable[] = ['loans'];
+const OPTIONAL_TABLES: readonly BackupTable[] = ['loans', 'achievements'];
 
 export type BackupTable = (typeof BACKUP_TABLES)[number];
 export type BackupRow = Record<string, unknown>;

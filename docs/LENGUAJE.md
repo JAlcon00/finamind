@@ -26,6 +26,8 @@ tiene que entenderlo alguien que nunca ha leído un estado de cuenta con calma.
 | Prioridad | "Lo de arriba se llena primero" | Apartados |
 | Semáforo / Salud financiera | ¿Cómo vas? | Inicio |
 | Estado de resultados | Lo que entró y salió | Inicio, Movimientos |
+| Trofeos / logros desbloqueados | Logros y medallas (Bronce, Plata, Oro, Esmeralda) y puntos | Metas, Mis logros |
+| Utilización de la línea de crédito | Uso de tu límite | Mis logros |
 | Resultado | Te queda / Te faltan | Estado del mes |
 | Al cierre del mes | Al final del mes | Estado del mes |
 | Ingreso / Gasto (KPI) | Te entra / Gastaste / Ahorraste | Inicio |

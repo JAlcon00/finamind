@@ -99,6 +99,17 @@ export const GLOSSARY: GlossaryEntry[] = [
     meaning: 'Dinero guardado solo para imprevistos (doctor, quedarte sin trabajo). Lo ideal: lo que gastas en 3 a 6 meses.',
   },
   {
+    term: 'Uso de tu límite',
+    meaning: 'Qué parte de tu límite de crédito traes ocupada. Usar 30% o menos es sano: los bancos lo ven bien y no te ahorcas.',
+    example: 'Con límite de $10,000, traer $3,000 o menos es usar 30% o menos.',
+  },
+  {
+    term: 'Logros y puntos',
+    meaning:
+      'Medallas que ganas por cuidar tu dinero: terminar bien tus periodos, guardar en tus metas, pagar tus deudas y anotar tus movimientos. Hay de Bronce (10 puntos), Plata (25), Oro (50) y Esmeralda (100). Lo que ganas se queda aunque después bajes.',
+    example: 'Terminas 3 quincenas seguidas en "Vas bien": ganas Racha verde, de Plata, y sumas 25 puntos.',
+  },
+  {
     term: 'Movimiento',
     meaning: 'Cualquier cosa que anotas: un gasto, un ingreso, un pago de tarjeta o dinero que guardas en una meta.',
   },

@@ -220,3 +220,10 @@ export const payoffPlans = sqliteTable('payoff_plans', {
     .default('proposed'),
   ...timestamps,
 });
+
+/** FM-41: logros ganados. Uno por clave; nunca se borra (lo ganado no se pierde). */
+export const achievements = sqliteTable('achievements', {
+  key: text('key').primaryKey(),
+  unlockedAt: text('unlocked_at').notNull(),
+  createdAt: timestamps.createdAt,
+});

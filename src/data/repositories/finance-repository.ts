@@ -16,6 +16,7 @@ import type {
   Income,
   Loan,
   Transaction,
+  UnlockedAchievement,
   Weekday,
 } from '@/domain';
 
@@ -56,7 +57,7 @@ export function createFinanceRepository(db: DB) {
     /** Carga todo lo que necesita el motor de cálculo. */
     async loadState(): Promise<FinanceState> {
       const [cfg] = await db.select().from(s.settings).where(eq(s.settings.id, 1));
-      const [cats, accs, incs, crds, fixed, gls, txs, bkts, msi, closes, lns] = await Promise.all([
+      const [cats, accs, incs, crds, fixed, gls, txs, bkts, msi, closes, lns, achs] = await Promise.all([
         db.select().from(s.categories).where(isNull(s.categories.deletedAt)).orderBy(s.categories.sortOrder),
         db.select().from(s.accounts).where(isNull(s.accounts.deletedAt)).orderBy(s.accounts.createdAt),
         db.select().from(s.incomes).where(isNull(s.incomes.deletedAt)),
@@ -68,6 +69,7 @@ export function createFinanceRepository(db: DB) {
         db.select().from(s.msiPlans).where(isNull(s.msiPlans.deletedAt)),
         db.select().from(s.periodCloses).where(isNull(s.periodCloses.deletedAt)),
         db.select().from(s.loans).where(isNull(s.loans.deletedAt)).orderBy(s.loans.createdAt),
+        db.select().from(s.achievements),
       ]);
       return {
         settings: cfg ? toPeriodSettings(cfg) : { period: 'monthly', weekStartsOn: 1 },
@@ -82,7 +84,16 @@ export function createFinanceRepository(db: DB) {
         transactions: txs.map(toTransaction),
         budget: { buckets: bkts.map(toBucket), fixedCoversCommitments: cfg?.fixedCoversCommitments ?? true },
         periodCloses: closes.map(toPeriodClose),
+        achievements: achs.map((a) => ({ key: a.key, unlockedAt: a.unlockedAt })),
       };
+    },
+
+    // ---------- Logros (FM-41) ----------
+
+    /** Guarda logros recién ganados. Si ya existía, se queda la fecha original. */
+    async unlockAchievements(list: UnlockedAchievement[]): Promise<void> {
+      if (!list.length) return;
+      await db.insert(s.achievements).values(list).onConflictDoNothing();
     },
 
     // ---------- Movimientos ----------
