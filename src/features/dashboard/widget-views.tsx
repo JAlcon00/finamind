@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import type { ReactNode } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Text } from '@/components/text';
 import { BarChart, PieChart } from 'react-native-gifted-charts';
 
 import { AccountsCard } from '@/components/accounts-card';
@@ -35,6 +36,7 @@ import {
   type WidgetSize,
 } from '@/domain';
 import { useCountUp } from '@/hooks/use-count-up';
+import { FONT_FAMILY } from '@/theme/font-weight';
 import { bucketGradient, healthColor, hero } from '@/theme/colors';
 import { toIconName, type IconName } from '@/theme/icons';
 import { useIsDark, usePalette } from '@/theme/use-theme-sync';
@@ -439,7 +441,7 @@ function TrendWidget({ trend, size }: { trend: MonthTrend[]; size: WidgetSize })
     );
   }
   const data = trend.flatMap((m) => [
-    { value: m.incomeCents / 100, frontColor: colors.income, spacing: 2, label: m.label, labelWidth: 30, labelTextStyle: { color: colors.muted, fontSize: 10 } },
+    { value: m.incomeCents / 100, frontColor: colors.income, spacing: 2, label: m.label, labelWidth: 30, labelTextStyle: { color: colors.muted, fontSize: 10, fontFamily: FONT_FAMILY.regular } },
     { value: Math.max(0, m.expenseCents) / 100, frontColor: colors.expense },
   ]);
   const summary = trend.map((m) => `${m.label}: ingresos ${formatMXN(m.incomeCents)}, gastos ${formatMXN(m.expenseCents)}`).join('. ');

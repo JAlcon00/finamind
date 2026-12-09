@@ -1,4 +1,5 @@
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Text } from '@/components/text';
 import Animated from 'react-native-reanimated';
 
 import { Icon } from '@/components/icon';

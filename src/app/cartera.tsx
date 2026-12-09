@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '@/components/text';
 
 import { FormScreen, PrimaryButton } from '@/components/form';
 import { type PaymentCardProps } from '@/components/payment-card';

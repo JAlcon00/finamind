@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '@/components/text';
 
 import { Field, LinkButton, MoneyField, Segmented, moneyText } from '@/components/form';
 import { parseMXN, bucketPct, bucketTargetCents, formatMXN, withBucketAmount, withBucketPct, type BucketConfig, type BudgetPeriod } from '@/domain';

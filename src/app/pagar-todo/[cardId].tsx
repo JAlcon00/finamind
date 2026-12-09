@@ -1,7 +1,8 @@
 import * as Haptics from 'expo-haptics';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useMemo } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '@/components/text';
 
 import { FormScreen, PrimaryButton } from '@/components/form';
 import { Card, CardTitle } from '@/components/screen';

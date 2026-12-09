@@ -1,6 +1,7 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Text, View } from 'react-native';
+import { Alert, View } from 'react-native';
+import { Text } from '@/components/text';
 
 import { Field, FormScreen, LinkButton, MoneyField, PrimaryButton, TextField, moneyText } from '@/components/form';
 import { PaymentCard } from '@/components/payment-card';

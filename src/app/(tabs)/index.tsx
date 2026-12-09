@@ -1,6 +1,7 @@
 import { Icon } from '@/components/icon';
 import { useMemo, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Text } from '@/components/text';
 
 import { AddMovementButton } from '@/components/add-button';
 import { Screen } from '@/components/screen';

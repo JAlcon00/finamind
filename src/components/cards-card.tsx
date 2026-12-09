@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Text } from '@/components/text';
 
 import { type CardState, cardStatusIn, type FinanceState, formatDate, formatMXN, type ISODate } from '@/domain';
 

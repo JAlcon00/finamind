@@ -1,5 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '@/components/text';
 
 import { CARD_DESIGNS, CARD_NETWORKS, LABEL_MAX, LABEL_SUGGESTIONS, cleanLast4, type CardKind, type CardLook, type CardNetwork } from '@/domain';
 import { haptic } from '@/services/haptics';

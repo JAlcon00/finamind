@@ -1,5 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Text } from '@/components/text';
 
 import { CARD_ASPECT_RATIO, cardDesign, cardSpokenLabel, maskedNumber, type CardKind, type CardLook, type CardNetwork } from '@/domain';
 

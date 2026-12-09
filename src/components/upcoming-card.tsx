@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Text } from '@/components/text';
 
 import { addDays, formatMXN, shortDate, upcomingEvents, type CalendarEvent, type EventKind, type FinanceState, type ISODate } from '@/domain';
 

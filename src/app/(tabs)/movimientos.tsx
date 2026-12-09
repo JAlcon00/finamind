@@ -2,7 +2,8 @@ import { router } from 'expo-router';
 import { Icon } from '@/components/icon';
 import { toIconName, type IconName } from '@/theme/icons';
 import { useMemo, useRef, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Text } from '@/components/text';
 import Swipeable, { type SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
 import Animated from 'react-native-reanimated';
 

@@ -1,7 +1,8 @@
 import { Icon } from '@/components/icon';
 import type { IconName } from '@/theme/icons';
 import type { ReactNode } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Text } from '@/components/text';
 
 import { usePalette } from '@/theme/use-theme-sync';
 

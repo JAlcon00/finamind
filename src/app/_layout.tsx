@@ -2,11 +2,13 @@ import '@/global.css';
 
 import { useMigrations } from 'drizzle-orm/expo-sqlite/migrator';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider, type NativeStackNavigationOptions } from 'expo-router';
+import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useColorScheme } from 'nativewind';
 import { useEffect } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '@/components/text';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { db } from '@/data/db';
@@ -18,6 +20,8 @@ import { useFinance } from '@/state/finance-store';
 import { usePreferences } from '@/state/preferences-store';
 import { usePreferencesHydrated } from '@/state/use-hydrated';
 import { palette } from '@/theme/colors';
+import { FONT_FAMILY } from '@/theme/font-weight';
+import { appFonts } from '@/theme/fonts';
 import { useThemeSync } from '@/theme/use-theme-sync';
 import { SheetTitle } from '@/components/sheet-title';
 import { UndoToast } from '@/components/undo-toast';
@@ -34,13 +38,21 @@ const modal: NativeStackNavigationOptions = {
   headerTitle: ({ children }) => <SheetTitle>{children}</SheetTitle>,
 };
 
-// Encabezados y fondos de navegación con los mismos roles que el resto de la app.
+// Encabezados, botones de regreso y fondos de navegación con la misma fuente y roles que el resto de la app.
+const navFonts = {
+  regular: { fontFamily: FONT_FAMILY.regular, fontWeight: 'normal' as const },
+  medium: { fontFamily: FONT_FAMILY.medium, fontWeight: 'normal' as const },
+  bold: { fontFamily: FONT_FAMILY.semibold, fontWeight: 'normal' as const },
+  heavy: { fontFamily: FONT_FAMILY.extrabold, fontWeight: 'normal' as const },
+};
 const navLight = {
   ...DefaultTheme,
+  fonts: navFonts,
   colors: { ...DefaultTheme.colors, primary: palette.light.brand, background: palette.light.canvas, card: palette.light.card, text: palette.light.ink, border: palette.light.line },
 };
 const navDark = {
   ...DarkTheme,
+  fonts: navFonts,
   colors: { ...DarkTheme.colors, primary: palette.dark.brand, background: palette.dark.canvas, card: palette.dark.card, text: palette.dark.ink, border: palette.dark.line },
 };
 
@@ -48,6 +60,9 @@ export default function RootLayout() {
   useThemeSync();
   const { colorScheme } = useColorScheme();
   const { success, error } = useMigrations(db, migrations);
+  // Si la fuente no carga, la app sigue con la del sistema en vez de quedarse en la pantalla de inicio.
+  const [fontsLoaded, fontError] = useFonts(appFonts);
+  const fontsReady = fontsLoaded || fontError != null;
   const reload = useFinance((f) => f.reload);
   const loaded = useFinance((f) => f.loaded);
   const onboardingDone = useFinance((f) => f.onboarding.done);
@@ -62,11 +77,11 @@ export default function RootLayout() {
   }, [loaded, onboardingDone, remindersOn, state]);
 
   useEffect(() => {
-    if (!success) return;
+    if (!success || !fontsReady) return;
     seedDatabase(db)
       .then(reload)
       .finally(() => SplashScreen.hideAsync());
-  }, [success, reload]);
+  }, [success, fontsReady, reload]);
 
   useEffect(() => {
     if (error) SplashScreen.hideAsync();
@@ -79,7 +94,7 @@ export default function RootLayout() {
       </View>
     );
   }
-  if (!loaded || !hydrated) return null;
+  if (!loaded || !hydrated || !fontsReady) return null;
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
