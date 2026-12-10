@@ -1,12 +1,9 @@
 name: E2E (Maestro en simulador iOS)
 
 # Compila la app nativa (20-40 min, solo cuando cambian paquetes o app.json) y corre .maestro/ en un simulador.
-# Por ahora solo a mano, desde la pestaña Actions ("Run workflow"), hasta confirmar que los flujos pasan.
+# Solo a mano, desde la pestaña Actions ("Run workflow"). Los 3 flujos pasaron el 2026-12-10.
 on:
   workflow_dispatch:
-  # TEMPORAL: una corrida en la rama del PR 43 para probar los flujos. Se quita al terminar.
-  push:
-    branches: [claude/project-thread-tdn4pe]
 
 concurrency:
   group: e2e-${{ github.ref }}
@@ -42,7 +39,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: e2e-app
-          key: e2e-app-ios-${{ hashFiles('package-lock.json', 'app.json', '.github/workflows/e2e.yml') }}
+          key: e2e-app-ios-${{ hashFiles('package-lock.json', 'app.json') }}
 
       - name: Generar proyecto iOS
         if: steps.app-cache.outputs.cache-hit != 'true'
@@ -83,7 +80,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: e2e-app
-          key: e2e-app-ios-${{ hashFiles('package-lock.json', 'app.json', '.github/workflows/e2e.yml') }}
+          key: e2e-app-ios-${{ hashFiles('package-lock.json', 'app.json') }}
 
       # Con la app guardada, se mete el JS de este commit y se vuelve a firmar con los mismos permisos.
       - name: Poner el JS de este commit
