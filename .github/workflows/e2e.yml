@@ -1,0 +1,162 @@
+name: E2E (Maestro en simulador iOS)
+
+# Compila la app nativa (20-40 min, solo cuando cambian paquetes o app.json) y corre .maestro/ en un simulador.
+# Solo a mano, desde la pestaña Actions ("Run workflow"). Los 3 flujos pasaron el 2026-12-10.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  maestro-ios:
+    name: Flujos de .maestro/
+    runs-on: macos-latest
+    timeout-minutes: 90
+    env:
+      CI: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      # El simulador tarda varios minutos en arrancar la primera vez: se enciende ya y se espera después de compilar.
+      - name: Encender simulador (en paralelo con la compilación)
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k in sorted(d, reverse=True) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')))")
+          echo "Simulador: $UDID"
+          echo "SIM_UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID"
+
+      - run: npm ci
+
+      # La parte nativa solo cambia cuando cambian los paquetes o app.json. Se guarda la app ya compilada
+      # y en las demás corridas solo se cambia el JS: de ~30 min a ~5 min.
+      - name: App nativa guardada
+        id: app-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: e2e-app
+          key: e2e-app-ios-${{ hashFiles('package-lock.json', 'app.json') }}
+
+      - name: Generar proyecto iOS
+        if: steps.app-cache.outputs.cache-hit != 'true'
+        run: npx expo prebuild --platform ios --no-install
+
+      - name: Instalar pods
+        if: steps.app-cache.outputs.cache-hit != 'true'
+        working-directory: ios
+        run: pod install
+
+      - name: Compilar para simulador (Release)
+        if: steps.app-cache.outputs.cache-hit != 'true'
+        run: |
+          set -o pipefail
+          WS=$(ls -d ios/*.xcworkspace | head -n 1)
+          SCHEME=$(basename "$WS" .xcworkspace)
+          # Solo arm64 (el runner es Apple Silicon): compilar también x86_64 duplica el tiempo.
+          # Firma ad hoc ("-"): sin firma la app no tiene acceso al llavero y no puede abrir la base cifrada.
+          # xcbeautify muestra el avance archivo por archivo en vez de esperar al final.
+          build() {
+            xcodebuild -workspace "$WS" -scheme "$SCHEME" -configuration Release \
+              -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' ARCHS=arm64 ONLY_ACTIVE_ARCH=YES \
+              CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=YES \
+              -derivedDataPath build 2>&1 | tee xcodebuild.log | xcbeautify --renderer github-actions
+          }
+          # Expo busca sus módulos con un límite fijo de 5 s; en un runner ocupado a veces no le alcanza
+          # y el build falla pidiendo "Build again". Solo en ese caso se compila otra vez (incremental).
+          if ! build; then
+            grep -q "Scanning for @ExpoModule classes didn't complete" xcodebuild.log || exit 1
+            echo "::warning::La búsqueda de módulos de Expo no alcanzó a terminar; se compila otra vez."
+            build
+          fi
+          mkdir -p e2e-app
+          cp -R build/Build/Products/Release-iphonesimulator/*.app e2e-app/
+
+      - name: Guardar app nativa
+        if: steps.app-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: e2e-app
+          key: e2e-app-ios-${{ hashFiles('package-lock.json', 'app.json') }}
+
+      # Con la app guardada, se mete el JS de este commit y se vuelve a firmar con los mismos permisos.
+      - name: Poner el JS de este commit
+        if: steps.app-cache.outputs.cache-hit == 'true'
+        run: |
+          APP=$(ls -d e2e-app/*.app | head -n 1)
+          codesign -d --entitlements :- "$APP" > entitlements.plist 2>/dev/null || true
+          npx expo export:embed --platform ios --dev false --entry-file node_modules/expo-router/entry.js \
+            --bundle-output "$APP/main.jsbundle" --assets-dest "$APP"
+          if [ -s entitlements.plist ]; then
+            codesign --force --sign - --entitlements entitlements.plist "$APP"
+          else
+            codesign --force --sign - "$APP"
+          fi
+
+      - name: Esperar simulador e instalar la app
+        run: |
+          xcrun simctl bootstatus "$SIM_UDID" -b
+          APP=$(ls -d e2e-app/*.app | head -n 1)
+          xcrun simctl install "$SIM_UDID" "$APP"
+
+      - name: Instalar Maestro
+        run: |
+          curl -fsSL "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+
+      - name: Correr flujos
+        env:
+          # El runner es lento: darle 4 min al driver de Maestro para arrancar.
+          MAESTRO_DRIVER_STARTUP_TIMEOUT: 240000
+          MAESTRO_CLI_NO_ANALYTICS: 1
+        run: maestro test --device "$SIM_UDID" .maestro --format junit --output maestro-report.xml --debug-output maestro-debug
+
+      # Si un paso falla, deja en el log lo que había en pantalla (las capturas van en el artefacto "maestro").
+      - name: Textos en pantalla al fallar
+        if: failure()
+        run: |
+          echo "== Pasos del flujo =="
+          for f in maestro-debug/commands-*.json maestro-debug/*/commands-*.json; do
+            [ -f "$f" ] || continue
+            echo "-- $(basename "$f")"
+            python3 -c "
+          import json,sys
+          for c in json.load(open(sys.argv[1])):
+              cmd = {k: v for k, v in c.get('command', {}).items() if v}
+              meta = c.get('metadata', {})
+              err = (meta.get('error') or {}).get('message', '')
+              print(meta.get('status', '?'), json.dumps(cmd, ensure_ascii=False)[:160], err)
+          " "$f" || true
+          done
+          echo "== Textos en pantalla =="
+          maestro --device "$SIM_UDID" hierarchy > hierarchy.json || true
+          python3 - <<'PY'
+          import json
+          def walk(n, out):
+              a = n.get('attributes', {})
+              for k in ('accessibilityText', 'text', 'hintText'):
+                  v = (a.get(k) or '').strip()
+                  if v and v not in out:
+                      out.append(v)
+              for c in n.get('children', []):
+                  walk(c, out)
+          try:
+              out = []
+              walk(json.load(open('hierarchy.json')), out)
+              print('\n'.join(out))
+          except Exception as e:
+              print('Sin jerarquía:', e)
+          PY
+
+      - name: Guardar reporte y capturas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: maestro
+          path: |
+            maestro-report.xml
+            maestro-debug/
+          if-no-files-found: ignore

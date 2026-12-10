@@ -1,14 +1,22 @@
 appId: com.jalcon00.finamind
 name: pago-tarjeta
 ---
-# Requiere haber pasado onboarding.yaml (tarjeta "Nu" con saldo de $3,000).
+# Requiere haber pasado onboarding.yaml (tarjeta "Banco Prueba" que debe $3,000).
 - launchApp
 - tapOn: Inicio
+# La tarjeta también sale en "Próximos pagos": se busca dentro del widget "Tarjetas".
 - scrollUntilVisible:
-    element: .*Nu.*
-- tapOn: .*Nu.*
+    element: Tarjetas
+    centerElement: true
+- tapOn:
+    text: .*Banco Prueba.*
+    below: Tarjetas
 - tapOn: Registrar pago
 - assertVisible: Pago de tarjeta
+# El monto ya viene puesto y su teclado abierto: se cierra tocando una etiqueta antes de Guardar.
+- tapOn: TARJETA
 - tapOn: Guardar
-# De vuelta en el detalle de la tarjeta, con el pago ya registrado.
-- assertVisible: Quiero pagar todo lo que debo
+# De vuelta en el detalle de la tarjeta: ya no debe nada.
+- assertVisible: \$0\.00
+- scrollUntilVisible:
+    element: Quiero pagar todo lo que debo

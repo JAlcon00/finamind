@@ -1,13 +1,16 @@
 appId: com.jalcon00.finamind
 name: captura
 ---
-# Requiere haber pasado onboarding.yaml.
+# Requiere haber pasado onboarding.yaml. Gasto en 3 toques: "+", categoría y Guardar.
 - launchApp
-- tapOn: Capturar movimiento
+- tapOn: Anotar un gasto o un ingreso
 - assertVisible: Nuevo movimiento
-- inputText: '250'
+- inputText: '25000'
+- tapOn: CATEGORÍA
+- scrollUntilVisible:
+    element: Comida y súper
 - tapOn: Comida y súper
 - tapOn: Guardar
-- assertVisible: Capturar movimiento
+- assertVisible: Anotar un gasto o un ingreso
 - tapOn: Movimientos
-- assertVisible: Comida y súper
+- assertVisible: .*Comida y súper.*

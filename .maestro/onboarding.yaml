@@ -1,46 +1,90 @@
 appId: com.jalcon00.finamind
 name: onboarding
 ---
+# Textos al día con el onboarding de 7 pasos: periodo, cuentas, tarjetas, ingresos, pagos fijos, reparto y metas.
+# Montos: el campo escribe desde la derecha como en las apps de bancos ('500000' = $5,000.00).
+# Sin hideKeyboard: el teclado numérico no tiene botón para cerrarse; se cierra tocando un texto fijo que quede
+# arriba del teclado (las etiquetas de los campos se ven en MAYÚSCULAS).
 - launchApp:
     clearState: true
+# 1. Periodo
 - assertVisible: '¡Bienvenido a FinaMind!'
 - tapOn: Continuar
-# Cuentas
+# 2. Cuentas: efectivo con $5,000
 - assertVisible: ¿Dónde está tu dinero?
+- tapOn: Efectivo
+- scrollUntilVisible:
+    element: Saldo actual
+    centerElement: true
 - tapOn: Saldo actual
-- inputText: '5000'
-- hideKeyboard
-- tapOn: Agregar cuenta
+- inputText: '500000'
+# Tocar un texto fijo cierra el teclado numérico (no tiene botón para cerrarse).
+- tapOn: Anota dónde guardas tu dinero.*
+- scrollUntilVisible:
+    element:
+      text: Agregar cuenta
+      below: Saldo actual
+- tapOn:
+    text: Agregar cuenta
+    below: Saldo actual
 - tapOn: Continuar
-# Tarjetas
+# 3. Tarjetas: "Banco Prueba" con límite de $20,000 y $3,000 por pagar
 - assertVisible: Tarjetas de crédito
+- scrollUntilVisible:
+    element: Nombre de la tarjeta
 - tapOn: Nombre de la tarjeta
-- inputText: Nu
+- inputText: Banco Prueba
+# Teclado de texto: Enter lo cierra. Si no, los toques siguientes caen sobre las teclas.
+- pressKey: Enter
+- scrollUntilVisible:
+    element: Límite de crédito
+    centerElement: true
 - tapOn: Límite de crédito
-- inputText: '20000'
-- tapOn: Saldo por pagar
-- inputText: '3000'
-- hideKeyboard
+- inputText: '2000000'
+- tapOn: ¿CUÁNTO TE PRESTA LA TARJETA?
+- scrollUntilVisible:
+    element: Cuánto debes
+    centerElement: true
+- tapOn: Cuánto debes
+- inputText: '300000'
+- tapOn: ¿CUÁNTO DEBES HOY?
 - scrollUntilVisible:
     element: Guardar tarjeta
 - tapOn: Guardar tarjeta
+# La tarjeta guardada aparece arriba de la lista; el formulario se quedó abajo.
+- scrollUntilVisible:
+    element: Banco Prueba
+    direction: UP
 - tapOn: Continuar
-# Ingresos
-- assertVisible: Tus ingresos fijos
-- tapOn: Sueldo
+# 4. Ingresos
+- assertVisible: ¿Cuánto te pagan?
+- scrollUntilVisible:
+    element: Nombre del ingreso
+- tapOn: Nombre del ingreso
 - inputText: Sueldo
+- pressKey: Enter
+- scrollUntilVisible:
+    element: Monto de cada pago
+    centerElement: true
 - tapOn: Monto de cada pago
-- inputText: '15000'
-- hideKeyboard
-- tapOn: Agregar ingreso
+- inputText: '1500000'
+- tapOn: NOMBRE
+- scrollUntilVisible:
+    element:
+      text: Agregar ingreso
+      below: Monto de cada pago
+- tapOn:
+    text: Agregar ingreso
+    below: Monto de cada pago
 - tapOn: Continuar
-# Gastos fijos
-- assertVisible: Tus gastos fijos
-- tapOn: No tengo gastos fijos
-# Cubetas
-- assertVisible: Reparte tu ingreso
+# 5. Pagos fijos
+- assertVisible: Tus pagos fijos
+- tapOn: No tengo pagos fijos
+# 6. Reparto
+- assertVisible: Divide tu dinero
 - tapOn: Continuar
-# Metas
+# 7. Metas
 - assertVisible: Tus metas
 - tapOn: Terminar
-- assertVisible: Capturar movimiento
+# Inicio
+- assertVisible: Anotar un gasto o un ingreso

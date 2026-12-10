@@ -5,9 +5,15 @@ on:
   push:
     branches: [main]
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   check:
+    name: Tipos, lint y pruebas
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -18,3 +24,20 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm run test:coverage
+      # P6: loadState con 3 años de datos (11 mil movimientos). Falla si la mediana pasa de 100 ms.
+      - name: Medir loadState
+        run: npx jest --testMatch '<rootDir>/test-utils/*.bench.ts'
+
+  doctor:
+    name: expo-doctor
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Revisa versiones de paquetes contra el SDK de Expo y la configuración de app.json.
+      - run: npx expo-doctor
