@@ -8,7 +8,7 @@ import { GoalBar } from '@/components/goal-bar';
 import { PressableScale } from '@/components/pressable-scale';
 import { HelpButton } from '@/components/help-button';
 import { Card, EmptyState, Reveal, Screen } from '@/components/screen';
-import { ACHIEVEMENTS, formatDate, formatMXN, goalProgress, goalsFitInSavings } from '@/domain';
+import { ACHIEVEMENTS, formatDate, formatMXN, formatRatePct, goalProgress, goalsFitInSavings } from '@/domain';
 import { Medal } from '@/features/achievements/medal';
 import { useAchievements } from '@/features/achievements/use-achievements';
 import { useCurrentPeriod } from '@/hooks/use-period';
@@ -75,6 +75,12 @@ export default function GoalsScreen() {
                   {formatMXN(p.savedCents)} de {formatMXN(g.targetCents)}
                   {g.deadline ? ` · para el ${formatDate(g.deadline)}` : ''}
                 </Text>
+                {p.rateBp ? (
+                  <Text className="text-sm text-positive dark:text-positive-dark">
+                    Rinde {formatRatePct(p.rateBp)} al año · +{formatMXN(p.earnedCents)} ganados
+                  </Text>
+                ) : null}
+                {p.reachesWithYield ? <Text className="text-sm font-medium text-ink dark:text-ink-dark">Con lo que gana, llega sola a la meta</Text> : null}
                 {p.suggestedPerPeriodCents ? (
                   <Text className="text-sm font-medium text-ink dark:text-ink-dark">
                     Guarda {formatMXN(p.suggestedPerPeriodCents)} cada {per} (te quedan {p.periodsLeft})

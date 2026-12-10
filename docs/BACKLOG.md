@@ -377,6 +377,13 @@ Formato Dado / Cuando / Entonces. Cada historia también cumple la Definición d
 - El contenido de cada widget se acomoda a su tamaño real (pequeño, mediano, grande) en cualquier iPhone: las listas muestran solo las filas que caben y las cifras principales crecen con el widget. Nada se corta, ni con texto grande (tope de 125% dentro de los widgets, como en iOS).
 - Cuando un monto cambia, la cifra cuenta hasta el valor nuevo y da un pequeño salto. Al abrir Inicio los widgets entran escalonados; un widget agregado entra solo; al cambiar de tamaño el contenido nuevo aparece con un fundido. Con "Reducir movimiento" no hay animaciones.
 
+**FM-45 Que mis metas ganen rendimiento con interés compuesto** (pedido del 10/12/2026)
+
+- Al crear una meta (pantalla y onboarding) se pregunta "¿Este dinero te da rendimiento?" y la tasa anual (p. ej. cajita de Nu 6.25% o 13%). En el detalle de una meta ya creada se puede activar, cambiar o quitar, con "¿Estás seguro?".
+- Lo guardado gana a diario con interés compuesto (tasa anual ÷ 365); $10,000 al 6.25% ganan $644.89 en un año. Lo ganado (aprox.) cuenta en el avance y en lo que se puede sacar.
+- La aportación sugerida usa interés compuesto hasta la fecha límite, así que baja; la meta dice cuánto pone el rendimiento por ti y avisa si llegas sin guardar más.
+- Al cambiar la tasa, lo ganado hasta hoy pasa a lo inicial y la tasa nueva cuenta desde ese día. Es aproximado: no descuenta la retención de impuesto del banco.
+
 ## 6. Definición de Listo (para empezar una historia)
 
 - Tiene RF y RN enlazados, criterios de aceptación y CC estimada.

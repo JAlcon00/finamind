@@ -12,6 +12,7 @@ export * from './dates';
 export * from './defaults';
 export * from './fixed-expenses';
 export * from './goals';
+export * from './goal-yield';
 export * from './health';
 export * from './income';
 export * from './money';
