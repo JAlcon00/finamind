@@ -7,6 +7,7 @@ import { Text } from '@/components/text';
 import { FormScreen, PrimaryButton } from '@/components/form';
 import { Card, CardTitle } from '@/components/screen';
 import { cardDebt, formatDate, formatMXN, payoffAsFixedExpenses, payoffPlanForCard, todayISO } from '@/domain';
+import { EstimateNote } from '@/features/legal/estimate-note';
 import { useFinance } from '@/state/finance-store';
 
 /** FM-15: "quiero pagar todo lo que debo" (RF-44, RN-09). */
@@ -95,6 +96,7 @@ export default function PayoffScreen() {
           </Text>
         </Card>
       ) : null}
+      <EstimateNote />
     </FormScreen>
   );
 }

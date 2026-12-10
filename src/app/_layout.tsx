@@ -8,6 +8,7 @@ import { useColorScheme } from 'nativewind';
 import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { LEGAL_VERSION } from '@/features/legal/documents';
 import { useAchievementWatcher } from '@/features/achievements/use-achievements';
 import { LockScreen } from '@/features/lock/lock-screen';
 import { PrivacyCover } from '@/features/lock/privacy-cover';
@@ -91,6 +92,8 @@ export default function RootLayout() {
   const dailyNudge = usePreferences((p) => p.dailyNudge);
   const nudgeHour = usePreferences((p) => p.nudgeHour);
   const hydrated = usePreferencesHydrated();
+  // Términos y Aviso de privacidad: se aceptan en el onboarding; si cambian, se piden una vez más al abrir.
+  const legalOk = usePreferences((p) => p.legalAccepted?.version === LEGAL_VERSION);
   const showLock = useAppLock();
   const locked = showLock && onboardingDone;
   // FM-41: guarda y festeja los logros nuevos (no durante el onboarding).
@@ -126,7 +129,10 @@ export default function RootLayout() {
           <Stack.Protected guard={!onboardingDone}>
             <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />
           </Stack.Protected>
-          <Stack.Protected guard={onboardingDone}>
+          <Stack.Protected guard={onboardingDone && !legalOk}>
+            <Stack.Screen name="terminos-nuevos" options={{ gestureEnabled: false }} />
+          </Stack.Protected>
+          <Stack.Protected guard={onboardingDone && legalOk}>
             <Stack.Screen name="(tabs)" />
             {/* S1: con la app bloqueada se cierran las hojas abiertas y ningún enlace finamind:// puede abrirlas. */}
             <Stack.Protected guard={!locked}>
@@ -152,6 +158,8 @@ export default function RootLayout() {
               <Stack.Screen name="logros" options={{ ...modal, title: 'Mis logros' }} />
             </Stack.Protected>
           </Stack.Protected>
+          {/* Se pueden leer desde el onboarding, antes de aceptar. No muestran datos del usuario. */}
+          <Stack.Screen name="legal/[doc]" options={{ ...modal, title: 'Legal' }} />
         </Stack>
         <UndoToast />
         {locked ? <LockScreen /> : null}

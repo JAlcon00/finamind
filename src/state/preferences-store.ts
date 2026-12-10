@@ -30,6 +30,9 @@ interface PreferencesState {
   /** FM-19 + FM-28: orden, tamaños y widgets ocultos del dashboard (se guarda en SQLite). */
   dashboard: DashboardLayout;
   setDashboard: (layout: DashboardLayout) => void;
+  /** Versión de los Términos y del Aviso de privacidad que aceptó (LEGAL_VERSION) y cuándo; nulo = aún no. */
+  legalAccepted: { version: string; at: string } | null;
+  acceptLegal: (version: string) => void;
 }
 
 /** Preferencias de la app guardadas en el teléfono (RF-73). */
@@ -50,6 +53,8 @@ export const usePreferences = create<PreferencesState>()(
       setLock: (lock) => set({ lock }),
       dashboard: DEFAULT_LAYOUT,
       setDashboard: (dashboard) => set({ dashboard }),
+      legalAccepted: null,
+      acceptLegal: (version) => set({ legalAccepted: { version, at: new Date().toISOString() } }),
     }),
     { name: 'finamind-preferences', storage: createJSONStorage(() => Storage) },
   ),

@@ -44,6 +44,9 @@ export const ICONS = {
   'questionmark.circle': 'help',
   'lightbulb.fill': 'lightbulb',
   'info.circle.fill': 'info',
+  circle: 'radio_button_unchecked',
+  'doc.text.fill': 'description',
+  'hand.raised.fill': 'front_hand',
 
   // Dinero y movimientos
   'dollarsign.circle.fill': 'paid',

@@ -9,6 +9,7 @@ import { buildDashboard, currentPaycheck, formatDate, monthStatement, monthlyTre
 import { CARD_META, DashboardEditor } from '@/features/dashboard/dashboard-editor';
 import { WidgetGrid } from '@/features/dashboard/widget-grid';
 import { WidgetView, type WidgetData } from '@/features/dashboard/widget-views';
+import { EstimateNote } from '@/features/legal/estimate-note';
 import { haptic } from '@/services/haptics';
 import { useFinance } from '@/state/finance-store';
 import { usePreferences } from '@/state/preferences-store';
@@ -81,7 +82,7 @@ export default function HomeScreen() {
         labelOf={(k) => CARD_META[k].label}
         render={(k, size) => <WidgetView k={k} size={size} data={data} />}
       />
-      {editing ? <DashboardEditor layout={layout} update={updateLayout} /> : null}
+      {editing ? <DashboardEditor layout={layout} update={updateLayout} /> : <EstimateNote />}
     </Screen>
   );
 }

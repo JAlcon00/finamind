@@ -8,6 +8,7 @@ import { Icon } from '@/components/icon';
 import { PaycheckCard } from '@/components/paycheck-card';
 import { EmptyState } from '@/components/screen';
 import { addDays, currentPaycheck, lastPaydayOn, paycheckPlan, shortDate, todayISO } from '@/domain';
+import { EstimateNote } from '@/features/legal/estimate-note';
 import { haptic } from '@/services/haptics';
 import { useFinance } from '@/state/finance-store';
 import { usePalette } from '@/theme/use-theme-sync';
@@ -62,6 +63,7 @@ export default function PaycheckScreen() {
         {prev ? <NavButton label={`Pago del ${shortDate(prev.date)}`} icon="chevron.left" onPress={() => setDate(prev.date)} /> : <View className="flex-1" />}
         {plan.next ? <NavButton label={`Pago del ${shortDate(plan.next.date)}`} icon="chevron.right" trailing onPress={() => setDate(plan.next?.date ?? null)} /> : null}
       </View>
+      <EstimateNote />
     </FormScreen>
   );
 }
