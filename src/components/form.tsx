@@ -235,7 +235,7 @@ export function PrimaryButton({ label, onPress, disabled, tone = 'brand' }: { la
       disabled={disabled}
       accessibilityRole="button"
       accessibilityState={{ disabled }}
-      className={`min-h-[52px] items-center justify-center rounded-2xl px-4 py-3.5 ${bg} ${disabled ? 'opacity-40' : ''}`}>
+      className={`min-h-[52px] items-center justify-center rounded-[14px] px-4 py-3.5 ${bg} ${disabled ? 'opacity-40' : ''}`}>
       <Text className={`text-[17px] font-semibold ${fg}`}>{label}</Text>
     </PressableScale>
   );

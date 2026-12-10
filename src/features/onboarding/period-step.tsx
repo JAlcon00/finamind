@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import { BrandLogo } from '@/components/brand';
 import { Chips, Field, FormScreen, PrimaryButton, Segmented } from '@/components/form';
 import type { BudgetPeriod, Weekday } from '@/domain';
 import { AcceptTerms } from '@/features/legal/accept-terms';
@@ -34,6 +35,7 @@ export function PeriodStep({ next }: StepProps) {
 
   return (
     <FormScreen footer={<PrimaryButton label="Continuar" disabled={!accepted} onPress={save} />}>
+      <BrandLogo height={34} />
       <StepIntro title="¡Bienvenido a FinaMind!" detail="Primero, ¿cada cuánto te pagan? Así organizo tu dinero al mismo ritmo." />
       <Segmented options={PERIODS} value={period} onChange={setPeriod} />
       {period === 'weekly' ? (

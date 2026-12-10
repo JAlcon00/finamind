@@ -48,6 +48,15 @@ Monograma FM de un solo trazo: la F abre la tapa y la M guarda. La marca hace **
 - Pantalla de carga: lima con monograma tinta en claro y tinta con monograma lima en oscuro, monograma a 76 pt de ancho (`splash-icon.png` y `splash-icon-dark.png`, recortados al trazo).
 - Expo Go muestra su propio ícono y pantalla de carga: estos solo se ven en una build propia (`npx expo run:ios`, EAS o TestFlight).
 
+## Logo dentro de la app (`src/components/brand.tsx`)
+
+- `BrandLogo`: logo horizontal (símbolo + logotipo). Tinta en claro; en oscuro, símbolo lima y logotipo blanco. Va en la bienvenida y en la pantalla de bloqueo.
+- `BrandBadge`: la insignia (monograma tinta en su cuadro lima), como el ícono. Tapa la app en el selector de apps.
+- `BrandMark`: el monograma solo (mínimo 16 pt de alto).
+- Los trazos se copian tal cual de los SVG de la identidad: no se redibujan ni se escribe "FinaMind" con otra fuente.
+- Medallas (`src/features/achievements/medal.tsx`): la forma del ícono con el monograma acuñado en Bronce, Plata, Oro o Esmeralda; el ícono del logro va en una ficha chica en la esquina.
+- Radios: botón 14, tarjeta 16, widget y Puedes gastar hoy 22.
+
 ## Widgets de Inicio: fichas de color con ícono (FM-44)
 
 - Cada widget tiene un color propio en `tokens.json › widgets` (pareja de degradado). Lo usan la ficha del ícono (`IconTile`) y un tinte suave que baja desde la esquina (13% en claro, 26% en oscuro).

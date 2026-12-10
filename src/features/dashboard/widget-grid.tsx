@@ -328,7 +328,7 @@ function GridItem({ id, size, label, index, count, editing, shared, update, onEn
 
   return (
     <GestureDetector gesture={pan}>
-      <Animated.View exiting={exitFade} style={[{ position: 'absolute', shadowColor: '#000', shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, borderRadius: 24 }, frame]}>
+      <Animated.View exiting={exitFade} style={[{ position: 'absolute', shadowColor: '#000', shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, borderRadius: 22 }, frame]}>
         <View
           accessible={editing}
           accessibilityLabel={editing ? `${label}, widget ${WIDGET_SIZE_LABEL[size]}` : undefined}
@@ -338,7 +338,7 @@ function GridItem({ id, size, label, index, count, editing, shared, update, onEn
           onAccessibilityAction={(e) => onAction(e.nativeEvent.actionName)}
           // En edición, tocar un widget no sale del modo (solo tocar fuera de ellos).
           onStartShouldSetResponder={() => editing}
-          className="flex-1 overflow-hidden rounded-3xl">
+          className="flex-1 overflow-hidden rounded-[22px]">
           <Animated.View entering={enterWidget(index)} pointerEvents={editing ? 'none' : 'auto'} className="flex-1">
             {/* Al cambiar de tamaño, el contenido nuevo aparece con un fundido mientras el marco se estira. */}
             <Animated.View key={size} entering={settled ? FadeIn.duration(260) : undefined} className="flex-1">
