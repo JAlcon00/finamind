@@ -168,6 +168,13 @@ export const HELP = {
     why: 'Ponerle nombre, monto y fecha hace que ahorrar sea más fácil: sabes para qué es y cuánto falta.',
     tip: 'Mejor poquito cada vez que te pagan que mucho de golpe. Lo importante es no saltarte ninguna.',
   },
+  rendimiento: {
+    term: 'Rendimiento',
+    meaning: 'Lo que te paga el banco por dejarle tu dinero guardado. Se dice en % al año, pero se gana un poquito cada día.',
+    why: 'Cada día ganas también sobre lo que ganaste antes (eso es el interés compuesto). Por eso tu meta crece sola y te pido guardar un poco menos.',
+    tip: 'Busca en tu app del banco la tasa "anual" de tu cajita o cuenta de ahorro. Lo que te muestro es aproximado: el banco puede retener un poquito de impuesto.',
+    example: 'Con $10,000 al 13% al año ganas como $3.56 al día y casi $1,388 en un año.',
+  },
   fondoEmergencia: {
     term: 'Fondo de emergencia',
     meaning: 'Dinero guardado solo para imprevistos (doctor, quedarte sin trabajo). Lo ideal: lo que gastas en 3 a 6 meses.',

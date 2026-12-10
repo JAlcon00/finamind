@@ -228,8 +228,33 @@ export function createFinanceRepository(db: DB) {
 
     async addGoal(goal: Omit<Goal, 'id'>): Promise<string> {
       const id = randomUUID();
-      await db.insert(s.goals).values({ ...goal, id, deadline: goal.deadline ?? null, contributionCents: goal.contributionCents ?? null });
+      await db.insert(s.goals).values({
+        ...goal,
+        id,
+        deadline: goal.deadline ?? null,
+        contributionCents: goal.contributionCents ?? null,
+        annualRateBp: goal.annualRateBp ?? null,
+        yieldSince: goal.annualRateBp ? (goal.yieldSince ?? null) : null,
+      });
       return id;
+    },
+
+    /**
+     * FM-45: activar, cambiar o quitar el rendimiento de una meta. Al cambiar la tasa, lo ganado
+     * hasta hoy se guarda como parte de lo inicial y la tasa nueva cuenta desde `since`.
+     */
+    async setGoalYield(goalId: string, annualRateBp: number | null, since: string, earnedSoFarCents: number): Promise<void> {
+      const [row] = await db.select({ initialCents: s.goals.initialCents }).from(s.goals).where(eq(s.goals.id, goalId));
+      if (!row) return;
+      await db
+        .update(s.goals)
+        .set({
+          initialCents: row.initialCents + Math.max(0, earnedSoFarCents),
+          annualRateBp: annualRateBp && annualRateBp > 0 ? annualRateBp : null,
+          yieldSince: annualRateBp && annualRateBp > 0 ? since : null,
+          updatedAt: now(),
+        })
+        .where(eq(s.goals.id, goalId));
     },
 
     /** FM-17: retiro (RN-11) y si se mantiene la aportación o se recalcula. */

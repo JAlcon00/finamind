@@ -213,6 +213,22 @@ describe('metas', () => {
     await repo.deleteGoal(goalId);
     expect((await repo.loadState()).goals).toEqual([]);
   });
+
+  it('FM-45: guarda el rendimiento, lo cambia sumando lo ganado y lo quita', async () => {
+    const goalId = await repo.addGoal({ name: 'Cajita', targetCents: 1000000, initialCents: 100000, color: '#000', annualRateBp: 1300, yieldSince: '2026-12-01' });
+    const noRate = await repo.addGoal({ name: 'Sin', targetCents: 1, initialCents: 0, color: '#000', yieldSince: '2026-12-01' });
+    let st = await repo.loadState();
+    expect(st.goals.find((g) => g.id === goalId)).toMatchObject({ annualRateBp: 1300, yieldSince: '2026-12-01' });
+    expect(st.goals.find((g) => g.id === noRate)?.yieldSince).toBeUndefined();
+    await repo.setGoalYield(goalId, 625, '2026-12-10', 320);
+    st = await repo.loadState();
+    expect(st.goals.find((g) => g.id === goalId)).toMatchObject({ initialCents: 100320, annualRateBp: 625, yieldSince: '2026-12-10' });
+    await repo.setGoalYield(goalId, null, '2026-12-11', -5);
+    const off = (await repo.loadState()).goals.find((g) => g.id === goalId);
+    expect(off).toMatchObject({ initialCents: 100320 });
+    expect(off?.annualRateBp).toBeUndefined();
+    await repo.setGoalYield('no-existe', 625, '2026-12-10', 1);
+  });
 });
 
 describe('cuentas', () => {

@@ -217,6 +217,10 @@ export interface Goal {
   color: string;
   /** Aportación por periodo que el usuario decidió mantener (RN-11). Sin valor = se calcula con RN-10. */
   contributionCents?: Cents;
+  /** FM-45: rendimiento anual en puntos base (625 = 6.25%). Sin valor = no genera intereses. */
+  annualRateBp?: number;
+  /** FM-45: desde qué día cuenta el rendimiento (al crear la meta o al activarlo). */
+  yieldSince?: ISODate;
 }
 
 /** Cierre de periodo: a dónde fue el sobrante de Libre (RN-12). */

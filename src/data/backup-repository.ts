@@ -27,7 +27,20 @@ const TABLES: Record<BackupTable, SQLiteTable> = {
 const CHUNK = 50;
 
 /** Columnas de texto que guardan una fecha de negocio 'YYYY-MM-DD'. */
-const DATE_COLUMNS = new Set(['date', 'startDate', 'anchorDate', 'endDate', 'balanceDate', 'nextPaymentDate', 'statementCutoff', 'deadline', 'firstDue', 'periodStart', 'periodEnd']);
+const DATE_COLUMNS = new Set([
+  'date',
+  'startDate',
+  'anchorDate',
+  'endDate',
+  'balanceDate',
+  'nextPaymentDate',
+  'statementCutoff',
+  'deadline',
+  'firstDue',
+  'periodStart',
+  'periodEnd',
+  'yieldSince',
+]);
 
 const TYPE: Record<string, ColumnSpec['type']> = { number: 'integer', boolean: 'boolean', json: 'json', string: 'string' };
 

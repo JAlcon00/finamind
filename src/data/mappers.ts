@@ -100,6 +100,8 @@ export const toGoal = (r: Row<typeof s.goals>): Goal => ({
   deadline: opt(r.deadline),
   color: r.color,
   contributionCents: opt(r.contributionCents),
+  annualRateBp: opt(r.annualRateBp),
+  yieldSince: opt(r.yieldSince),
 });
 
 export const toTransaction = (r: Row<typeof s.transactions>): Transaction => ({

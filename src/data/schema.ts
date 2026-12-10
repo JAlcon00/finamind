@@ -146,6 +146,9 @@ export const goals = sqliteTable('goals', {
   color: text('color').notNull(),
   /** Aportación fija que el usuario decidió mantener tras un retiro (RN-11). */
   contributionCents: integer('contribution_cents'),
+  /** FM-45: rendimiento anual en puntos base y desde cuándo cuenta. */
+  annualRateBp: integer('annual_rate_bp'),
+  yieldSince: text('yield_since'),
   ...timestamps,
 });
 
