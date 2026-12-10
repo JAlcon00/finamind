@@ -111,14 +111,14 @@ jobs:
           # El runner es lento: darle 4 min al driver de Maestro para arrancar.
           MAESTRO_DRIVER_STARTUP_TIMEOUT: 240000
           MAESTRO_CLI_NO_ANALYTICS: 1
-        run: maestro test --device "$SIM_UDID" .maestro --format junit --output maestro-report.xml
+        run: maestro test --device "$SIM_UDID" .maestro --format junit --output maestro-report.xml --debug-output maestro-debug
 
       # Si un paso falla, deja en el log lo que había en pantalla (las capturas van en el artefacto "maestro").
       - name: Textos en pantalla al fallar
         if: failure()
         run: |
           echo "== Pasos del flujo =="
-          for f in ~/.maestro/tests/*/commands-*.json; do
+          for f in maestro-debug/commands-*.json maestro-debug/*/commands-*.json; do
             [ -f "$f" ] || continue
             echo "-- $(basename "$f")"
             python3 -c "
@@ -157,5 +157,5 @@ jobs:
           name: maestro
           path: |
             maestro-report.xml
-            ~/.maestro/tests/
+            maestro-debug/
           if-no-files-found: ignore

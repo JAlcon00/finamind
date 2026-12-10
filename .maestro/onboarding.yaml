@@ -51,7 +51,10 @@ name: onboarding
 - scrollUntilVisible:
     element: Guardar tarjeta
 - tapOn: Guardar tarjeta
-- assertVisible: Banco Prueba
+# La tarjeta guardada aparece arriba de la lista; el formulario se quedó abajo.
+- scrollUntilVisible:
+    element: Banco Prueba
+    direction: UP
 - tapOn: Continuar
 # 4. Ingresos
 - assertVisible: ¿Cuánto te pagan?
