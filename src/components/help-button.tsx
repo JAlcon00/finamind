@@ -84,13 +84,13 @@ export function HelpSheet({ topic, visible, onClose }: { topic: HelpTopic; visib
             </Text>
             <Text className="text-[17px] leading-6 text-ink dark:text-ink-dark">{entry.meaning}</Text>
             {entry.why ? (
-              <Section icon="info.circle.fill" title="¿Por qué importa?" tint={colors.petroleo}>
+              <Section icon="info.circle.fill" title="¿Por qué importa?" tint={colors.grafito}>
                 <Text className="text-base leading-6 text-ink dark:text-ink-dark">{entry.why}</Text>
               </Section>
             ) : null}
             {entry.tip ? (
               <View className="rounded-2xl bg-brand-soft p-3 dark:bg-brand-soft-dark">
-                <Section icon="lightbulb.fill" title="Consejo" tint={colors.brand}>
+                <Section icon="lightbulb.fill" title="Consejo" tint={colors.link}>
                   <Text className="text-base leading-6 text-ink dark:text-ink-dark">{entry.tip}</Text>
                 </Section>
               </View>
@@ -106,7 +106,7 @@ export function HelpSheet({ topic, visible, onClose }: { topic: HelpTopic; visib
               <Text className="text-[17px] font-semibold text-on-brand dark:text-on-brand-dark">Entendido</Text>
             </PressableScale>
             <Pressable onPress={seeAll} accessibilityRole="link" className="min-h-11 items-center justify-center active:opacity-50">
-              <Text className="text-[15px] font-medium text-brand dark:text-brand-dark">Ver todas las palabras</Text>
+              <Text className="text-[15px] font-medium text-link dark:text-link-dark">Ver todas las palabras</Text>
             </Pressable>
           </View>
         </Animated.View>

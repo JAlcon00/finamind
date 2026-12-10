@@ -228,7 +228,7 @@ export function DateField({ value, onChange, minimumDate }: { value: ISODate; on
 
 export function PrimaryButton({ label, onPress, disabled, tone = 'brand' }: { label: string; onPress: () => void; disabled?: boolean; tone?: 'brand' | 'danger' | 'plain' }) {
   const bg = { brand: 'bg-brand dark:bg-brand-dark', danger: 'bg-danger', plain: 'bg-brand-soft dark:bg-brand-soft-dark' }[tone];
-  const fg = tone === 'plain' ? 'text-brand dark:text-brand-dark' : 'text-on-brand dark:text-on-brand-dark';
+  const fg = { brand: 'text-on-brand dark:text-on-brand-dark', danger: 'text-white', plain: 'text-link dark:text-link-dark' }[tone];
   return (
     <PressableScale
       onPress={onPress}
@@ -244,7 +244,7 @@ export function PrimaryButton({ label, onPress, disabled, tone = 'brand' }: { la
 export function LinkButton({ label, onPress, tone = 'brand' }: { label: string; onPress: () => void; tone?: 'brand' | 'danger' }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="button" hitSlop={12} className="min-h-11 justify-center">
-      <Text className={`text-base font-medium ${tone === 'danger' ? 'text-danger dark:text-danger-dark' : 'text-brand dark:text-brand-dark'}`}>{label}</Text>
+      <Text className={`text-base font-medium ${tone === 'danger' ? 'text-danger dark:text-danger-dark' : 'text-link dark:text-link-dark'}`}>{label}</Text>
     </Pressable>
   );
 }

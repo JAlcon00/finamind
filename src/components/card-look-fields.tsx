@@ -49,7 +49,7 @@ function DesignPicker({ value, onChange }: { value: string; onChange: (key: stri
             accessibilityLabel={d.name}
             accessibilityState={{ selected }}
             hitSlop={4}
-            style={{ borderRadius: 12, padding: 3, borderWidth: 2, borderColor: selected ? colors.brand : 'transparent' }}>
+            style={{ borderRadius: 12, padding: 3, borderWidth: 2, borderColor: selected ? colors.link : 'transparent' }}>
             <LinearGradient
               colors={d.gradient}
               start={{ x: 0, y: 0 }}

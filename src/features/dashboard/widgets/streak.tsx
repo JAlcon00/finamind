@@ -28,7 +28,7 @@ function NoSpendButton({ today }: { today: ISODate }) {
       accessibilityLabel="Hoy no gasté nada"
       accessibilityHint="Cuenta el día para tu racha sin anotar un gasto"
       className="min-h-[36px] items-center justify-center rounded-full bg-brand-soft px-3 active:opacity-70 dark:bg-brand-soft-dark">
-      <Text className="text-[13px] font-semibold text-brand dark:text-brand-dark" numberOfLines={1} adjustsFontSizeToFit>
+      <Text className="text-[13px] font-semibold text-link dark:text-link-dark" numberOfLines={1} adjustsFontSizeToFit>
         Hoy no gasté nada
       </Text>
     </Pressable>

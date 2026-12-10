@@ -41,7 +41,7 @@ export function GoalBar({ pct, level, color }: { pct: number; level: number; col
       <View className="flex-row items-center justify-between">
         <Animated.View style={badge} className="flex-row gap-1">
           {Array.from({ length: GOAL_LEVELS }, (_, i) => (
-            <Icon key={i} name={i < level ? 'star.fill' : 'star'} size={16} color={i < level ? colors.goldText : colors.muted} />
+            <Icon key={i} name={i < level ? 'star.fill' : 'star'} size={16} color={i < level ? colors.limeText : colors.muted} />
           ))}
         </Animated.View>
         <Text className="text-sm font-semibold text-ink2 dark:text-ink2-dark">

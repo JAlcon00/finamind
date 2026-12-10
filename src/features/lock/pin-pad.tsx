@@ -21,9 +21,9 @@ function Key({ k, onPress, bioLabel }: { k: (typeof KEYS)[number]; onPress: () =
       accessibilityLabel={a11y}
       className={`h-20 w-20 items-center justify-center rounded-full ${digit ? 'bg-card active:bg-fill dark:bg-card-dark dark:active:bg-fill-dark' : ''}`}>
       {k === 'del' ? (
-        <Icon name="delete.left" size={26} color={colors.brand} />
+        <Icon name="delete.left" size={26} color={colors.link} />
       ) : (
-        <Text className={digit ? 'text-3xl text-ink dark:text-ink-dark' : 'text-sm font-medium text-brand dark:text-brand-dark'}>{label}</Text>
+        <Text className={digit ? 'text-3xl text-ink dark:text-ink-dark' : 'text-sm font-medium text-link dark:text-link-dark'}>{label}</Text>
       )}
     </Pressable>
   );
@@ -56,7 +56,7 @@ export function PinPad({
     <View className="items-center gap-8">
       <View className="flex-row gap-4" accessible accessibilityLabel={`${value.length} de ${length} dígitos`}>
         {Array.from({ length }, (_, i) => (
-          <View key={i} className={`h-4 w-4 rounded-full border-2 border-brand dark:border-brand-dark ${i < value.length ? 'bg-brand dark:bg-brand-dark' : ''}`} />
+          <View key={i} className={`h-4 w-4 rounded-full border-2 border-link dark:border-link-dark ${i < value.length ? 'bg-link dark:bg-link-dark' : ''}`} />
         ))}
       </View>
       <View className={`w-72 flex-row flex-wrap justify-between gap-y-4 ${disabled ? 'opacity-40' : ''}`}>

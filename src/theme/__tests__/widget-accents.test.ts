@@ -8,12 +8,16 @@ describe('colores de los widgets de Inicio', () => {
   });
 
   it('el ícono blanco se distingue en todo el degradado de su ficha (≥3:1)', () => {
-    const weak = DASHBOARD_CARDS.flatMap((k) => widgetAccent(k).filter((c) => contrastRatio('#FFFFFF', c) < 3).map((c) => `${k} ${c}`));
+    const weak = DASHBOARD_CARDS.flatMap((k) =>
+      widgetAccent(k)
+        .filter((c) => contrastRatio('#FFFFFF', c) < 3)
+        .map((c) => `${k} ${c}`),
+    );
     expect(weak).toEqual([]);
   });
 
-  it('un widget desconocido usa el color de marca', () => {
-    expect(widgetAccent('nuevo')).toEqual(['#064E3B', '#064E3B']);
+  it('un widget desconocido usa el verde de enlaces', () => {
+    expect(widgetAccent('nuevo')).toEqual(['#15803D', '#15803D']);
   });
 
   it('agrega transparencia a un color', () => {

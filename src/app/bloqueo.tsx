@@ -80,7 +80,7 @@ export default function SetupLockScreen() {
       <PinPad value={pin} onChange={onChange} length={length} disabled={done} />
       {first === null && !done ? (
         <Pressable onPress={switchLength} accessibilityRole="button" hitSlop={12}>
-          <Text className="text-sm font-medium text-brand dark:text-brand-dark">{length === 4 ? 'Mejor uno de 6 números (más seguro)' : 'Mejor uno de 4 números'}</Text>
+          <Text className="text-sm font-medium text-link dark:text-link-dark">{length === 4 ? 'Mejor uno de 6 números (más seguro)' : 'Mejor uno de 4 números'}</Text>
         </Pressable>
       ) : null}
     </View>

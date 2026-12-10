@@ -4,28 +4,29 @@ Fuente única de color: `src/theme/tokens.json`. De ahí salen las clases de Nat
 
 ## Roles de color
 
-La identidad es **Emerald Wealth** (docs/IDENTIDAD.md, FM-26). Aquí están sus valores como roles. Cada rol tiene versión clara y oscura: `text-ink dark:text-ink-dark`. Un relleno de marca lleva `bg-brand dark:bg-brand-dark` y su texto `text-on-brand dark:text-on-brand-dark`.
+La identidad es **FinaMind, lima y tinta** (docs/IDENTIDAD.md). Aquí están sus valores como roles. Cada rol tiene versión clara y oscura: `text-ink dark:text-ink-dark`. Un relleno de marca (lima) lleva `bg-brand dark:bg-brand-dark` y su texto `text-on-brand dark:text-on-brand-dark` (tinta). Enlaces e íconos de acción van en `text-link dark:text-link-dark`, nunca en lima.
 
-| Rol                  | Claro             | Oscuro            | Para qué                                       | Contraste medido                              |
-| -------------------- | ----------------- | ----------------- | ---------------------------------------------- | --------------------------------------------- |
-| `canvas`             | #F5F7F5 (mineral) | #000000           | Fondo de pantalla                              | —                                             |
-| `card`               | #FFFFFF           | #1C1C1E           | Tarjetas y listas                              | —                                             |
-| `fill`               | #E7ECE9           | #2C2C2E           | Pistas de barras, segmentos, filas presionadas | —                                             |
-| `raised`             | #FFFFFF           | #48484A           | Segmento seleccionado                          | —                                             |
-| `line`               | #D9E0DC           | #38383A           | Separadores                                    | —                                             |
-| `ink`                | #0F172A           | #F8FAFC           | Texto principal                                | ≥15:1                                         |
-| `ink2`               | #475569           | #A3B0C2           | Texto secundario                               | 7.0:1 sobre mineral, 6.3:1 sobre fill / 7.7:1 |
-| `brand`              | #064E3B           | #34D399           | Acento único y Ahorro                          | 9.0:1 sobre mineral / 8.9:1                   |
-| `on-brand`           | #FFFFFF           | #022C22           | Texto sobre relleno de marca                   | 9.7:1 / 7.9:1                                 |
-| `brand-soft`         | #DCECE4 (salvia)  | #0E2B22           | Botones secundarios, fondos de realce          | brand encima 7.9:1 / 7.9:1                    |
-| `petroleo`           | #102D40           | #8FB3CC           | Cubeta Fijos                                   | 14.3:1 / 6.3:1 sobre fill                     |
-| `gold-text`          | #7A6230           | #D4BC8A           | Texto dorado (Libre)                           | 5.8:1                                         |
-| `positive`           | #15803D           | #4ADE80           | Ingresos, metas cumplidas                      | 5.0:1 / 9.8:1                                 |
-| `danger`             | #B91C1C           | #F87171           | Borrar, excedido, vencido (solo eso)           | 6.5:1 / 6.2:1                                 |
-| `warning`            | #B45309           | #FBBF24           | Avisos                                         | 4.5:1 sobre su fondo suave                    |
-| `income` / `expense` | #15803D / #64748B | #4ADE80 / #94A3B8 | Gráficas: gasto en neutral, no en rojo         | 5.0:1 / 4.8:1                                 |
+| Rol                  | Claro             | Oscuro            | Para qué                                       | Contraste medido           |
+| -------------------- | ----------------- | ----------------- | ---------------------------------------------- | -------------------------- |
+| `canvas`             | #F2F4F1 (niebla)  | #000000           | Fondo de pantalla                              | —                          |
+| `card`               | #FFFFFF           | #1C1C1E           | Tarjetas y listas                              | —                          |
+| `fill`               | #E6EAE4           | #2C2C2E           | Pistas de barras, segmentos, filas presionadas | —                          |
+| `raised`             | #FFFFFF           | #48484A           | Segmento seleccionado                          | —                          |
+| `line`               | #E2E6E0           | #38383A           | Separadores                                    | —                          |
+| `ink`                | #151B26 (tinta)   | #F8FAFC           | Texto principal                                | ≥15:1                      |
+| `ink2`               | #475569           | #A3B0C2           | Texto secundario                               | 6.9:1 sobre niebla / 7.7:1 |
+| `brand`              | #A3E635 (lima)    | #A3E635           | Botón principal, chips elegidos, botón +       | Relleno; no es texto       |
+| `on-brand`           | #151B26           | #151B26           | Texto sobre lima                               | 11.5:1                     |
+| `link`               | #15803D           | #4ADE80           | Enlaces, íconos de acción, pestaña activa      | 4.5:1 sobre niebla / 9.8:1 |
+| `brand-soft`         | #F0F8E0           | #1B2612           | Botones secundarios, fondos de realce          | link encima 4.6:1 / 9.0:1  |
+| `grafito`            | #1E2533           | #94A3B8           | Pagos fijos, títulos de apoyo en ayudas        | 15.4:1 / 5.4:1 sobre fill  |
+| `lime-text`          | #4D7C0F           | #BEF264           | Lima legible (estrellas de metas y logros)     | 5.0:1 / 13:1               |
+| `positive`           | #15803D           | #4ADE80           | Ingresos, metas cumplidas                      | 5.0:1 / 9.8:1              |
+| `danger`             | #B91C1C           | #F87171           | Borrar, excedido, vencido (solo eso)           | 6.5:1 / 6.2:1              |
+| `warning`            | #B45309           | #FBBF24           | Avisos                                         | 4.5:1 sobre su fondo suave |
+| `income` / `expense` | #15803D / #64748B | #4ADE80 / #94A3B8 | Gráficas: gasto en neutral, no en rojo         | 5.0:1 / 4.8:1              |
 
-Otros grupos en `tokens.json`: `buckets` (Fijos petróleo, Ahorro esmeralda, Libre dorado, excedido rojo; degradado sutil del mismo tono, por modo), `health` (semáforo con ≥3.4:1 en cada modo), `tiles` (cuadros de íconos de Ajustes, decorativos) y `hero` (tarjeta "Libre para gastar hoy": esmeralda → petróleo con texto blanco 9.7:1 y etiqueta dorada 5.3:1).
+Otros grupos en `tokens.json`: `buckets` (Pagos fijos grafito, Ahorro verde, Para gastar lima, excedido rojo; de oscuro a claro, con degradado sutil del mismo tono), `health` (semáforo con ≥3.4:1 en cada modo), `tiles` (cuadros de íconos de Ajustes, decorativos) y `hero` (tarjeta "Puedes gastar hoy": tinta → grafito con monto blanco 15.4:1 y etiqueta lima 10.2:1).
 
 ## Movimiento (`src/theme/motion.ts`)
 

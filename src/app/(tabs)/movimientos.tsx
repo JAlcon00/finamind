@@ -199,7 +199,7 @@ export default function MovementsScreen() {
 
       {groups.length === 0 ? (
         <Reveal>
-          <EmptyState icon={<Icon name="tray" color={colors.brand} size={28} />} title="Sin movimientos" detail="Toca + para registrar un gasto o un ingreso." />
+          <EmptyState icon={<Icon name="tray" color={colors.link} size={28} />} title="Sin movimientos" detail="Toca + para registrar un gasto o un ingreso." />
         </Reveal>
       ) : null}
 

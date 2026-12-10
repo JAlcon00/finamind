@@ -46,7 +46,7 @@ export function Kpis({ d }: { d: Dashboard }) {
       <View className="flex-row gap-3">
         <Kpi label="Te entra" cents={d.incomeCents} icon="arrow.down.circle.fill" tone={colors.income} />
         <Kpi label="Gastaste" cents={d.totals.expenseCents} icon="arrow.up.circle.fill" tone={colors.expense} />
-        <Kpi label="Ahorraste" cents={d.totals.savingCents} icon="leaf.fill" tone={colors.brand} />
+        <Kpi label="Ahorraste" cents={d.totals.savingCents} icon="leaf.fill" tone={colors.link} />
       </View>
     </View>
   );

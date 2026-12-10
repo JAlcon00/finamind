@@ -59,7 +59,7 @@ export function heroFont(box: WidgetBox, ratio: number, min: number, max: number
 export function IconTile({ icon, accent, size = 32, glass = false }: { icon: IconName; accent: [string, string]; size?: number; glass?: boolean }) {
   const radius = Math.round(size * 0.3);
   if (glass) {
-    // Sobre un fondo de color (la tarjeta esmeralda): ficha de vidrio blanco.
+    // Sobre un fondo de color (la tarjeta tinta): ficha de vidrio blanco.
     return (
       <View style={{ width: size, height: size, borderRadius: radius, backgroundColor: 'rgba(255,255,255,0.16)' }} className="items-center justify-center">
         <Icon name={icon} color="#FFFFFF" size={Math.round(size * 0.54)} weight="semibold" />

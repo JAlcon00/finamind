@@ -46,7 +46,7 @@ export default function GoalsScreen() {
 
       {state.goals.length === 0 ? (
         <EmptyState
-          icon={<Icon name="flag.checkered" color={colors.brand} size={28} />}
+          icon={<Icon name="flag.checkered" color={colors.link} size={28} />}
           title="Aún no tienes metas"
           detail={`Dime cuánto quieres juntar y para cuándo, y te digo cuánto guardar cada ${per}.`}
         />

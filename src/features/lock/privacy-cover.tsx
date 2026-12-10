@@ -25,7 +25,7 @@ export function PrivacyCover() {
       className="absolute inset-0 z-50 items-center justify-center gap-3 bg-canvas dark:bg-canvas-dark"
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants">
-      <Icon name="lock.fill" size={40} color={colors.brand} />
+      <Icon name="lock.fill" size={40} color={colors.link} />
       <Text className="text-2xl font-semibold text-ink dark:text-ink-dark">FinaMind</Text>
     </View>
   );

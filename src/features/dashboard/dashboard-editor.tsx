@@ -71,7 +71,7 @@ export function DashboardEditor({ layout, update }: { layout: DashboardLayout; u
         }}
         accessibilityRole="button"
         className="min-h-11 items-center justify-center">
-        <Text className="text-base font-medium text-brand dark:text-brand-dark">Restablecer acomodo original</Text>
+        <Text className="text-base font-medium text-link dark:text-link-dark">Restablecer acomodo original</Text>
       </Pressable>
     </Animated.View>
   );

@@ -24,9 +24,9 @@ function NavButton({ label, icon, onPress, trailing }: { label: string; icon: 'c
       accessibilityRole="button"
       accessibilityLabel={label}
       className={`min-h-11 flex-1 flex-row items-center gap-1 rounded-2xl bg-card px-3 dark:bg-card-dark ${trailing ? 'justify-end' : ''}`}>
-      {trailing ? null : <Icon name={icon} color={colors.brand} size={15} />}
-      <Text className="text-[15px] font-medium text-brand dark:text-brand-dark">{label}</Text>
-      {trailing ? <Icon name={icon} color={colors.brand} size={15} /> : null}
+      {trailing ? null : <Icon name={icon} color={colors.link} size={15} />}
+      <Text className="text-[15px] font-medium text-link dark:text-link-dark">{label}</Text>
+      {trailing ? <Icon name={icon} color={colors.link} size={15} /> : null}
     </Pressable>
   );
 }
@@ -42,12 +42,12 @@ export default function PaycheckScreen() {
     return (
       <FormScreen>
         <EmptyState
-          icon={<Icon name="banknote.fill" color={colors.brand} size={28} />}
+          icon={<Icon name="banknote.fill" color={colors.link} size={28} />}
           title="Aún no sé cuándo te pagan"
           detail="Agrega tu sueldo y cada cuándo te pagan para decirte cuánto apartar de cada pago."
         />
         <Pressable onPress={() => router.push('/ingresos')} accessibilityRole="button" className="min-h-11 items-center justify-center">
-          <Text className="text-[17px] font-medium text-brand dark:text-brand-dark">Agregar mi sueldo</Text>
+          <Text className="text-[17px] font-medium text-link dark:text-link-dark">Agregar mi sueldo</Text>
         </Pressable>
       </FormScreen>
     );

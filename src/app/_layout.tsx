@@ -68,12 +68,12 @@ const navFonts = {
 const navLight = {
   ...DefaultTheme,
   fonts: navFonts,
-  colors: { ...DefaultTheme.colors, primary: palette.light.brand, background: palette.light.canvas, card: palette.light.card, text: palette.light.ink, border: palette.light.line },
+  colors: { ...DefaultTheme.colors, primary: palette.light.link, background: palette.light.canvas, card: palette.light.card, text: palette.light.ink, border: palette.light.line },
 };
 const navDark = {
   ...DarkTheme,
   fonts: navFonts,
-  colors: { ...DarkTheme.colors, primary: palette.dark.brand, background: palette.dark.canvas, card: palette.dark.card, text: palette.dark.ink, border: palette.dark.line },
+  colors: { ...DarkTheme.colors, primary: palette.dark.link, background: palette.dark.canvas, card: palette.dark.card, text: palette.dark.ink, border: palette.dark.line },
 };
 
 export default function RootLayout() {

@@ -23,16 +23,16 @@ export function AcceptTerms({ checked, onChange }: { checked: boolean; onChange:
         accessibilityRole="checkbox"
         accessibilityState={{ checked }}
         className="min-h-11 flex-row items-center gap-3">
-        <Icon name={checked ? 'checkmark.circle.fill' : 'circle'} size={24} color={checked ? colors.brand : colors.muted} />
+        <Icon name={checked ? 'checkmark.circle.fill' : 'circle'} size={24} color={checked ? colors.link : colors.muted} />
         <Text className="flex-1 text-base text-ink dark:text-ink-dark">Leí y acepto los Términos y el Aviso de privacidad</Text>
       </Pressable>
       <Text className="text-sm text-ink2 dark:text-ink2-dark">Las cifras de FinaMind son aproximadas: salen de lo que tú anotes y no descuentan impuestos del SAT.</Text>
       <View className="flex-row flex-wrap gap-x-5">
         <Pressable onPress={() => open('terminos')} accessibilityRole="link" hitSlop={8} className="min-h-11 justify-center">
-          <Text className="text-base font-medium text-brand dark:text-brand-dark">Términos</Text>
+          <Text className="text-base font-medium text-link dark:text-link-dark">Términos</Text>
         </Pressable>
         <Pressable onPress={() => open('privacidad')} accessibilityRole="link" hitSlop={8} className="min-h-11 justify-center">
-          <Text className="text-base font-medium text-brand dark:text-brand-dark">Aviso de privacidad</Text>
+          <Text className="text-base font-medium text-link dark:text-link-dark">Aviso de privacidad</Text>
         </Pressable>
       </View>
     </View>

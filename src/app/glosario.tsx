@@ -24,7 +24,7 @@ export default function GlossaryScreen() {
           {g.why ? <Text className="mt-1 text-sm text-ink2 dark:text-ink2-dark">¿Por qué importa? {g.why}</Text> : null}
           {g.tip ? (
             <View className="mt-1 flex-row gap-2 rounded-xl bg-brand-soft px-3 py-2 dark:bg-brand-soft-dark">
-              <Icon name="lightbulb.fill" size={14} color={colors.brand} style={{ marginTop: 2 }} />
+              <Icon name="lightbulb.fill" size={14} color={colors.link} style={{ marginTop: 2 }} />
               <Text className="flex-1 text-sm text-ink dark:text-ink-dark">Consejo: {g.tip}</Text>
             </View>
           ) : null}

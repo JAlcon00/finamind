@@ -32,7 +32,7 @@ function EditToggle({ editing, onPress }: { editing: boolean; onPress: () => voi
       {editing ? (
         <Text className="text-[15px] font-semibold text-on-brand dark:text-on-brand-dark">Listo</Text>
       ) : (
-        <Icon name="slider.horizontal.3" color={colors.brand} size={18} />
+        <Icon name="slider.horizontal.3" color={colors.link} size={18} />
       )}
     </Pressable>
   );
