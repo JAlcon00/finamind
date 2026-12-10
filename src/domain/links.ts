@@ -1,5 +1,5 @@
 import { lastCutoffOn, paymentDueAfter } from './card-cycle';
-import { cardStatusIn, type CardStatus } from './cards';
+import { cardStatusIn, inCapturedBalance, linkedToCapturedCharge, type CardStatus } from './cards';
 import { inRange } from './dates';
 import { isOneTimePayment } from './fixed-expenses';
 import { sum } from './money';
@@ -50,11 +50,14 @@ export function cardPlanPaymentsCents(state: FinanceState, cardId: string, range
 /** Cargos de la tarjeta que ya salieron de tu presupuesto (compras registradas y cargos automáticos) menos pagos. */
 function budgetedBalance(state: FinanceState, card: CreditCard, cutoff: ISODate): number {
   const msi = msiTransactionIds(state.msiPlans);
-  const mine = state.transactions.filter((t) => t.cardId === card.id && !msi.has(t.id) && t.date <= cutoff);
+  const mine = state.transactions.filter((t) => t.cardId === card.id && !msi.has(t.id) && (t.date <= cutoff || linkedToCapturedCharge(card, t)));
   const txs = sum(mine.map((t) => (t.type === 'card_payment' ? -t.amountCents : signedAmount(t))));
-  // Un cargo entra al estado si es del ciclo; una mensualidad, si vence en su fecha límite.
+  // Un cargo entra al estado si es del ciclo; una mensualidad, si vence en su fecha límite. El cargo de un
+  // pago fijo cobrado hasta el día en que capturaste el saldo ya viene en él (y ya gastó Pagos fijos).
   const due = paymentDueAfter(cutoff, card.paymentDay);
-  const auto = autoCharges(state, { start: '0000-01-01', end: due }).filter((c) => c.cardId === card.id && (c.installment || c.date <= cutoff));
+  const auto = autoCharges(state, { start: '0000-01-01', end: due }).filter(
+    (c) => c.cardId === card.id && (c.installment || c.date <= cutoff || inCapturedBalance(card, c)),
+  );
   return txs + sum(auto.map((c) => c.amountCents));
 }
 

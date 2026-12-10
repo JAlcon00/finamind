@@ -149,6 +149,11 @@ export interface CreditCard extends CardLook {
    * se arrastra con los cargos y pagos registrados después. Sin valor = el último corte.
    */
   statementCutoff?: ISODate;
+  /**
+   * Día en que se capturó el saldo. «¿Cuánto debes hoy?» ya trae los cargos automáticos de pagos fijos
+   * (gym, plataformas) cobrados hasta ese día: no se suman otra vez. Sin valor = `statementCutoff`.
+   */
+  balanceAsOf?: ISODate;
   minPaymentCents?: Cents;
   /** Tasa de interés anual sin IVA en puntos base (65.5% = 6550). Sin valor = desconocida. */
   annualRateBp?: number;

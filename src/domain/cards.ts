@@ -2,8 +2,8 @@ import { lastCutoffOn, paymentDueAfter } from './card-cycle';
 import { addDays, addMonths, daysBetween, dateOf, ymOf } from './dates';
 import { sum } from './money';
 import { msiPlanAsFixedExpense, msiTransactionIds } from './msi';
-import { autoCharges } from './spending';
-import type { CreditCard, FinanceState, ISODate, Transaction } from './types';
+import { autoCharges, type AutoCharge } from './spending';
+import type { CreditCard, DateRange, FinanceState, ISODate, Transaction } from './types';
 
 export type CardState = 'paid' | 'ok' | 'soon' | 'overdue';
 
@@ -56,6 +56,31 @@ function netCharges(txs: Transaction[], from: ISODate, to: ISODate): number {
 type AutoSource = Pick<FinanceState, 'msiPlans' | 'fixedExpenses'> & { transactions?: Transaction[] };
 const NO_AUTO: AutoSource = { msiPlans: [], fixedExpenses: [] };
 
+/** Día hasta el que el saldo capturado ya trae los cargos de pagos fijos: el de la captura o, sin él, su corte. */
+export function balanceIncludesUntil(card: CreditCard): ISODate | undefined {
+  return card.balanceAsOf ?? card.statementCutoff;
+}
+
+/**
+ * El cargo de un pago fijo (gym) cobrado hasta el día en que capturaste «¿Cuánto debes hoy?» ya viene
+ * en ese saldo: no se suma otra vez. Las mensualidades MSI siguen su propia regla (fecha límite).
+ */
+export function inCapturedBalance(card: CreditCard, c: Pick<AutoCharge, 'date' | 'installment'>): boolean {
+  const until = balanceIncludesUntil(card);
+  return !c.installment && !!until && c.date <= until;
+}
+
+/** Cargos automáticos de la tarjeta en el rango que todavía no vienen en el saldo capturado. */
+function cardAutoCharges(auto: AutoSource, card: CreditCard, range: DateRange): AutoCharge[] {
+  return autoCharges(auto, range).filter((c) => c.cardId === card.id && !inCapturedBalance(card, c));
+}
+
+/** Un gasto registrado a mano como el cargo de un pago fijo que ya venía en el saldo capturado. */
+export function linkedToCapturedCharge(card: CreditCard, t: Transaction): boolean {
+  const date = t.autoChargeKey?.split('@')[1];
+  return !!date && inCapturedBalance(card, { date, installment: false });
+}
+
 /**
  * Cargos automáticos de la tarjeta que entran a los estados de cuenta de los cortes en (desde, hasta]:
  * un cargo (gym) si su fecha cae en esos ciclos; una mensualidad MSI si vence en sus fechas límite.
@@ -63,7 +88,7 @@ const NO_AUTO: AutoSource = { msiPlans: [], fixedExpenses: [] };
 function autoBetween(auto: AutoSource, card: CreditCard, from: ISODate, to: ISODate): number {
   const dueFrom = paymentDueAfter(from, card.paymentDay);
   const dueTo = paymentDueAfter(to, card.paymentDay);
-  const list = autoCharges(auto, { start: addDays(from, 1), end: dueTo }).filter((c) => c.cardId === card.id);
+  const list = cardAutoCharges(auto, card, { start: addDays(from, 1), end: dueTo });
   return sum(list.filter((c) => (c.installment ? c.date > dueFrom : c.date <= to)).map((c) => c.amountCents));
 }
 
@@ -103,11 +128,11 @@ export function cardStatus(card: CreditCard, txs: Transaction[], today: ISODate,
   const nextCutoff = dateOf(nym.year, nym.month, card.cutoffDay);
   const paymentDue = paymentDueAfter(lastCutoff, card.paymentDay);
   const msiTx = msiTransactionIds(auto.msiPlans);
-  const cardTxs = txs.filter((t) => t.cardId === card.id && !msiTx.has(t.id));
+  const cardTxs = txs.filter((t) => t.cardId === card.id && !msiTx.has(t.id) && !linkedToCapturedCharge(card, t));
   const statementCents = rolledStatement(card, cardTxs, lastCutoff, auto);
   const mine = cardTxs.filter((t) => t.date > lastCutoff && t.date <= today);
   const paidSinceCutoffCents = sum(mine.filter((t) => t.type === 'card_payment').map((t) => t.amountCents));
-  const autoSinceCutoff = autoCharges(auto, { start: addDays(lastCutoff, 1), end: today }).filter((c) => c.cardId === card.id && !c.installment);
+  const autoSinceCutoff = cardAutoCharges(auto, card, { start: addDays(lastCutoff, 1), end: today }).filter((c) => !c.installment);
   const currentPeriodChargesCents = sum(mine.filter((t) => t.type === 'expense').map(signed)) + sum(autoSinceCutoff.map((c) => c.amountCents));
   const pendingToPayCents = Math.max(0, statementCents - paidSinceCutoffCents);
   const msiPendingCents = installmentsAfter(auto, card, paymentDue);

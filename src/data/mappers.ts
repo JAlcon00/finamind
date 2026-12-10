@@ -56,6 +56,7 @@ export const toCard = (r: Row<typeof s.cards>): CreditCard => ({
   creditLimitCents: r.creditLimitCents,
   statementBalanceCents: r.statementBalanceCents,
   statementCutoff: opt(r.statementCutoff),
+  balanceAsOf: opt(r.balanceAsOf),
   minPaymentCents: opt(r.minPaymentCents),
   annualRateBp: opt(r.annualRateBp),
   label: opt(r.label),

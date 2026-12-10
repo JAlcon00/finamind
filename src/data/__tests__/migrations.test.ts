@@ -78,6 +78,18 @@ describe('migraciones de la base', () => {
     expect((db.raw.prepare('SELECT count(*) AS n FROM settings').get() as { n: number }).n).toBe(before);
   });
 
+  it('0014: una tarjeta capturada con «¿Cuánto debes hoy?» guarda el día de captura (hora de México)', async () => {
+    const db = open();
+    await db.run(config(14));
+    const ins = db.raw.prepare('INSERT INTO cards (id, name, cutoff_day, payment_day, statement_cutoff, created_at) VALUES (?, ?, 20, 10, ?, ?)');
+    ins.run('hoy', 'BBVA', '2026-11-20', '2026-12-11T03:00:00.000Z');
+    ins.run('corte', 'Nu', '2026-11-20', '2026-11-20T18:00:00.000Z');
+    ins.run('sin', 'Oro', null, '2026-12-10T18:00:00.000Z');
+    await db.run(config());
+    const asOf = Object.fromEntries((db.raw.prepare('SELECT id, balance_as_of AS d FROM cards').all() as { id: string; d: string | null }[]).map((r) => [r.id, r.d]));
+    expect(asOf).toEqual({ hoy: '2026-12-10', corte: null, sin: null });
+  });
+
   it('volver a correrlas sobre una base al día no hace nada', async () => {
     const db = open();
     await db.run(config());

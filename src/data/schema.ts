@@ -84,6 +84,8 @@ export const cards = sqliteTable('cards', {
   statementBalanceCents: integer('statement_balance_cents').notNull().default(0),
   /** Corte al que corresponde el saldo capturado ('YYYY-MM-DD'). */
   statementCutoff: text('statement_cutoff'),
+  /** Día en que se capturó el saldo ('YYYY-MM-DD'): los cargos de pagos fijos hasta ese día ya vienen en él. */
+  balanceAsOf: text('balance_as_of'),
   minPaymentCents: integer('min_payment_cents'),
   /** Tasa de interés anual sin IVA en puntos base (65.5% = 6550). */
   annualRateBp: integer('annual_rate_bp'),
