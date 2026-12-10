@@ -32,3 +32,11 @@ Tokens en `tailwind.config.js` (clases) y `src/theme/colors.ts` (valores para í
 - Sobre el fondo mineral el texto secundario es slate-600 (slate-500 queda en 4.4:1).
 - Tipografía: SF Pro del sistema (respeta Texto más grande); montos con `tabular-nums`.
 - Ícono de la app: pendiente (hoy es el de la plantilla de Expo).
+
+## Widgets de Inicio: fichas de color con ícono (FM-44)
+
+- Cada widget tiene un color propio en `tokens.json › widgets` (pareja de degradado). Lo usan la ficha del ícono (`IconTile`) y un tinte suave que baja desde la esquina (13% en claro, 26% en oscuro).
+- Colores: De tu pago dorado, Puedes gastar hoy esmeralda (tarjeta completa), Lo que entró y salió petróleo, ¿Cómo vas? el color de su nivel, Apartados esmeralda, 6 meses verde azulado, Próximos pagos índigo, Tarjetas violeta, ¿En qué gastas? rosa, Cuentas azul, Días seguidos naranja.
+- El glifo siempre es blanco y tiene al menos 3:1 contra todo el degradado (prueba en `src/theme/__tests__/widget-accents.test.ts`).
+- Piezas en `src/features/dashboard/widget-kit.tsx`: `WidgetShell` (marco), `IconTile`, `Money` (monto animado) y `useWidgetBox` (tamaño real para decidir cuánto cabe).
+
