@@ -12,6 +12,7 @@ import { ACHIEVEMENTS, formatDate, formatMXN, formatRatePct, goalProgress, goals
 import { Medal } from '@/features/achievements/medal';
 import { useAchievements } from '@/features/achievements/use-achievements';
 import { useCurrentPeriod } from '@/hooks/use-period';
+import { EstimateNote } from '@/features/legal/estimate-note';
 import { usePalette } from '@/theme/use-theme-sync';
 
 const PERIOD_WORD = { weekly: 'semana', semimonthly: 'quincena', monthly: 'mes' } as const;
@@ -93,6 +94,7 @@ export default function GoalsScreen() {
       })}
 
       <PrimaryButton label="Nueva meta" onPress={() => router.push('/meta-nueva')} />
+      <EstimateNote />
     </Screen>
   );
 }

@@ -3,7 +3,8 @@ const { withNativeWind } = require('nativewind/metro');
 
 const config = getDefaultConfig(__dirname);
 // Migraciones de Drizzle (.sql) empaquetadas en la app.
-config.resolver.sourceExts.push('sql');
+// Términos y Aviso de privacidad (docs/*.md) se muestran dentro de la app.
+config.resolver.sourceExts.push('sql', 'md');
 // expo-sqlite en web usa un archivo .wasm (wa-sqlite).
 config.resolver.assetExts.push('wasm');
 

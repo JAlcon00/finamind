@@ -270,6 +270,17 @@ export default function SettingsScreen() {
       <SettingsGroup title="Ayuda">
         <SettingsRow icon="book.fill" tint={tiles.teal} label="¿Qué significa?" detail="Las palabras de dinero, explicadas fácil" onPress={() => router.push('/glosario')} last />
       </SettingsGroup>
+      <SettingsGroup title="Legal" footer="Las cifras de FinaMind son aproximadas: salen de lo que tú anotas y no descuentan impuestos del SAT.">
+        <SettingsRow icon="doc.text.fill" tint={tiles.blue} label="Términos y condiciones" onPress={() => router.push({ pathname: '/legal/[doc]', params: { doc: 'terminos' } })} />
+        <SettingsRow
+          icon="hand.raised.fill"
+          tint={tiles.green}
+          label="Aviso de privacidad"
+          detail="Qué guarda la app y qué nunca sale de tu teléfono"
+          onPress={() => router.push({ pathname: '/legal/[doc]', params: { doc: 'privacidad' } })}
+          last
+        />
+      </SettingsGroup>
       <SettingsGroup title="Respaldo" footer="Tus datos solo viven en este teléfono. Exporta un respaldo de vez en cuando, ponle contraseña y guárdalo en Archivos o iCloud Drive.">
         <SettingsRow icon="square.and.arrow.up" tint={tiles.blue} label="Exportar respaldo" onPress={exportBackup} />
         <SettingsRow icon="square.and.arrow.down" tint={tiles.teal} label="Importar respaldo" onPress={importBackup} last />

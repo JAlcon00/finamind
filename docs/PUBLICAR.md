@@ -103,7 +103,7 @@ Pilas legibles (opcional, después): agregar el plugin `@sentry/react-native` en
 
 ## 6. App Store
 
-1. **Aviso de privacidad:** `docs/PRIVACIDAD.md`. App Store pide una URL pública. Como el repositorio es público, sirve el enlace de GitHub: `https://github.com/JAlcon00/finamind/blob/main/docs/PRIVACIDAD.md`. Llena el correo de contacto antes de publicar.
+1. **Aviso de privacidad:** `docs/PRIVACIDAD.md`. App Store pide una URL pública. Como el repositorio es público, sirve el enlace de GitHub: `https://github.com/JAlcon00/finamind/blob/main/docs/PRIVACIDAD.md`. Llena el correo de contacto, el nombre del responsable y el domicilio antes de publicar. Los Términos están en `docs/TERMINOS.md` (mismo correo). Los dos se muestran dentro de la app tal cual (Ajustes › Legal): si cambias alguno, actualiza su fecha y `LEGAL_VERSION` en `src/features/legal/documents.ts` para que la app pida aceptarlos otra vez.
 2. **Privacidad de la app (App Store Connect › App Privacy):**
    - ¿Recopilas datos? **Sí**, solo por Sentry.
    - Tipo: **Diagnósticos › Datos de fallos** (y Datos de rendimiento si se activa).

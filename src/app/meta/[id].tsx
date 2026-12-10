@@ -183,6 +183,9 @@ function YieldSummary({ p }: { p: ReturnType<typeof goalProgress> }) {
       ) : p.yieldHelpCents > 0 ? (
         <Text className="text-sm text-ink2 dark:text-ink2-dark">De lo que te falta, el rendimiento pone como {formatMXN(p.yieldHelpCents)} por ti.</Text>
       ) : null}
+      <Text className="text-xs text-ink2 dark:text-ink2-dark">
+        Es aproximado: el banco retiene un impuesto del SAT (ISR) sobre lo que tienes guardado, así que recibirás un poco menos.
+      </Text>
     </View>
   );
 }
