@@ -5,8 +5,7 @@ name: captura
 - launchApp
 - tapOn: Anotar un gasto o un ingreso
 - assertVisible: Nuevo movimiento
-- inputText: '250'
-- hideKeyboard
+- inputText: '25000'
 - scrollUntilVisible:
     element: Comida y súper
 - tapOn: Comida y súper

@@ -2,6 +2,8 @@ appId: com.jalcon00.finamind
 name: onboarding
 ---
 # Textos al día con el onboarding de 7 pasos: periodo, cuentas, tarjetas, ingresos, pagos fijos, reparto y metas.
+# Montos: el campo escribe desde la derecha como en las apps de bancos ('500000' = $5,000.00).
+# Sin hideKeyboard: el teclado numérico no tiene botón para cerrarse; el pie con los botones queda arriba del teclado.
 - launchApp:
     clearState: true
 # 1. Periodo
@@ -13,8 +15,7 @@ name: onboarding
 - scrollUntilVisible:
     element: Saldo actual
 - tapOn: Saldo actual
-- inputText: '5000'
-- hideKeyboard
+- inputText: '500000'
 - scrollUntilVisible:
     element:
       text: Agregar cuenta
@@ -29,17 +30,14 @@ name: onboarding
     element: Nombre de la tarjeta
 - tapOn: Nombre de la tarjeta
 - inputText: Banco Prueba
-- hideKeyboard
 - scrollUntilVisible:
     element: Límite de crédito
 - tapOn: Límite de crédito
-- inputText: '20000'
-- hideKeyboard
+- inputText: '2000000'
 - scrollUntilVisible:
     element: Cuánto debes
 - tapOn: Cuánto debes
-- inputText: '3000'
-- hideKeyboard
+- inputText: '300000'
 - scrollUntilVisible:
     element: Guardar tarjeta
 - tapOn: Guardar tarjeta
@@ -51,12 +49,10 @@ name: onboarding
     element: Nombre del ingreso
 - tapOn: Nombre del ingreso
 - inputText: Sueldo
-- hideKeyboard
 - scrollUntilVisible:
     element: Monto de cada pago
 - tapOn: Monto de cada pago
-- inputText: '15000'
-- hideKeyboard
+- inputText: '1500000'
 - scrollUntilVisible:
     element:
       text: Agregar ingreso
