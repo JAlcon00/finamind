@@ -29,18 +29,43 @@ jobs:
       - name: Generar proyecto iOS
         run: npx expo prebuild --platform ios --no-install
 
+      - name: Instalar ccache
+        run: |
+          brew install ccache
+          echo "CCACHE_DIR=$HOME/Library/Caches/ccache" >> "$GITHUB_ENV"
+
       - name: Instalar pods
         working-directory: ios
+        env:
+          USE_CCACHE: 1
         run: pod install
 
+      # ccache guarda lo compilado de C/C++/Obj-C entre corridas: la primera tarda ~20 min, las demás mucho menos.
+      - name: Caché de compilación (ccache)
+        uses: actions/cache@v4
+        with:
+          path: ~/Library/Caches/ccache
+          key: ccache-ios-${{ hashFiles('package-lock.json', 'app.json') }}-${{ github.sha }}
+          restore-keys: |
+            ccache-ios-${{ hashFiles('package-lock.json', 'app.json') }}-
+            ccache-ios-
+
       - name: Compilar para simulador (Release, con el JS incluido)
+        env:
+          CCACHE_SLOPPINESS: clang_index_store,file_stat_matches,include_file_ctime,include_file_mtime,ivfsoverlay,pch_defines,modules,system_headers,time_macros
+          CCACHE_FILECLONE: true
+          CCACHE_DEPEND: true
+          CCACHE_INODECACHE: true
         run: |
           set -o pipefail
           WS=$(ls -d ios/*.xcworkspace | head -n 1)
           SCHEME=$(basename "$WS" .xcworkspace)
+          # Solo arm64 (el runner es Apple Silicon): compilar también x86_64 duplica el tiempo.
+          # xcbeautify muestra el avance archivo por archivo en vez de esperar al final.
           xcodebuild -workspace "$WS" -scheme "$SCHEME" -configuration Release \
-            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath build CODE_SIGNING_ALLOWED=NO | tail -n 50
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' ARCHS=arm64 ONLY_ACTIVE_ARCH=YES \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO | xcbeautify --renderer github-actions
+          ccache -s
 
       - name: Encender simulador e instalar la app
         run: |
