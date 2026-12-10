@@ -1,9 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AppState, View } from 'react-native';
 
-import { Icon } from '@/components/icon';
-import { Text } from '@/components/text';
-import { usePalette } from '@/theme/use-theme-sync';
+import { BrandBadge } from '@/components/brand';
 
 /**
  * S2: al cambiar de app, iOS toma una foto de la pantalla para el selector de apps.
@@ -11,7 +9,6 @@ import { usePalette } from '@/theme/use-theme-sync';
  * para que no se vean saldos ni movimientos. Al volver se quita sola.
  */
 export function PrivacyCover() {
-  const colors = usePalette();
   const [covered, setCovered] = useState(false);
 
   useEffect(() => {
@@ -21,12 +18,8 @@ export function PrivacyCover() {
 
   if (!covered) return null;
   return (
-    <View
-      className="absolute inset-0 z-50 items-center justify-center gap-3 bg-canvas dark:bg-canvas-dark"
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants">
-      <Icon name="lock.fill" size={40} color={colors.link} />
-      <Text className="text-2xl font-semibold text-ink dark:text-ink-dark">FinaMind</Text>
+    <View className="absolute inset-0 z-50 items-center justify-center bg-canvas dark:bg-canvas-dark" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <BrandBadge size={88} />
     </View>
   );
 }

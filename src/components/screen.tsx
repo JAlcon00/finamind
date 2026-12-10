@@ -74,7 +74,7 @@ export function Screen({
 }
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <View className={`rounded-3xl bg-card p-4 dark:bg-card-dark ${className}`}>{children}</View>;
+  return <View className={`rounded-2xl bg-card p-4 dark:bg-card-dark ${className}`}>{children}</View>;
 }
 
 /** Bloque que entra con un leve ascenso escalonado y se acomoda con resorte cuando cambia el layout. */

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { BrandLogo } from '@/components/brand';
 import { PrimaryButton } from '@/components/form';
 import { Text } from '@/components/text';
 import { waitLabel, type PinLength } from '@/domain';
@@ -85,7 +86,7 @@ export function LockScreen() {
   return (
     <View className="absolute inset-0 z-50 bg-canvas dark:bg-canvas-dark">
       <SafeAreaView className="flex-1 items-center justify-center gap-6 px-6">
-        <Text className="text-2xl font-semibold text-ink dark:text-ink-dark">FinaMind</Text>
+        <BrandLogo height={36} />
         {length === null ? (
           <>
             <Text className="text-center text-base text-ink2 dark:text-ink2-dark">No hay un código de FinaMind en este iPhone. Entra con {bio ?? 'el código de tu iPhone'}.</Text>

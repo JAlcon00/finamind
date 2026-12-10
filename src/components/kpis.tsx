@@ -30,7 +30,7 @@ export function Kpis({ d }: { d: Dashboard }) {
   const free = useCountUp(d.freeAvailableCents);
   return (
     <View className="gap-3">
-      <View className="overflow-hidden rounded-3xl" accessible accessibilityLabel={`Puedes gastar hoy: ${formatMXN(d.freeAvailableCents)}`}>
+      <View className="overflow-hidden rounded-[22px]" accessible accessibilityLabel={`Puedes gastar hoy: ${formatMXN(d.freeAvailableCents)}`}>
         <LinearGradient colors={[hero.from, hero.to]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ padding: 20, gap: 4 }}>
           <View className="flex-row items-center gap-1.5">
             <Icon name="dollarsign.circle.fill" color={hero.label} size={14} weight="semibold" />
