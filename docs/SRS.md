@@ -38,8 +38,8 @@ Un solo usuario por teléfono (Jesús). Ingreso principal semanal ($2,092.80). U
 | ID | Restricción |
 |---|---|
 | R-01 | Expo SDK 58 + React Native + TypeScript estricto; SQLite con Drizzle; Zustand; NativeWind v4. |
-| R-02 | Sin red: la app no hace llamadas a internet. |
-| R-03 | Costo $0. Instalación en iPhone con Xcode en la Mac y Apple ID gratuito (la firma gratuita dura 7 días y hay que reinstalar) o Expo Go. |
+| R-02 | Sin red para datos: ningún dato financiero sale del teléfono. Desde el sprint de deuda técnica solo hay dos conexiones: revisar actualizaciones OTA (expo-updates) y reportes de fallos sin datos financieros (Sentry). Ver `docs/PRIVACIDAD.md`. |
+| R-03 | Costo $0 para desarrollar: Expo Go, Xcode con Apple ID gratuito (firma de 7 días) o build de desarrollo. TestFlight y App Store requieren Apple Developer Program (99 USD al año). Builds y OTA con EAS (`eas.json`, `docs/PUBLICAR.md`). |
 | R-04 | Montos en centavos enteros. Solo MXN. |
 | R-05 | Arquitectura de monolito modular con dominio en TypeScript puro y repositorios, lista para agregar login y nube. |
 
@@ -134,6 +134,7 @@ Prioridad MoSCoW: M = Must (MVP), S = Should (v1). La columna Historia apunta a 
 | ID | Regla |
 |---|---|
 | RN-01 | Equivalente de un ingreso fijo = monto × pagos por año ÷ periodos por año. Pagos por año: semanal 52, catorcenal 26, quincenal 24, mensual 12, anual 1. |
+| RN-02a | La semana del presupuesto va de lunes a domingo (`settings.weekStartsOn = 1`). El periodo semanal y la racha por semana usan ese inicio. |
 | RN-02 | Fechas de pago: semanal y catorcenal cada 7 o 14 días desde el primer pago; quincenal en dos días fijos (por defecto 15 y último); mensual el mismo día o el último del mes si es más corto. |
 | RN-03 | Ingreso del periodo = equivalente de fijos + variables realmente recibidos. Los variables no se proyectan. |
 | RN-04 | Gasto fijo no mensual: su costo se prorratea en el periodo de presupuesto (bimestral ÷ 2 por mes, anual ÷ 12, y equivalente semanal o quincenal con RN-01). El pago real se agenda en su fecha. |
@@ -149,6 +150,7 @@ Prioridad MoSCoW: M = Must (MVP), S = Should (v1). La columna Historia apunta a 
 | RN-13 | Saldo de una cuenta = saldo inicial + ingresos − gastos − pagos de tarjeta + devoluciones etiquetados con esa cuenta. |
 | RN-14 | Devolución o reembolso: resta al gasto de su categoría en el periodo en que se registra. |
 | RN-15 | Semáforo: 0 a 100 con pesos Ahorro 25, Libre 25, Fijos 20, Tarjetas 20, Flujo 10. Topes: pago de tarjeta vencido → máximo Rojo claro; gasto mayor al ingreso → máximo Naranja. Niveles: 85+ Verde oscuro, 70 a 84 Verde claro, 55 a 69 Amarillo, 40 a 54 Naranja, 25 a 39 Rojo claro, 0 a 24 Rojo oscuro. |
+| RN-15a | Componentes del semáforo (cada uno de 0 a 1, multiplicado por su peso; `src/domain/health.ts`). **Ahorro:** aportado ÷ (asignado × avance del periodo), tope 1; si Ahorro está desactivado vale 0 (decidido por Jesús el 2026-12-08). **Libre:** 1 mientras el % usado no pase el % del periodo transcurrido; de ahí baja lineal hasta 0.5 al llegar a 100 % usado, y por cada punto arriba de 100 % resta otro tanto (mínimo 0); sin Libre asignado vale 0. **Fijos:** compromisos fijos ÷ ingreso contra el % de Fijos (si Fijos se capturó en pesos, su % equivalente; si está desactivado, 50 %); en la meta o abajo = 1, y baja lineal hasta 0 cuando llega a 100 % del ingreso. **Tarjetas:** promedio por tarjeta; vencida = 0, uso de línea hasta 30 % = 1 y baja lineal hasta 0 en 100 %; sin tarjetas = 1. **Flujo:** gasto ÷ ingreso del periodo; hasta 80 % = 1, 100 % o más = 0, lineal en medio. |
 
 ---
 
@@ -188,3 +190,9 @@ Cada RF y RN aparece en al menos una historia de `BACKLOG.md`, y cada historia l
 ## 8. Pendientes
 - Confirmar S-03 (barra gamificada).
 - Definir qué será premium (no bloquea v1).
+- Fijos desactivado usa meta de 50 % en el semáforo (RN-15a): sin decidir, impacto menor.
+
+## 9. Decisiones cerradas del motor (sprint de deuda técnica, 2026-12-10)
+- Semana de lunes a domingo: RN-02a.
+- Fórmulas de los componentes del semáforo: RN-15a, tal como están en el código.
+- Ahorro desactivado vale 0 en el semáforo (no se reparten sus 25 puntos).

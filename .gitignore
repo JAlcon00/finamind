@@ -46,3 +46,7 @@ coverage/
 # Proyectos nativos generados por expo prebuild (FM-24)
 /ios
 /android
+
+# Proyectos nativos generados por `expo prebuild` (CNG)
+/ios
+/android
