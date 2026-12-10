@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { Pressable, View } from 'react-native';
 import { Text } from '@/components/text';
 
-import { type CardState, cardStatusIn, type FinanceState, formatDate, formatMXN, type ISODate } from '@/domain';
+import { type CardState, cardStatusIn, type FinanceState, formatDate, formatMXN, type ISODate, daysWord, inDays } from '@/domain';
 
 import { PaymentCardThumb } from './payment-card';
 import { Card, CardTitle } from './screen';
@@ -42,10 +42,10 @@ export function CardsCard({ state, today, limit }: { state: FinanceState; today:
                 <Text className={`text-sm font-semibold ${st.className}`}>{st.label}</Text>
               </View>
               <Text className="text-sm text-ink2 dark:text-ink2-dark">
-                {s.pendingToPayCents > 0 ? `Paga ${formatMXN(s.pendingToPayCents)} antes del ${formatDate(s.paymentDue)} (${s.daysToPayment} días)` : 'No debes nada'}
+                {s.pendingToPayCents > 0 ? `Paga ${formatMXN(s.pendingToPayCents)} antes del ${formatDate(s.paymentDue)} (${daysWord(s.daysToPayment)})` : 'No debes nada'}
               </Text>
               <Text className="text-xs text-ink2 dark:text-ink2-dark">
-                Cierra en {s.daysToCutoff} días · llevas usado {Math.round(s.utilization * 100)}% de lo que te prestan
+                Cierra {inDays(s.daysToCutoff)} · llevas usado {Math.round(s.utilization * 100)}% de lo que te prestan
               </Text>
             </Pressable>
           );

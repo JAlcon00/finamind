@@ -1,4 +1,4 @@
-import { addDays, addMonths, daysBetween, formatDate, monthLabel, monthsInRange, parseISO, shortDate, toISO, todayISO, weekdayOf } from '../dates';
+import { addDays, addMonths, daysBetween, daysWord, inDays, formatDate, monthLabel, monthsInRange, parseISO, shortDate, toISO, todayISO, weekdayOf } from '../dates';
 
 describe('fechas', () => {
   it('aritmética básica', () => {
@@ -21,5 +21,21 @@ describe('fechas', () => {
     expect(formatDate('2026-12-07')).toBe('07/12/2026');
     expect(shortDate('2026-12-07')).toBe('7 dic');
     expect(monthLabel({ year: 2026, month: 12 })).toBe('diciembre 2026');
+  });
+});
+
+describe('días en palabras', () => {
+  it('no dice "1 días"', () => {
+    expect(daysWord(1)).toBe('1 día');
+    expect(daysWord(-1)).toBe('-1 día');
+    expect(daysWord(0)).toBe('0 días');
+    expect(daysWord(4)).toBe('4 días');
+  });
+
+  it('dice hoy, mañana o en N días', () => {
+    expect(inDays(0)).toBe('hoy');
+    expect(inDays(-3)).toBe('hoy');
+    expect(inDays(1)).toBe('mañana');
+    expect(inDays(6)).toBe('en 6 días');
   });
 });
