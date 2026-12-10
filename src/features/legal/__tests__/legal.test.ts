@@ -1,5 +1,5 @@
 import { ESTIMATE_NOTE, isLegalDoc, LEGAL_DOCS, LEGAL_VERSION } from '../documents';
-import { parseInline, parseMarkdown, plainText } from '../markdown';
+import { parseInline, parseMarkdown, plainText, toLegalDocument } from '../markdown';
 
 const MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 
@@ -27,12 +27,32 @@ describe('parseMarkdown', () => {
   });
 });
 
+describe('toLegalDocument', () => {
+  it('separa título, fecha, introducción y secciones', () => {
+    const doc = toLegalDocument(parseMarkdown('# T\n\nÚltima actualización: 1 de enero de 2027.\n\nIntro\n\n## Uno\n- a\n\n## Dos\nTexto\n1. x'));
+    expect(plainText(doc.title)).toBe('T');
+    expect(doc.updated).toBe('1 de enero de 2027');
+    expect(doc.intro.map((b) => plainText(b.spans))).toEqual(['Intro']);
+    expect(doc.sections.map((sec) => [plainText(sec.heading), sec.blocks.map((b) => b.kind)])).toEqual([
+      ['Uno', ['bullet']],
+      ['Dos', ['paragraph', 'number']],
+    ]);
+  });
+
+  it('sin fecha ni título no se rompe', () => {
+    expect(toLegalDocument(parseMarkdown('Solo texto'))).toMatchObject({ title: [], updated: null, sections: [] });
+  });
+});
+
 describe('documentos legales', () => {
   it.each(Object.entries(LEGAL_DOCS))('%s trae su título y la fecha de LEGAL_VERSION', (_, doc) => {
     const blocks = parseMarkdown(doc.source);
     expect(blocks[0]).toMatchObject({ kind: 'title' });
     expect(doc.source).toContain(`Última actualización: ${longDate(LEGAL_VERSION)}.`);
     expect(blocks.filter((b) => b.kind === 'heading').length).toBeGreaterThan(3);
+    const legal = toLegalDocument(blocks);
+    expect(legal.updated).toBe(longDate(LEGAL_VERSION));
+    expect(legal.sections.every((sec) => sec.blocks.length > 0)).toBe(true);
   });
 
   it('los términos avisan que las cifras son aproximadas y no descuentan impuestos', () => {

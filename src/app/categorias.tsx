@@ -9,6 +9,7 @@ import { Card, CardTitle } from '@/components/screen';
 import { SortableList } from '@/components/sortable-list';
 import { bucketKeyFrom, bucketsDemand, CATEGORY_COLORS, FREE_LABEL, CATEGORY_ICONS, SUGGESTED_BUCKETS, type BucketConfig, type Category, type CategoryKind } from '@/domain';
 import { FixedBucketFields } from '@/features/budget/fixed-bucket-fields';
+import { OverIncomeNote } from '@/features/budget/over-income-note';
 import { Stepper } from '@/features/onboarding/shared';
 import { useCurrentPeriod } from '@/hooks/use-period';
 import { confirm } from '@/services/confirm';
@@ -119,10 +120,9 @@ function BucketsEditor() {
           }}
         />
       </View>
-      {demand.over ? <Text className="text-sm text-danger dark:text-danger-dark">Tus apartados suman {total}% de lo que ganas: bájalos a 100% o menos.</Text> : null}
+      {demand.over ? <OverIncomeNote pct={demand.pct} order="se llenan primero los apartados de arriba" /> : null}
       <PrimaryButton
         label="Guardar apartados"
-        disabled={demand.over}
         onPress={async () => {
           const ok = await confirm({ title: '¿Guardar apartados?', message: 'Tu dinero se dividirá así desde ahora.', confirmLabel: 'Guardar' });
           if (!ok) return;
