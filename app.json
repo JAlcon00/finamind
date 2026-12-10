@@ -7,9 +7,19 @@
     "icon": "./assets/images/icon.png",
     "scheme": "finamind",
     "userInterfaceStyle": "automatic",
+    "runtimeVersion": {
+      "policy": "fingerprint"
+    },
+    "updates": {
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0
+    },
     "ios": {
       "icon": "./assets/expo.icon",
-      "bundleIdentifier": "com.jalcon00.finamind"
+      "bundleIdentifier": "com.jalcon00.finamind",
+      "config": {
+        "usesNonExemptEncryption": false
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -19,7 +29,8 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.jalcon00.finamind"
+      "package": "com.jalcon00.finamind",
+      "allowBackup": false
     },
     "web": {
       "output": "single",
@@ -35,7 +46,12 @@
           "imageWidth": 76
         }
       ],
-      "expo-sqlite",
+      [
+        "expo-sqlite",
+        {
+          "useSQLCipher": true
+        }
+      ],
       "@react-native-community/datetimepicker",
       "expo-notifications",
       "expo-sharing",
@@ -45,7 +61,8 @@
         {
           "faceIDPermission": "FinaMind usa Face ID para proteger tus finanzas."
         }
-      ]
+      ],
+      "expo-status-bar"
     ],
     "experiments": {
       "typedRoutes": true,
