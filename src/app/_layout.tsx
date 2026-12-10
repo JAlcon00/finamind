@@ -14,6 +14,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { db } from '@/data/db';
 import { useAchievementWatcher } from '@/features/achievements/use-achievements';
 import { LockScreen } from '@/features/lock/lock-screen';
+import { PrivacyCover } from '@/features/lock/privacy-cover';
 import { useAppLock } from '@/features/lock/use-app-lock';
 import { seedDatabase } from '@/data/seed';
 import { clearReminders, syncReminders } from '@/services/reminders';
@@ -76,6 +77,7 @@ export default function RootLayout() {
   const nudgeHour = usePreferences((p) => p.nudgeHour);
   const hydrated = usePreferencesHydrated();
   const showLock = useAppLock();
+  const locked = showLock && onboardingDone;
   // FM-41: guarda y festeja los logros nuevos (no durante el onboarding).
   useAchievementWatcher(loaded && onboardingDone);
 
@@ -121,30 +123,34 @@ export default function RootLayout() {
           </Stack.Protected>
           <Stack.Protected guard={onboardingDone}>
             <Stack.Screen name="(tabs)" />
-            <Stack.Screen name="movimiento" options={{ ...modal, title: 'Movimiento' }} />
-            <Stack.Screen name="meta-nueva" options={{ ...modal, title: 'Nueva meta' }} />
-            <Stack.Screen name="meta/[id]" options={{ ...modal, title: 'Meta' }} />
-            <Stack.Screen name="cuenta-nueva" options={{ ...modal, title: 'Nueva cuenta' }} />
-            <Stack.Screen name="tarjeta-nueva" options={{ ...modal, title: 'Nueva tarjeta' }} />
-            <Stack.Screen name="tarjeta/[id]" options={{ ...modal, title: 'Tarjeta' }} />
-            <Stack.Screen name="ingresos" options={{ ...modal, title: 'Ingresos' }} />
-            <Stack.Screen name="ingreso-cambio" options={{ ...modal, title: 'Me cambió el sueldo' }} />
-            <Stack.Screen name="prestamos" options={{ ...modal, title: 'Préstamos' }} />
-            <Stack.Screen name="prestamo" options={{ ...modal, title: 'Préstamo' }} />
-            <Stack.Screen name="cartera" options={{ ...modal, title: 'Cartera' }} />
-            <Stack.Screen name="personalizar" options={{ ...modal, title: 'Personalizar tarjeta' }} />
-            <Stack.Screen name="pagar-todo/[cardId]" options={{ ...modal, title: 'Plan para dejar de deber' }} />
-            <Stack.Screen name="reparto" options={{ ...modal, title: 'De tu pago' }} />
-            <Stack.Screen name="calendario" options={{ ...modal, title: 'Próximos pagos' }} />
-            <Stack.Screen name="cierre" options={{ ...modal, title: 'Te sobró dinero' }} />
-            <Stack.Screen name="categorias" options={{ ...modal, title: 'Categorías y apartados' }} />
-            <Stack.Screen name="bloqueo" options={{ ...modal, title: 'Bloqueo' }} />
-            <Stack.Screen name="glosario" options={{ ...modal, title: '¿Qué significa?' }} />
-            <Stack.Screen name="logros" options={{ ...modal, title: 'Mis logros' }} />
+            {/* S1: con la app bloqueada se cierran las hojas abiertas y ningún enlace finamind:// puede abrirlas. */}
+            <Stack.Protected guard={!locked}>
+              <Stack.Screen name="movimiento" options={{ ...modal, title: 'Movimiento' }} />
+              <Stack.Screen name="meta-nueva" options={{ ...modal, title: 'Nueva meta' }} />
+              <Stack.Screen name="meta/[id]" options={{ ...modal, title: 'Meta' }} />
+              <Stack.Screen name="cuenta-nueva" options={{ ...modal, title: 'Nueva cuenta' }} />
+              <Stack.Screen name="tarjeta-nueva" options={{ ...modal, title: 'Nueva tarjeta' }} />
+              <Stack.Screen name="tarjeta/[id]" options={{ ...modal, title: 'Tarjeta' }} />
+              <Stack.Screen name="ingresos" options={{ ...modal, title: 'Ingresos' }} />
+              <Stack.Screen name="ingreso-cambio" options={{ ...modal, title: 'Me cambió el sueldo' }} />
+              <Stack.Screen name="prestamos" options={{ ...modal, title: 'Préstamos' }} />
+              <Stack.Screen name="prestamo" options={{ ...modal, title: 'Préstamo' }} />
+              <Stack.Screen name="cartera" options={{ ...modal, title: 'Cartera' }} />
+              <Stack.Screen name="personalizar" options={{ ...modal, title: 'Personalizar tarjeta' }} />
+              <Stack.Screen name="pagar-todo/[cardId]" options={{ ...modal, title: 'Plan para dejar de deber' }} />
+              <Stack.Screen name="reparto" options={{ ...modal, title: 'De tu pago' }} />
+              <Stack.Screen name="calendario" options={{ ...modal, title: 'Próximos pagos' }} />
+              <Stack.Screen name="cierre" options={{ ...modal, title: 'Te sobró dinero' }} />
+              <Stack.Screen name="categorias" options={{ ...modal, title: 'Categorías y apartados' }} />
+              <Stack.Screen name="bloqueo" options={{ ...modal, title: 'Bloqueo' }} />
+              <Stack.Screen name="glosario" options={{ ...modal, title: '¿Qué significa?' }} />
+              <Stack.Screen name="logros" options={{ ...modal, title: 'Mis logros' }} />
+            </Stack.Protected>
           </Stack.Protected>
         </Stack>
         <UndoToast />
-        {showLock && onboardingDone ? <LockScreen /> : null}
+        {locked ? <LockScreen /> : null}
+        <PrivacyCover />
       </ThemeProvider>
     </GestureHandlerRootView>
   );
