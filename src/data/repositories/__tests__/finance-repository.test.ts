@@ -173,7 +173,15 @@ describe('transacciones: o se guarda todo o nada', () => {
 
   it('un préstamo que reemplaza un pago fijo lo quita en la misma transacción', async () => {
     const feId = await repo.addFixedExpense(fixed({ name: 'Mensualidad auto', amountCents: 800000 }));
-    const loan = { name: 'Auto', kind: 'auto' as const, balanceCents: 15000000, balanceDate: '2026-12-01', paymentCents: 800000, nextPaymentDate: '2026-12-15', categoryId: 'prestamos' };
+    const loan = {
+      name: 'Auto',
+      kind: 'auto' as const,
+      balanceCents: 15000000,
+      balanceDate: '2026-12-01',
+      paymentCents: 800000,
+      nextPaymentDate: '2026-12-15',
+      categoryId: 'prestamos',
+    };
     const id = await repo.saveLoan(loan, feId);
     let st = await repo.loadState();
     expect(st.loans.map((l) => l.id)).toEqual([id]);
@@ -212,8 +220,7 @@ describe('cuentas', () => {
     const a = await repo.addAccount({ name: 'Débito', type: 'debit', initialBalanceCents: 0, isDefault: true });
     const b = await repo.addAccount({ name: 'Efectivo', type: 'cash', initialBalanceCents: 0, isDefault: true });
     const c = await repo.addAccount({ name: 'Banco', type: 'bank', initialBalanceCents: 0 });
-    const defaults = async () =>
-      (await repo.loadState()).accounts.filter((x) => x.isDefault).map((x) => x.id);
+    const defaults = async () => (await repo.loadState()).accounts.filter((x) => x.isDefault).map((x) => x.id);
     expect(await defaults()).toEqual([b]);
     await repo.setDefaultAccount(a);
     expect(await defaults()).toEqual([a]);
@@ -310,7 +317,6 @@ describe('categorías, cubetas y ajustes', () => {
     expect(await repo.getOnboarding()).toEqual({ done: true, step: 7 });
   });
 });
-
 
 describe('P6: carga rápida de movimientos', () => {
   it('da lo mismo que leer con Drizzle', async () => {

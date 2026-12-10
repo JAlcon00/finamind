@@ -2,7 +2,7 @@
 //   npx jest --testMatch '<rootDir>/test-utils/*.bench.ts'
 // Sin JIT se parece más a Hermes en el iPhone:
 //   node --jitless node_modules/jest/bin/jest.js --testMatch '<rootDir>/test-utils/*.bench.ts'
-// BENCH_PER_DAY cambia cuántos movimientos hay por día (10 por omisión).
+// BENCH_PER_DAY cambia cuántos movimientos hay por día (10 por omisión). BENCH_MAX_MS es el límite de la mediana (100 ms).
 import { performance } from 'node:perf_hooks';
 
 import { createFinanceRepository } from '@/data/repositories/finance-repository';
@@ -13,6 +13,7 @@ jest.mock('expo-crypto', () => ({ randomUUID: () => crypto.randomUUID() }));
 
 const PER_DAY = Number(process.env.BENCH_PER_DAY ?? 10);
 const DAYS = 365 * 3;
+const MAX_MS = Number(process.env.BENCH_MAX_MS ?? 100);
 
 it(`loadState con ${DAYS} días y ${PER_DAY} movimientos por día`, async () => {
   const { db, raw, close } = await openMemoryDb();
@@ -38,4 +39,5 @@ it(`loadState con ${DAYS} días y ${PER_DAY} movimientos por día`, async () => 
   runs.sort((a, b) => a - b);
   console.log(`movimientos=${DAYS * PER_DAY} mediana=${runs[5].toFixed(1)} ms p90=${runs[8].toFixed(1)} ms min=${runs[0].toFixed(1)} ms`);
   close();
+  expect(runs[5]).toBeLessThan(MAX_MS);
 });
