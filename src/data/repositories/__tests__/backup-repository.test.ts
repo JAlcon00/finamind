@@ -1,7 +1,7 @@
 import { makeBackup, validateBackup } from '@/domain';
 
 import { openMemoryDb, type MemoryDb } from '../../../../test-utils/memory-db';
-import { exportData, importData, wipeData } from '../../backup-repository';
+import { backupSchema, exportData, importData, wipeData } from '../../backup-repository';
 import { createFinanceRepository, type FinanceRepository } from '../finance-repository';
 
 jest.mock('expo-crypto', () => ({ randomUUID: () => crypto.randomUUID() }));
@@ -35,7 +35,7 @@ describe('respaldo', () => {
     const data = await exportData(mem.db);
     expect(data.transactions).toHaveLength(2);
 
-    const checked = validateBackup(JSON.parse(JSON.stringify(makeBackup(data, '2026-12-10T00:00:00.000Z'))));
+    const checked = validateBackup(JSON.parse(JSON.stringify(makeBackup(data, '2026-12-10T00:00:00.000Z'))), backupSchema());
     if (!checked.ok) throw new Error(checked.error);
 
     const other = await openMemoryDb({ seed: false });
