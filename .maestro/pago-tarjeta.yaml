@@ -16,5 +16,7 @@ name: pago-tarjeta
 # El monto ya viene puesto y su teclado abierto: se cierra tocando una etiqueta antes de Guardar.
 - tapOn: TARJETA
 - tapOn: Guardar
-# De vuelta en el detalle de la tarjeta, con el pago ya registrado.
-- assertVisible: Quiero pagar todo lo que debo
+# De vuelta en el detalle de la tarjeta: ya no debe nada.
+- assertVisible: \$0\.00
+- scrollUntilVisible:
+    element: Quiero pagar todo lo que debo
