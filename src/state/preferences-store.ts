@@ -21,6 +21,9 @@ interface PreferencesState {
   /** FM-43: hora del aviso diario (0-23). */
   nudgeHour: number;
   setNudgeHour: (hour: number) => void;
+  /** S7: los avisos no muestran montos ni "cómo vas" (se ven con el iPhone bloqueado). */
+  hideAmountsInReminders: boolean;
+  setHideAmountsInReminders: (on: boolean) => void;
   /** FM-22: pedir Face ID o código al abrir. */
   lock: boolean;
   setLock: (on: boolean) => void;
@@ -41,6 +44,8 @@ export const usePreferences = create<PreferencesState>()(
       setDailyNudge: (dailyNudge) => set({ dailyNudge }),
       nudgeHour: DEFAULT_NUDGE_HOUR,
       setNudgeHour: (nudgeHour) => set({ nudgeHour }),
+      hideAmountsInReminders: true,
+      setHideAmountsInReminders: (hideAmountsInReminders) => set({ hideAmountsInReminders }),
       lock: false,
       setLock: (lock) => set({ lock }),
       dashboard: DEFAULT_LAYOUT,

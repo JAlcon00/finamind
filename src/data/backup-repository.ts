@@ -1,6 +1,7 @@
+import { getTableColumns } from 'drizzle-orm';
 import type { SQLiteTable } from 'drizzle-orm/sqlite-core';
 
-import { BACKUP_TABLES, type Backup, type BackupRow, type BackupTable } from '@/domain';
+import { BACKUP_TABLES, type Backup, type BackupRow, type BackupSchema, type BackupTable, type ColumnSpec, type TableSpec } from '@/domain';
 
 import type { DB } from './db';
 import * as s from './schema';
@@ -24,6 +25,32 @@ const TABLES: Record<BackupTable, SQLiteTable> = {
 };
 
 const CHUNK = 50;
+
+/** Columnas de texto que guardan una fecha de negocio 'YYYY-MM-DD'. */
+const DATE_COLUMNS = new Set(['date', 'startDate', 'anchorDate', 'endDate', 'balanceDate', 'nextPaymentDate', 'statementCutoff', 'deadline', 'firstDue', 'periodStart', 'periodEnd']);
+
+const TYPE: Record<string, ColumnSpec['type']> = { number: 'integer', boolean: 'boolean', json: 'json', string: 'string' };
+
+function tableSpec(table: SQLiteTable): TableSpec {
+  const spec: TableSpec = {};
+  for (const [key, col] of Object.entries(getTableColumns(table))) {
+    const type = TYPE[col.dataType];
+    if (!type) throw new Error(`Columna "${key}" de tipo ${col.dataType} sin regla de respaldo.`);
+    spec[key] = {
+      type,
+      nullable: !col.notNull,
+      hasDefault: col.hasDefault,
+      ...(col.enumValues?.length ? { enum: col.enumValues } : {}),
+      ...(DATE_COLUMNS.has(key) ? { date: true } : {}),
+    };
+  }
+  return spec;
+}
+
+/** S6: reglas de cada columna sacadas del esquema de SQLite, para validar un respaldo antes de importarlo. */
+export function backupSchema(): BackupSchema {
+  return Object.fromEntries(BACKUP_TABLES.map((t) => [t, tableSpec(TABLES[t])])) as BackupSchema;
+}
 
 /** FM-21: lee todas las tablas tal cual (incluye borrados suaves para no perder historial). */
 export async function exportData(db: DB): Promise<Record<BackupTable, BackupRow[]>> {
