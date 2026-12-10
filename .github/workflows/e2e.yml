@@ -1,8 +1,7 @@
 name: E2E (Maestro en simulador iOS)
 
 # Compila la app nativa (~20 min la primera vez, menos con la caché) y corre .maestro/ en un simulador.
-# Por ahora solo a mano, desde la pestaña Actions ("Run workflow"): los flujos de .maestro/ son de la v1
-# y hay que ponerlos al día con el onboarding actual antes de correrlos al fusionar en main.
+# Por ahora solo a mano, desde la pestaña Actions ("Run workflow"), hasta confirmar que los flujos pasan.
 on:
   workflow_dispatch:
 
@@ -98,6 +97,29 @@ jobs:
           MAESTRO_DRIVER_STARTUP_TIMEOUT: 240000
           MAESTRO_CLI_NO_ANALYTICS: 1
         run: maestro test --device "$SIM_UDID" .maestro --format junit --output maestro-report.xml
+
+      # Si un paso falla, deja en el log lo que había en pantalla (las capturas van en el artefacto "maestro").
+      - name: Textos en pantalla al fallar
+        if: failure()
+        run: |
+          maestro --device "$SIM_UDID" hierarchy > hierarchy.json || true
+          python3 - <<'PY'
+          import json
+          def walk(n, out):
+              a = n.get('attributes', {})
+              for k in ('accessibilityText', 'text', 'hintText'):
+                  v = (a.get(k) or '').strip()
+                  if v and v not in out:
+                      out.append(v)
+              for c in n.get('children', []):
+                  walk(c, out)
+          try:
+              out = []
+              walk(json.load(open('hierarchy.json')), out)
+              print('\n'.join(out))
+          except Exception as e:
+              print('Sin jerarquía:', e)
+          PY
 
       - name: Guardar reporte y capturas
         if: always()

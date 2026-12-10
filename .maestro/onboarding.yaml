@@ -1,46 +1,78 @@
 appId: com.jalcon00.finamind
 name: onboarding
 ---
+# Textos al día con el onboarding de 7 pasos: periodo, cuentas, tarjetas, ingresos, pagos fijos, reparto y metas.
 - launchApp:
     clearState: true
+# 1. Periodo
 - assertVisible: '¡Bienvenido a FinaMind!'
 - tapOn: Continuar
-# Cuentas
+# 2. Cuentas: efectivo con $5,000
 - assertVisible: ¿Dónde está tu dinero?
+- tapOn: Efectivo
+- scrollUntilVisible:
+    element: Saldo actual
 - tapOn: Saldo actual
 - inputText: '5000'
 - hideKeyboard
-- tapOn: Agregar cuenta
+- scrollUntilVisible:
+    element:
+      text: Agregar cuenta
+      below: Saldo actual
+- tapOn:
+    text: Agregar cuenta
+    below: Saldo actual
 - tapOn: Continuar
-# Tarjetas
+# 3. Tarjetas: "Banco Prueba" con límite de $20,000 y $3,000 por pagar
 - assertVisible: Tarjetas de crédito
+- scrollUntilVisible:
+    element: Nombre de la tarjeta
 - tapOn: Nombre de la tarjeta
-- inputText: Nu
+- inputText: Banco Prueba
+- hideKeyboard
+- scrollUntilVisible:
+    element: Límite de crédito
 - tapOn: Límite de crédito
 - inputText: '20000'
-- tapOn: Saldo por pagar
+- hideKeyboard
+- scrollUntilVisible:
+    element: Cuánto debes
+- tapOn: Cuánto debes
 - inputText: '3000'
 - hideKeyboard
 - scrollUntilVisible:
     element: Guardar tarjeta
 - tapOn: Guardar tarjeta
+- assertVisible: Banco Prueba
 - tapOn: Continuar
-# Ingresos
-- assertVisible: Tus ingresos fijos
-- tapOn: Sueldo
+# 4. Ingresos
+- assertVisible: ¿Cuánto te pagan?
+- scrollUntilVisible:
+    element: Nombre del ingreso
+- tapOn: Nombre del ingreso
 - inputText: Sueldo
+- hideKeyboard
+- scrollUntilVisible:
+    element: Monto de cada pago
 - tapOn: Monto de cada pago
 - inputText: '15000'
 - hideKeyboard
-- tapOn: Agregar ingreso
+- scrollUntilVisible:
+    element:
+      text: Agregar ingreso
+      below: Monto de cada pago
+- tapOn:
+    text: Agregar ingreso
+    below: Monto de cada pago
 - tapOn: Continuar
-# Gastos fijos
-- assertVisible: Tus gastos fijos
-- tapOn: No tengo gastos fijos
-# Cubetas
-- assertVisible: Reparte tu ingreso
+# 5. Pagos fijos
+- assertVisible: Tus pagos fijos
+- tapOn: No tengo pagos fijos
+# 6. Reparto
+- assertVisible: Divide tu dinero
 - tapOn: Continuar
-# Metas
+# 7. Metas
 - assertVisible: Tus metas
 - tapOn: Terminar
-- assertVisible: Capturar movimiento
+# Inicio
+- assertVisible: Anotar un gasto o un ingreso
