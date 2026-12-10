@@ -1,11 +1,10 @@
 name: E2E (Maestro en simulador iOS)
 
-# Tarda ~30 min (compila la app nativa), por eso no corre en cada PR:
-# corre al fusionar en main y a mano desde la pestaña Actions ("Run workflow").
+# Compila la app nativa (~20 min la primera vez, menos con la caché) y corre .maestro/ en un simulador.
+# Por ahora solo a mano, desde la pestaña Actions ("Run workflow"): los flujos de .maestro/ son de la v1
+# y hay que ponerlos al día con el onboarding actual antes de correrlos al fusionar en main.
 on:
   workflow_dispatch:
-  push:
-    branches: [main, claude/project-thread-tdn4pe]
 
 concurrency:
   group: e2e-${{ github.ref }}
