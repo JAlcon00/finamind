@@ -70,10 +70,13 @@ jobs:
           WS=$(ls -d ios/*.xcworkspace | head -n 1)
           SCHEME=$(basename "$WS" .xcworkspace)
           # Solo arm64 (el runner es Apple Silicon): compilar también x86_64 duplica el tiempo.
+          # Firma ad hoc ("-"): sin firma la app no tiene acceso al llavero y no puede abrir la base cifrada.
+          # Sin módulos explícitos: con ellos Xcode no deja que ccache compile por él.
           # xcbeautify muestra el avance archivo por archivo en vez de esperar al final.
           xcodebuild -workspace "$WS" -scheme "$SCHEME" -configuration Release \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' ARCHS=arm64 ONLY_ACTIVE_ARCH=YES \
-            -derivedDataPath build CODE_SIGNING_ALLOWED=NO | xcbeautify --renderer github-actions
+            CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=YES CLANG_ENABLE_EXPLICIT_MODULES=NO \
+            -derivedDataPath build | xcbeautify --renderer github-actions
           ccache -s
 
       - name: Guardar caché de compilación
