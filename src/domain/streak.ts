@@ -62,14 +62,18 @@ export interface Nudge {
   body: string;
 }
 
-/** Texto según cuántos días llevas sin anotar en ese momento. */
+/**
+ * Texto según cuántos días llevas sin anotar en ese momento.
+ * `levelText` vacío = no decir cómo vas (S7: el aviso se ve con el iPhone bloqueado).
+ */
 export function nudgeText(gap: number, streak: number, levelText: string, periodWord: string): { title: string; body: string } {
   const quick = 'Anotar toma 10 segundos. Si no gastaste, toca «Hoy no gasté nada».';
   if (gap <= 1) {
     if (streak >= STREAK_AT_RISK_MIN) {
       return { title: `🔥 Tu racha de ${streak} días está en peligro`, body: `Se pierde hoy a medianoche. ${quick}` };
     }
-    return { title: '¿Ya anotaste tus gastos de hoy?', body: `${periodWord[0].toUpperCase()}${periodWord.slice(1)} vas «${levelText}». ${quick}` };
+    const how = levelText ? `${periodWord[0].toUpperCase()}${periodWord.slice(1)} vas «${levelText}». ` : '';
+    return { title: '¿Ya anotaste tus gastos de hoy?', body: `${how}${quick}` };
   }
   if (gap === 2) {
     if (streak >= STREAK_AT_RISK_MIN) {
@@ -91,8 +95,9 @@ export function nudgeDue(gap: number): boolean {
 /**
  * Avisos a programar desde hoy, suponiendo que no vuelves a anotar (cada vez que anotas se
  * vuelven a calcular). Vacío si ese día ya anotaste o si tus finanzas van bien.
+ * Con `hideStatus` el texto no dice cómo vas (S7).
  */
-export function nudgePlan(state: FinanceState, today: ISODate): Nudge[] {
+export function nudgePlan(state: FinanceState, today: ISODate, hideStatus = false): Nudge[] {
   const level = healthScore(state, periodOf(today, state.settings), today).level;
   if (!shouldInsist(level)) return [];
   const { lastDay } = dayStreak(state, today);
@@ -106,7 +111,7 @@ export function nudgePlan(state: FinanceState, today: ISODate): Nudge[] {
     const date = addDays(today, k);
     const gap = daysBetween(from, date);
     if (!nudgeDue(gap)) continue;
-    out.push({ date, ...nudgeText(gap, streak, level.text, periodWord) });
+    out.push({ date, ...nudgeText(gap, streak, hideStatus ? '' : level.text, periodWord) });
   }
   return out;
 }

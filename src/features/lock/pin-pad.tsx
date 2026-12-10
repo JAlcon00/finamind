@@ -3,7 +3,7 @@ import { Pressable, View } from 'react-native';
 import { Text } from '@/components/text';
 
 import { Icon } from '@/components/icon';
-import { PIN_LENGTH } from '@/domain';
+import { DEFAULT_PIN_LENGTH, type PinLength } from '@/domain';
 import { usePalette } from '@/theme/use-theme-sync';
 
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'bio', '0', 'del'] as const;
@@ -15,7 +15,11 @@ function Key({ k, onPress, bioLabel }: { k: (typeof KEYS)[number]; onPress: () =
   const a11y = k === 'del' ? 'Borrar' : k === 'bio' ? `Usar ${bioLabel}` : k;
   const digit = k !== 'del' && k !== 'bio';
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={a11y} className={`h-20 w-20 items-center justify-center rounded-full ${digit ? 'bg-card active:bg-fill dark:bg-card-dark dark:active:bg-fill-dark' : ''}`}>
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={a11y}
+      className={`h-20 w-20 items-center justify-center rounded-full ${digit ? 'bg-card active:bg-fill dark:bg-card-dark dark:active:bg-fill-dark' : ''}`}>
       {k === 'del' ? (
         <Icon name="delete.left" size={26} color={colors.brand} />
       ) : (
@@ -25,19 +29,33 @@ function Key({ k, onPress, bioLabel }: { k: (typeof KEYS)[number]; onPress: () =
   );
 }
 
-/** Teclado numérico con puntos de progreso para el código (FM-22). */
-export function PinPad({ value, onChange, onBiometric, bioLabel, disabled }: { value: string; onChange: (v: string) => void; onBiometric?: () => void; bioLabel?: string | null; disabled?: boolean }) {
+/** Teclado numérico con puntos de progreso para el código de 4 o 6 dígitos (FM-22, S8). */
+export function PinPad({
+  value,
+  onChange,
+  onBiometric,
+  bioLabel,
+  disabled,
+  length = DEFAULT_PIN_LENGTH,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  onBiometric?: () => void;
+  bioLabel?: string | null;
+  disabled?: boolean;
+  length?: PinLength;
+}) {
   const press = (k: (typeof KEYS)[number]) => {
     if (disabled) return;
     Haptics.selectionAsync().catch(() => undefined);
     if (k === 'bio') onBiometric?.();
     else if (k === 'del') onChange(value.slice(0, -1));
-    else if (value.length < PIN_LENGTH) onChange(value + k);
+    else if (value.length < length) onChange(value + k);
   };
   return (
     <View className="items-center gap-8">
-      <View className="flex-row gap-4" accessible accessibilityLabel={`${value.length} de ${PIN_LENGTH} dígitos`}>
-        {Array.from({ length: PIN_LENGTH }, (_, i) => (
+      <View className="flex-row gap-4" accessible accessibilityLabel={`${value.length} de ${length} dígitos`}>
+        {Array.from({ length }, (_, i) => (
           <View key={i} className={`h-4 w-4 rounded-full border-2 border-brand dark:border-brand-dark ${i < value.length ? 'bg-brand dark:bg-brand-dark' : ''}`} />
         ))}
       </View>

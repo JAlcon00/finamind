@@ -94,4 +94,10 @@ describe('FM-43 plan de avisos', () => {
     const plan = nudgePlan(s, TODAY);
     expect(plan[0]).toEqual({ date: TODAY, title: '¿Ya anotaste tus gastos de hoy?', body: expect.stringMatching(/^Esta quincena vas/) });
   });
+
+  it('S7: con montos ocultos el aviso no dice cómo vas', () => {
+    const plan = nudgePlan(stateWith({ settings: SEMI }), TODAY, true);
+    expect(plan[0].body).toMatch(/^Anotar toma 10 segundos/);
+    expect(plan.every((n) => !n.body.includes('vas «'))).toBe(true);
+  });
 });
