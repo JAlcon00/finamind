@@ -70,6 +70,32 @@ describe('FM-05 reparto por prioridades (RN-05)', () => {
     expect(b.warnings[0]).toContain('más de 100%');
     expect(b.buckets[2]).toMatchObject({ key: 'deudas', allocatedCents: 300000, shortfallCents: 100000, spentCents: 0 });
   });
+  it('apartados en pesos mayores al ingreso (medio mes anotado): reparte hasta donde alcanza sin romperse', () => {
+    const s = base(1000000);
+    s.budget.buckets = s.budget.buckets.map((b) => (b.key === 'fixed' ? { ...b, amountCents: 1200000 } : b));
+    const b = computeBudget(s, MARCH, '2026-03-05');
+    expect(bucketsDemand(s.budget.buckets, 1000000)).toMatchObject({ over: true, pct: 140 });
+    expect(b.buckets.map((x) => [x.key, x.allocatedCents, x.shortfallCents])).toEqual([
+      ['fixed', 1000000, 200000],
+      ['savings', 0, 200000],
+    ]);
+    expect(b.free.allocatedCents).toBe(0);
+    expect(b.freeAvailableCents).toBe(0);
+    expect(b.warnings[0]).toContain('140%');
+    // Al anotar la otra quincena el reparto se acomoda solo.
+    s.incomes.push(inc({ id: 'q2', amountCents: 1000000 }));
+    const full = computeBudget(s, MARCH, '2026-03-05');
+    expect(full.buckets.map((x) => x.shortfallCents)).toEqual([0, 0]);
+    expect(full.free.allocatedCents).toBe(400000);
+  });
+  it('si gastas más de lo que quedó para gastar, el saldo puede ser negativo sin errores', () => {
+    const s = base(1000000);
+    s.budget.buckets = s.budget.buckets.map((b) => (b.key === 'fixed' ? { ...b, amountCents: 1200000 } : b));
+    s.transactions = [{ id: '1', date: '2026-03-02', type: 'expense', amountCents: 50000, categoryId: 'comida' }];
+    const b = computeBudget(s, MARCH, '2026-03-05');
+    expect(b.freeAvailableCents).toBe(-50000);
+    expect(Number.isFinite(b.free.pct)).toBe(true);
+  });
   it('sin cubeta de Fijos no hay aviso de compromisos', () => {
     const s = base(1000000);
     s.budget.buckets = s.budget.buckets.filter((b) => b.key !== 'fixed');

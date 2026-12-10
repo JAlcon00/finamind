@@ -6,6 +6,7 @@ import { BucketBars } from '@/components/bucket-bars';
 import { Field, FormScreen, PrimaryButton, Segmented } from '@/components/form';
 import { bucketsDemand, computeBudget, periodOf, todayISO, withBucketAmount, type BucketConfig } from '@/domain';
 import { FixedBucketFields } from '@/features/budget/fixed-bucket-fields';
+import { OverIncomeNote } from '@/features/budget/over-income-note';
 import { useFinance } from '@/state/finance-store';
 
 import { StepIntro, Stepper, SubForm, type StepProps } from './shared';
@@ -41,7 +42,8 @@ export function BucketsStep({ next }: StepProps) {
   const [first, setFirst] = useState<First>((savings?.priority ?? 2) < (fixed?.priority ?? 1) ? 'savings' : 'fixed');
 
   const buckets = withChoices(state.budget.buckets, fixedCfg, savingsPct, savingsOn, first);
-  const over = bucketsDemand(buckets, base.incomeCents).over;
+  // Solo avisa: quizá anotaste medio mes y agregarás más ingresos después.
+  const demand = bucketsDemand(buckets, base.incomeCents);
   const preview = useMemo(() => {
     const today = todayISO();
     const s = { ...state, budget: { ...state.budget, buckets } };
@@ -54,7 +56,7 @@ export function BucketsStep({ next }: StepProps) {
   };
 
   return (
-    <FormScreen footer={<PrimaryButton label="Continuar" onPress={save} disabled={over} />}>
+    <FormScreen footer={<PrimaryButton label="Continuar" onPress={save} />}>
       <StepIntro
         help="apartados"
         title="Divide tu dinero"
@@ -82,7 +84,9 @@ export function BucketsStep({ next }: StepProps) {
           />
         </Field>
       ) : null}
-      {over ? <Text className="text-sm text-danger dark:text-danger-dark">Tus pagos fijos y tu ahorro suman más de lo que ganas: baja alguno para continuar.</Text> : null}
+      {demand.over ? (
+        <OverIncomeNote pct={demand.pct} order={savingsOn && first === 'savings' ? 'primero se llena tu ahorro' : 'primero se cubren tus pagos fijos'} />
+      ) : null}
       <BucketBars budget={preview} />
     </FormScreen>
   );
