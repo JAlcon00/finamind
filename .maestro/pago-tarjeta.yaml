@@ -13,6 +13,8 @@ name: pago-tarjeta
     below: Tarjetas
 - tapOn: Registrar pago
 - assertVisible: Pago de tarjeta
+# El monto ya viene puesto y su teclado abierto: se cierra tocando una etiqueta antes de Guardar.
+- tapOn: TARJETA
 - tapOn: Guardar
 # De vuelta en el detalle de la tarjeta, con el pago ya registrado.
 - assertVisible: Quiero pagar todo lo que debo
