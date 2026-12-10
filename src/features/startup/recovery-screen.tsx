@@ -51,6 +51,7 @@ export function RecoveryScreen({ title, message, detail, onRetry }: { title: str
 }
 
 const STAGE_MESSAGE = {
+  open: 'No pudimos abrir el archivo donde se guardan tus datos. No se borró nada. Cierra la app por completo y ábrela de nuevo.',
   copy: 'No pudimos hacer la copia de seguridad que hacemos antes de actualizar, así que no cambiamos nada. Tus datos siguen como estaban.',
   migrate: 'La app se actualizó pero no pudo acomodar tus datos a la nueva versión. No se borró nada: tus datos siguen como estaban antes de actualizar.',
   seed: 'No pudimos preparar las categorías y apartados iniciales. Tus datos no se borraron.',
