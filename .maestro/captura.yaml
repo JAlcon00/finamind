@@ -6,6 +6,7 @@ name: captura
 - tapOn: Anotar un gasto o un ingreso
 - assertVisible: Nuevo movimiento
 - inputText: '25000'
+- tapOn: CATEGORÍA
 - scrollUntilVisible:
     element: Comida y súper
 - tapOn: Comida y súper

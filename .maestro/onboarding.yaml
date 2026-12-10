@@ -3,7 +3,8 @@ name: onboarding
 ---
 # Textos al día con el onboarding de 7 pasos: periodo, cuentas, tarjetas, ingresos, pagos fijos, reparto y metas.
 # Montos: el campo escribe desde la derecha como en las apps de bancos ('500000' = $5,000.00).
-# Sin hideKeyboard: el teclado numérico no tiene botón para cerrarse; se cierra tocando un texto fijo del formulario.
+# Sin hideKeyboard: el teclado numérico no tiene botón para cerrarse; se cierra tocando un texto fijo que quede
+# arriba del teclado (las etiquetas de los campos se ven en MAYÚSCULAS).
 - launchApp:
     clearState: true
 # 1. Periodo
@@ -32,17 +33,18 @@ name: onboarding
     element: Nombre de la tarjeta
 - tapOn: Nombre de la tarjeta
 - inputText: Banco Prueba
+# Teclado de texto: Enter lo cierra. Si no, los toques siguientes caen sobre las teclas.
+- pressKey: Enter
 - scrollUntilVisible:
     element: Límite de crédito
 - tapOn: Límite de crédito
 - inputText: '2000000'
+- tapOn: ¿CUÁNTO TE PRESTA LA TARJETA?
 - scrollUntilVisible:
     element: Cuánto debes
 - tapOn: Cuánto debes
 - inputText: '300000'
-- scrollUntilVisible:
-    element: Viene en tu último estado de cuenta.*
-- tapOn: Viene en tu último estado de cuenta.*
+- tapOn: ¿CUÁNTO DEBES HOY?
 - scrollUntilVisible:
     element: Guardar tarjeta
 - tapOn: Guardar tarjeta
@@ -54,13 +56,12 @@ name: onboarding
     element: Nombre del ingreso
 - tapOn: Nombre del ingreso
 - inputText: Sueldo
+- pressKey: Enter
 - scrollUntilVisible:
     element: Monto de cada pago
 - tapOn: Monto de cada pago
 - inputText: '1500000'
-- scrollUntilVisible:
-    element: Cuando anotes el pago, sube lo que tienes en esa cuenta.*
-- tapOn: Cuando anotes el pago, sube lo que tienes en esa cuenta.*
+- tapOn: NOMBRE
 - scrollUntilVisible:
     element:
       text: Agregar ingreso
