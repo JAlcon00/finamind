@@ -4,6 +4,9 @@ name: E2E (Maestro en simulador iOS)
 # Por ahora solo a mano, desde la pestaña Actions ("Run workflow"), hasta confirmar que los flujos pasan.
 on:
   workflow_dispatch:
+  # TEMPORAL: una corrida en la rama del PR 43 para probar los flujos. Se quita al terminar.
+  push:
+    branches: [claude/project-thread-tdn4pe]
 
 concurrency:
   group: e2e-${{ github.ref }}
