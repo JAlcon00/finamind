@@ -1,4 +1,4 @@
-import { and, desc, eq, isNull, sql } from 'drizzle-orm';
+import { and, eq, isNull, sql } from 'drizzle-orm';
 import { randomUUID } from 'expo-crypto';
 
 import type {
@@ -23,7 +23,7 @@ import type {
 
 import { withAmountChange } from '@/domain';
 import type { DB } from '../db';
-import { toAccount, toBucket, toCard, toCategory, toFixedExpense, toGoal, toIncome, toLoan, toMsiPlan, toPeriodClose, toPeriodSettings, toTransaction } from '../mappers';
+import { toAccount, toBucket, toCard, toCategory, toFixedExpense, toGoal, toIncome, toLoan, toMsiPlan, toPeriodClose, toPeriodSettings } from '../mappers';
 import * as s from '../schema';
 
 const now = () => new Date().toISOString();
@@ -39,6 +39,35 @@ const linkPatch = (c: Partial<CreditCard>) =>
     (['fixedPaymentCents', 'payFromAccountId', 'statementCutoff', 'minPaymentCents', 'annualRateBp'] as const).filter((k) => k in c).map((k) => [k, c[k] ?? null]),
   );
 const lookPatch = (l: CardLook) => Object.fromEntries((['label', 'last4', 'network', 'design'] as const).filter((k) => k in l).map((k) => [k, l[k] ?? null]));
+
+/**
+ * P6: movimientos sin pasar por el mapeo fila por fila de Drizzle, que es lo más lento de `loadState`
+ * cuando hay años de datos (11 mil movimientos sin JIT, como en Hermes: ~100 ms → ~18 ms).
+ * Se piden como arreglos (sin crear un objeto por fila en SQLite) y se arma el movimiento aquí.
+ * Si agregas una columna a `transactions`, agrégala aquí; la prueba "da lo mismo que leer con Drizzle" lo vigila.
+ */
+const SELECT_TRANSACTIONS = sql`select id, date, type, amount_cents, description, category_id, account_id, card_id,
+  income_id, goal_id, is_refund, auto_charge_key
+  from transactions where deleted_at is null order by date desc, created_at desc`;
+
+const opt = <T>(v: T | null): T | undefined => (v === null ? undefined : v);
+
+function valuesToTransaction(r: unknown[]): Transaction {
+  return {
+    id: r[0] as string,
+    date: r[1] as string,
+    type: r[2] as Transaction['type'],
+    amountCents: r[3] as number,
+    description: opt(r[4] as string | null),
+    categoryId: opt(r[5] as string | null),
+    accountId: opt(r[6] as string | null),
+    cardId: opt(r[7] as string | null),
+    incomeId: opt(r[8] as string | null),
+    goalId: opt(r[9] as string | null),
+    isRefund: Boolean(r[10]),
+    autoChargeKey: opt(r[11] as string | null),
+  };
+}
 
 export interface OnboardingStatus {
   done: boolean;
@@ -66,7 +95,7 @@ export function createFinanceRepository(db: DB) {
         db.select().from(s.cards).where(isNull(s.cards.deletedAt)),
         db.select().from(s.fixedExpenses).where(isNull(s.fixedExpenses.deletedAt)),
         db.select().from(s.goals).where(isNull(s.goals.deletedAt)).orderBy(s.goals.createdAt),
-        db.select().from(s.transactions).where(isNull(s.transactions.deletedAt)).orderBy(desc(s.transactions.date), desc(s.transactions.createdAt)),
+        db.values(SELECT_TRANSACTIONS),
         db.select().from(s.buckets),
         db.select().from(s.msiPlans).where(isNull(s.msiPlans.deletedAt)),
         db.select().from(s.periodCloses).where(isNull(s.periodCloses.deletedAt)),
@@ -84,7 +113,7 @@ export function createFinanceRepository(db: DB) {
         loans: lns.map(toLoan),
         fixedExpenses: fixed.map(toFixedExpense),
         goals: gls.map(toGoal),
-        transactions: txs.map(toTransaction),
+        transactions: txs.map(valuesToTransaction),
         budget: { buckets: bkts.map(toBucket), fixedCoversCommitments: cfg?.fixedCoversCommitments ?? true },
         periodCloses: closes.map(toPeriodClose),
         achievements: achs.map((a) => ({ key: a.key, unlockedAt: a.unlockedAt })),
@@ -138,13 +167,15 @@ export function createFinanceRepository(db: DB) {
 
     /** Borrado suave: el movimiento deja de contar pero se conserva (RNF-08). Si era a MSI, el plan también se borra. */
     async deleteTransaction(id: string): Promise<void> {
+      // Una sola marca de tiempo para los dos: "Deshacer" reconoce el plan por esa fecha exacta.
+      const deleted = softDelete();
       db.transaction((t) => {
         t.update(s.transactions)
-          .set(softDelete())
+          .set(deleted)
           .where(and(eq(s.transactions.id, id), isNull(s.transactions.deletedAt)))
           .run();
         t.update(s.msiPlans)
-          .set(softDelete())
+          .set(deleted)
           .where(and(eq(s.msiPlans.transactionId, id), isNull(s.msiPlans.deletedAt)))
           .run();
       });
