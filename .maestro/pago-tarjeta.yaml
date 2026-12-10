@@ -4,9 +4,13 @@ name: pago-tarjeta
 # Requiere haber pasado onboarding.yaml (tarjeta "Banco Prueba" que debe $3,000).
 - launchApp
 - tapOn: Inicio
+# La tarjeta también sale en "Próximos pagos": se busca dentro del widget "Tarjetas".
 - scrollUntilVisible:
-    element: .*Banco Prueba.*
-- tapOn: .*Banco Prueba.*
+    element: Tarjetas
+    centerElement: true
+- tapOn:
+    text: .*Banco Prueba.*
+    below: Tarjetas
 - tapOn: Registrar pago
 - assertVisible: Pago de tarjeta
 - tapOn: Guardar
