@@ -53,7 +53,7 @@ export function addMonths(ym: YM, n: number): YM {
 
 /** Días entre dos fechas (b − a). Usa UTC para no depender del horario de verano. */
 export function daysBetween(a: ISODate, b: ISODate): number {
-  return Math.round((utcDays(b) - utcDays(a)));
+  return Math.round(utcDays(b) - utcDays(a));
 }
 
 function utcDays(s: ISODate): number {
@@ -95,4 +95,14 @@ export function formatDate(s: ISODate): string {
 
 export function shortDate(s: ISODate): string {
   return `${dayOf(s)} ${MONTHS[ymOf(s).month - 1].slice(0, 3)}`;
+}
+
+/** "1 día", "3 días" (nunca "1 días"). */
+export const daysWord = (n: number): string => `${n} ${Math.abs(n) === 1 ? 'día' : 'días'}`;
+
+/** "hoy", "mañana" o "en 3 días", para fechas que vienen. */
+export function inDays(n: number): string {
+  if (n <= 0) return 'hoy';
+  if (n === 1) return 'mañana';
+  return `en ${n} días`;
 }

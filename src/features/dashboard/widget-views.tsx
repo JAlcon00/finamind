@@ -20,6 +20,7 @@ import {
   type FinanceState,
   formatMXN,
   FREE_LABEL,
+  inDays,
   type ISODate,
   type MonthStatement,
   type MonthTrend,
@@ -77,7 +78,7 @@ function Empty({ k, icon, title, detail }: { k: DashboardCardKey; icon: IconName
 /** Columnas de cifras con su etiqueta (mediano). */
 function Figures({ items }: { items: { label: string; cents: number; tone?: string; dot?: string }[] }) {
   return (
-    <View className="flex-1 flex-row items-end gap-3">
+    <View className="flex-row gap-3">
       {items.map((it) => (
         <View key={it.label} className="flex-1">
           <View className="flex-row items-center gap-1">
@@ -86,7 +87,7 @@ function Figures({ items }: { items: { label: string; cents: number; tone?: stri
               {it.label}
             </Text>
           </View>
-          <Money cents={it.cents} size={16} count={false} className="text-ink dark:text-ink-dark" style={it.tone ? { color: it.tone } : undefined} />
+          <Money cents={it.cents} size={19} count={false} className="text-ink dark:text-ink-dark" style={it.tone ? { color: it.tone } : undefined} />
         </View>
       ))}
     </View>
@@ -147,7 +148,7 @@ function PaycheckLarge({ plan, warn }: { plan: PaycheckPlan; warn: string | null
         </View>
       ) : null}
       {warn ? (
-        <Text className="text-xs font-medium" style={{ color: plan.shortCents > 0 ? colors.danger : colors.warning }} numberOfLines={1}>
+        <Text className="text-xs font-medium" style={{ color: plan.shortCents > 0 ? colors.danger : colors.warning }} numberOfLines={2}>
           {warn}
         </Text>
       ) : null}
@@ -160,7 +161,12 @@ function PaycheckWidget({ plan, size }: { plan: PaycheckPlan | null; size: Widge
   const dark = useIsDark();
   if (!plan) return <Empty k="paycheck" icon="banknote.fill" title="De tu pago" detail="Agrega tu sueldo para saber cuánto apartar cada vez que te pagan." />;
   const label = `Tu pago del ${shortDate(plan.payday.date)}, ${formatMXN(plan.payday.amountCents)}. Apártalo así: ${plan.shares.map((s) => `${s.label} ${formatMXN(s.amountCents)}`).join(', ')}. Abre el detalle`;
-  const warn = plan.shortCents > 0 ? `No alcanza: faltan ${formatMXN(plan.shortCents)}` : plan.raisedCents > 0 ? 'Aparté más para pagos fijos: vence algo pronto' : null;
+  const warn =
+    plan.shortCents > 0
+      ? `Faltan ${formatMXN(plan.shortCents)} para lo que vence. Toca para ver qué hacer`
+      : plan.raisedCents > 0
+        ? 'Aparté más para pagos fijos: vence algo pronto'
+        : null;
   const shell = { accentKey: 'paycheck', icon: 'banknote.fill' as IconName, onPress: () => router.push('/reparto'), label };
   if (size === 'l')
     return (
@@ -173,7 +179,7 @@ function PaycheckWidget({ plan, size }: { plan: PaycheckPlan | null; size: Widge
     const fixed = plan.shares.find((s) => s.key === 'fixed');
     return (
       <WidgetShell {...shell} title={`De tu pago del ${shortDate(plan.payday.date)}`}>
-        <View className="flex-1 justify-end">
+        <View className="flex-1">
           <Caption>{free.label}</Caption>
           <Money cents={free.amountCents} size={22} className="text-ink dark:text-ink-dark" />
           {fixed ? (
@@ -187,10 +193,10 @@ function PaycheckWidget({ plan, size }: { plan: PaycheckPlan | null; size: Widge
   }
   return (
     <WidgetShell {...shell} title={`De tu pago del ${shortDate(plan.payday.date)} · ${formatMXN(plan.payday.amountCents)}`} help="deTuPago">
-      <View className="flex-1 justify-end gap-2">
+      <View className="flex-1 justify-between gap-2">
         <Figures items={plan.shares.slice(-4).map((s) => ({ label: s.label, cents: s.amountCents, dot: bucketGradient(s.key, false, dark)[0] }))} />
         {warn ? (
-          <Text className="text-xs font-medium" style={{ color: plan.shortCents > 0 ? colors.danger : colors.warning }} numberOfLines={1}>
+          <Text className="text-xs font-medium" style={{ color: plan.shortCents > 0 ? colors.danger : colors.warning }} numberOfLines={2}>
             {warn}
           </Text>
         ) : (
@@ -235,19 +241,6 @@ function KpisWidget({ d, size }: { d: Dashboard; size: WidgetSize }) {
   const amount = heroFont(box, size === 'l' ? 0.15 : small ? 0.16 : 0.1, 24, 52);
   return (
     <LinearGradient colors={[hero.from, hero.to]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ flex: 1, padding: padFor(size) }}>
-      {/* Brillo dorado en la esquina: la firma de la tarjeta principal. */}
-      <View
-        pointerEvents="none"
-        style={{
-          position: 'absolute',
-          right: -box.width * 0.15,
-          top: -box.height * 0.35,
-          width: box.width * 0.6,
-          height: box.width * 0.6,
-          borderRadius: box.width,
-          backgroundColor: 'rgba(212,188,138,0.14)',
-        }}
-      />
       <View accessible accessibilityLabel={label} className="flex-1 justify-between">
         <View className="flex-row items-center gap-2">
           <IconTile icon="dollarsign.circle.fill" accent={accent} size={small ? 30 : size === 'l' ? 36 : 32} glass />
@@ -329,7 +322,7 @@ function StatementWidget({ st, size }: { st: MonthStatement; size: WidgetSize })
   if (size === 's') {
     return (
       <WidgetShell {...shell} title={st.resultCents < 0 ? 'Te faltan este mes' : 'Te quedan este mes'}>
-        <View className="flex-1 justify-end">
+        <View className="flex-1">
           <Money cents={st.resultCents} abs size={22} style={{ color: tone }} />
           <Text className="text-xs text-ink2 tabular-nums dark:text-ink2-dark" numberOfLines={2}>
             Al final del mes {formatMXN(st.expectedResultCents)}
@@ -340,12 +333,12 @@ function StatementWidget({ st, size }: { st: MonthStatement; size: WidgetSize })
   }
   return (
     <WidgetShell {...shell} title={`Tu ${st.label}`}>
-      <View className="flex-1 justify-end gap-1">
+      <View className="flex-1 justify-between gap-1">
         <Figures
           items={[
             { label: 'Te entró', cents: st.receivedCents, tone: colors.income },
             { label: 'Gastaste', cents: st.expenseCents },
-            { label: 'Te queda', cents: st.resultCents, tone },
+            { label: st.resultCents < 0 ? 'Te faltan' : 'Te queda', cents: Math.abs(st.resultCents), tone },
           ]}
         />
         {st.pendingCents > 0 ? (
@@ -422,7 +415,7 @@ function BucketsWidget({ d, size }: { d: Dashboard; size: WidgetSize }) {
     const ratio = ratioOf(f.spentCents, f.allocatedCents);
     return (
       <WidgetShell accentKey="buckets" icon="tray.2.fill" title={FREE_LABEL} help="paraGastar">
-        <View accessible accessibilityLabel={`${FREE_LABEL}: usaste ${formatMXN(f.spentCents)} de ${formatMXN(f.allocatedCents)}`} className="flex-1 justify-end gap-1.5">
+        <View accessible accessibilityLabel={`${FREE_LABEL}: usaste ${formatMXN(f.spentCents)} de ${formatMXN(f.allocatedCents)}`} className="flex-1 gap-1.5">
           <View>
             <Caption>{left >= 0 ? 'Te quedan' : 'Te pasaste'}</Caption>
             <Money cents={left} abs size={20} className={left < 0 ? 'text-danger dark:text-danger-dark' : 'text-ink dark:text-ink-dark'} />
@@ -438,7 +431,7 @@ function BucketsWidget({ d, size }: { d: Dashboard; size: WidgetSize }) {
   const rows = all.slice(0, rowsThatFit(bodyHeight(box), rowH));
   return (
     <WidgetShell accentKey="buckets" icon="tray.2.fill" title={`Tus apartados · ${formatMXN(budget.incomeCents)}`} help="apartados">
-      <View className="flex-1 justify-around">
+      <View className={large ? 'gap-5' : 'flex-1 justify-around'}>
         {rows.map((b) => {
           const ratio = ratioOf(b.spentCents, b.allocatedCents);
           const over = ratio > 1;
@@ -496,10 +489,7 @@ function TrendWidget({ trend, size }: { trend: MonthTrend[]; size: WidgetSize })
   if (size === 's') {
     return (
       <WidgetShell accentKey="trend" icon="chart.bar.fill" title={now?.label ?? 'Este mes'}>
-        <View
-          accessible
-          accessibilityLabel={`Este mes: ingresos ${formatMXN(now?.incomeCents ?? 0)}, gastos ${formatMXN(now?.expenseCents ?? 0)}`}
-          className="flex-1 justify-end gap-1">
+        <View accessible accessibilityLabel={`Este mes: ingresos ${formatMXN(now?.incomeCents ?? 0)}, gastos ${formatMXN(now?.expenseCents ?? 0)}`} className="flex-1 gap-1">
           <View>
             <Dot color={colors.income} label="Ingresos" />
             <Money cents={now?.incomeCents ?? 0} size={16} count={false} className="text-ink dark:text-ink-dark" />
@@ -512,6 +502,7 @@ function TrendWidget({ trend, size }: { trend: MonthTrend[]; size: WidgetSize })
       </WidgetShell>
     );
   }
+  if (trend.filter((m) => m.incomeCents > 0 || m.expenseCents > 0).length < 2) return <TrendStart now={now} />;
   const summary = trend.map((m) => `${m.label}: ingresos ${formatMXN(m.incomeCents)}, gastos ${formatMXN(m.expenseCents)}`).join('. ');
   const legend = (
     <View className="flex-row gap-3">
@@ -521,8 +512,42 @@ function TrendWidget({ trend, size }: { trend: MonthTrend[]; size: WidgetSize })
   );
   return (
     <WidgetShell accentKey="trend" icon="chart.bar.fill" title="Últimos 6 meses" trailing={legend}>
-      <View accessible accessibilityLabel={summary} className="flex-1 justify-end">
+      <View accessible accessibilityLabel={summary} className="flex-1">
         <IncomeExpenseBars trend={trend} height={Math.max(60, bodyHeight(box))} mini={size !== 'l'} />
+      </View>
+    </WidgetShell>
+  );
+}
+
+/** Con menos de dos meses de datos la gráfica se vería vacía: mejor el mes actual y qué esperar. */
+function TrendStart({ now }: { now: MonthTrend | undefined }) {
+  const colors = usePalette();
+  const income = now?.incomeCents ?? 0;
+  const expense = now?.expenseCents ?? 0;
+  const max = Math.max(1, income, expense);
+  const rows = [
+    { label: 'Ingresos', cents: income, color: colors.income },
+    { label: 'Gastos', cents: expense, color: colors.expense },
+  ];
+  return (
+    <WidgetShell accentKey="trend" icon="chart.bar.fill" title={now ? `Tu ${now.label}` : 'Este mes'}>
+      <View className="flex-1 justify-between">
+        <View className="gap-2" accessible accessibilityLabel={`Este mes: ingresos ${formatMXN(income)}, gastos ${formatMXN(expense)}`}>
+          {rows.map((r) => (
+            <View key={r.label} className="flex-row items-center gap-3">
+              <Text className="w-16 text-xs text-ink2 dark:text-ink2-dark">{r.label}</Text>
+              <View className="flex-1">
+                <ProgressBar ratio={r.cents / max} colors={[r.color, r.color]} height={10} />
+              </View>
+              <Text className="w-24 text-right text-sm font-semibold text-ink tabular-nums dark:text-ink-dark" numberOfLines={1} adjustsFontSizeToFit>
+                {formatMXN(r.cents)}
+              </Text>
+            </View>
+          ))}
+        </View>
+        <Text className="text-xs text-ink2 dark:text-ink2-dark" numberOfLines={2}>
+          Cuando tengas más meses anotados, aquí verás cómo cambian tus ingresos y gastos.
+        </Text>
       </View>
     </WidgetShell>
   );
@@ -546,11 +571,11 @@ function UpcomingWidget({ state, today, size }: { state: FinanceState; today: IS
     const e = week[0];
     return (
       <WidgetShell {...shell} title="Lo que sigue" label={`Próximo: ${shortDate(e.date)}, ${e.title}${e.amountCents ? `, ${formatMXN(e.amountCents)}` : ''}. Ver calendario`}>
-        <View className="flex-1 justify-end">
+        <View className="flex-1">
           <Text className="text-xs font-semibold uppercase" style={{ color: widgetAccent('upcoming')[0] }}>
             {shortDate(e.date)}
           </Text>
-          <Text className="text-[15px] font-semibold text-ink dark:text-ink-dark" numberOfLines={1}>
+          <Text className="text-[15px] font-semibold leading-[19px] text-ink dark:text-ink-dark" numberOfLines={2}>
             {e.title}
           </Text>
           {e.amountCents ? <Text className="text-sm text-ink2 tabular-nums dark:text-ink2-dark">{formatMXN(e.amountCents)}</Text> : null}
@@ -591,13 +616,13 @@ function CardsWidget({ state, today, size }: { state: FinanceState; today: ISODa
   const rows = state.cards
     .map((c) => ({ c, s: cardStatusIn(c, state, today) }))
     .sort((a, b) => (b.s.pendingToPayCents > 0 ? 1 : 0) - (a.s.pendingToPayCents > 0 ? 1 : 0) || a.s.daysToPayment - b.s.daysToPayment);
-  const line = (r: (typeof rows)[number]) => (r.s.pendingToPayCents > 0 ? `${formatMXN(r.s.pendingToPayCents)} en ${r.s.daysToPayment} días` : 'No debes nada');
+  const line = (r: (typeof rows)[number]) => (r.s.pendingToPayCents > 0 ? `${formatMXN(r.s.pendingToPayCents)} ${inDays(r.s.daysToPayment)}` : 'No debes nada');
   const open = (id: string) => router.push({ pathname: '/tarjeta/[id]', params: { id } });
   if (size === 's') {
     const r = rows[0];
     return (
       <WidgetShell accentKey="cards" icon="creditcard.fill" title="Tarjetas" onPress={() => open(r.c.id)} label={`Tarjeta ${r.c.name}: ${line(r)}. Abre el detalle`}>
-        <View className="flex-1 justify-end">
+        <View className="flex-1">
           <Text className="text-[15px] font-semibold text-ink dark:text-ink-dark" numberOfLines={1}>
             {r.c.name}
           </Text>
@@ -613,7 +638,7 @@ function CardsWidget({ state, today, size }: { state: FinanceState; today: ISODa
   const fit = rowsThatFit(bodyHeight(box), rowH);
   return (
     <WidgetShell accentKey="cards" icon="creditcard.fill" title="Tarjetas" help="usoLimite">
-      <View className="flex-1 justify-around">
+      <View className="gap-3">
         {rows.slice(0, fit).map((r) => (
           <Pressable
             key={r.c.id}
@@ -705,7 +730,7 @@ function AccountsWidget({ state, size }: { state: FinanceState; size: WidgetSize
   if (size === 's') {
     return (
       <WidgetShell accentKey="accounts" icon="building.columns.fill" title="Cuentas">
-        <View accessible accessibilityLabel={`Saldo total en ${rows.length} cuentas: ${formatMXN(total)}`} className="flex-1 justify-end">
+        <View accessible accessibilityLabel={`Saldo total en ${rows.length} cuentas: ${formatMXN(total)}`} className="flex-1">
           <Caption>Saldo total</Caption>
           <Money cents={total} size={20} className={tone} />
           <Text className="text-xs text-ink2 dark:text-ink2-dark">
@@ -726,7 +751,7 @@ function AccountsWidget({ state, size }: { state: FinanceState; size: WidgetSize
           <Money cents={total} size={24} className={tone} />
         </View>
       ) : null}
-      <View className="flex-1 justify-around">
+      <View>
         {rows.slice(0, fit).map(({ account, balanceCents }) => {
           const t = ACCOUNT_TILE[account.type];
           return (

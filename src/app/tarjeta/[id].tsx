@@ -6,7 +6,7 @@ import { Text } from '@/components/text';
 import { Field, FormScreen, LinkButton, MoneyField, PrimaryButton, TextField, moneyText } from '@/components/form';
 import { PaymentCard } from '@/components/payment-card';
 import { Card, CardTitle } from '@/components/screen';
-import { cardPlannedPending, cardStatusIn, formatDate, formatMXN, msiRemaining, parseMXN, parseRatePct, todayISO, type CreditCard } from '@/domain';
+import { cardPlannedPending, cardStatusIn, formatDate, formatMXN, msiRemaining, parseMXN, parseRatePct, todayISO, type CreditCard, daysWord } from '@/domain';
 import { CardFixedLink } from '@/features/cards/card-fixed-link';
 import { confirm } from '@/services/confirm';
 import { useFinance } from '@/state/finance-store';
@@ -58,10 +58,10 @@ export default function CardScreen() {
       <Card className="gap-1">
         <Text className="text-2xl font-bold text-ink dark:text-ink-dark">{formatMXN(s.pendingToPayCents)}</Text>
         <Text className="text-sm text-ink2 dark:text-ink2-dark">
-          debes pagar antes del {formatDate(s.paymentDue)} ({s.daysToPayment} días)
+          debes pagar antes del {formatDate(s.paymentDue)} ({daysWord(s.daysToPayment)})
         </Text>
         <Text className="mt-2 text-sm text-ink2 dark:text-ink2-dark">
-          Tu tarjeta cierra el {formatDate(s.nextCutoff)} ({s.daysToCutoff} días). Lo que compres después se cobra hasta el siguiente mes.
+          Tu tarjeta cierra el {formatDate(s.nextCutoff)} ({daysWord(s.daysToCutoff)}). Lo que compres después se cobra hasta el siguiente mes.
         </Text>
         <Text className="text-sm text-ink2 dark:text-ink2-dark">Compras desde que cerró: {formatMXN(s.currentPeriodChargesCents)}</Text>
         {s.msiPendingCents > 0 ? <Text className="text-sm text-ink2 dark:text-ink2-dark">Compras a meses que aún te faltan: {formatMXN(s.msiPendingCents)}</Text> : null}
