@@ -2,7 +2,7 @@
  * FM-40: préstamos como deuda. El préstamo es dueño de su mensualidad: se aparta sola en Pagos fijos,
  * se planea junto con las tarjetas y un pago fijo que la repite se detecta.
  */
-import { validateBackup } from '../backup';
+import { BACKUP_TABLES, validateBackup, type BackupSchema } from '../backup';
 import { fixedCommitments } from '../budget';
 import { monthlyInterest } from '../interest';
 import { LOAN_KIND_LABEL, MAX_LOAN_PAYMENTS, fixedDuplicatingLoan, fixedThatLookLikeLoans, loanAsFixedExpense, loanPaysVat, loanSchedule, loanStatus } from '../loans';
@@ -11,6 +11,8 @@ import { loanDebtId, payoffAdviceForLoan, payoffAvailablePerMonth, payoffDebts, 
 import { periodOf } from '../period';
 import type { CreditCard, FixedExpense, Loan } from '../types';
 import { inc, MONTHLY, stateWith } from './helpers';
+
+const LOOSE_SCHEMA = Object.fromEntries(BACKUP_TABLES.map((t) => [t, {}])) as unknown as BackupSchema;
 
 const TODAY = '2026-12-09';
 const auto: Loan = {
@@ -191,7 +193,7 @@ describe('respaldo', () => {
       periodCloses: [],
       payoffPlans: [],
     };
-    const r = validateBackup({ app: 'finamind', version: 1, exportedAt: '', data });
+    const r = validateBackup({ app: 'finamind', version: 1, exportedAt: '', data }, LOOSE_SCHEMA);
     expect(r.ok && r.backup.data.loans).toEqual([]);
   });
 });

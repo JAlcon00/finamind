@@ -36,6 +36,12 @@ describe('FM-18 calendario y recordatorios (RF-13, RF-70)', () => {
     expect(r.find((x) => x.id.startsWith('income'))?.body).toContain('$2,092.80');
     expect(r.find((x) => x.id.startsWith('fixed'))?.body).toBe('Renta: $3,500.00.');
   });
+  it('S7: con montos ocultos ningún aviso trae cantidades', () => {
+    const r = reminders(ev, '2026-12-07', null);
+    expect(r.every((x) => !x.body.includes('$'))).toBe(true);
+    expect(r.find((x) => x.id.startsWith('fixed'))?.body).toBe('Renta.');
+    expect(r.find((x) => x.id.startsWith('card_due'))?.body).toBe('Paga TDC.');
+  });
   it('sin montos los textos siguen claros y no programa fechas pasadas', () => {
     const r = reminders(
       [

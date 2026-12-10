@@ -21,7 +21,7 @@ export async function resetEverything(): Promise<void> {
   await seedDatabase(db);
   // Lo que no es SQLite puede fallar sin dejar datos financieros: se intenta todo y se sigue.
   await Promise.allSettled([clearReminders(), clearPin()]);
-  usePreferences.setState({ theme: 'system', reminders: false, dailyNudge: false, nudgeHour: DEFAULT_NUDGE_HOUR, lock: false, dashboard: DEFAULT_LAYOUT });
+  usePreferences.setState({ theme: 'system', reminders: false, dailyNudge: false, nudgeHour: DEFAULT_NUDGE_HOUR, hideAmountsInReminders: true, lock: false, dashboard: DEFAULT_LAYOUT });
   useLock.setState({ locked: false, backgroundedAt: null });
   useToast.getState().dismiss();
   await useFinance.getState().reload();
