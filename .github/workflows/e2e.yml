@@ -117,6 +117,20 @@ jobs:
       - name: Textos en pantalla al fallar
         if: failure()
         run: |
+          echo "== Pasos del flujo =="
+          for f in ~/.maestro/tests/*/commands-*.json; do
+            [ -f "$f" ] || continue
+            echo "-- $(basename "$f")"
+            python3 -c "
+          import json,sys
+          for c in json.load(open(sys.argv[1])):
+              cmd = {k: v for k, v in c.get('command', {}).items() if v}
+              meta = c.get('metadata', {})
+              err = (meta.get('error') or {}).get('message', '')
+              print(meta.get('status', '?'), json.dumps(cmd, ensure_ascii=False)[:160], err)
+          " "$f" || true
+          done
+          echo "== Textos en pantalla =="
           maestro --device "$SIM_UDID" hierarchy > hierarchy.json || true
           python3 - <<'PY'
           import json

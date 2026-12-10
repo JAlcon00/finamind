@@ -15,6 +15,7 @@ name: onboarding
 - tapOn: Efectivo
 - scrollUntilVisible:
     element: Saldo actual
+    centerElement: true
 - tapOn: Saldo actual
 - inputText: '500000'
 # Tocar un texto fijo cierra el teclado numérico (no tiene botón para cerrarse).
@@ -37,11 +38,13 @@ name: onboarding
 - pressKey: Enter
 - scrollUntilVisible:
     element: Límite de crédito
+    centerElement: true
 - tapOn: Límite de crédito
 - inputText: '2000000'
 - tapOn: ¿CUÁNTO TE PRESTA LA TARJETA?
 - scrollUntilVisible:
     element: Cuánto debes
+    centerElement: true
 - tapOn: Cuánto debes
 - inputText: '300000'
 - tapOn: ¿CUÁNTO DEBES HOY?
@@ -59,6 +62,7 @@ name: onboarding
 - pressKey: Enter
 - scrollUntilVisible:
     element: Monto de cada pago
+    centerElement: true
 - tapOn: Monto de cada pago
 - inputText: '1500000'
 - tapOn: NOMBRE
