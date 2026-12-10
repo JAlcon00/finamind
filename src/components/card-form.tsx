@@ -37,6 +37,8 @@ export function CardForm({ onSaved }: { onSaved?: () => void }) {
         creditLimitCents: limitCents ?? 0,
         statementBalanceCents: balanceCents ?? 0,
         statementCutoff: lastCutoffOn(cutoffDay, todayISO()),
+        // «¿Cuánto debes hoy?» ya trae los cargos de hoy y de antes (el gym cobrado a la tarjeta).
+        balanceAsOf: todayISO(),
         minPaymentCents: minCents ?? undefined,
         annualRateBp: rateBp ?? undefined,
       }),
@@ -55,7 +57,7 @@ export function CardForm({ onSaved }: { onSaved?: () => void }) {
       <Field label="¿Cuánto te presta la tarjeta?" help="limite" hint="Tu límite de crédito: lo máximo que puedes gastar con ella.">
         <MoneyField value={limit} onChange={setLimit} accessibilityLabel="Límite de crédito" />
       </Field>
-      <Field label="¿Cuánto debes hoy?" help="estadoCuenta" hint="Viene en tu último estado de cuenta (el resumen que te manda el banco cada mes) como «pago para no generar intereses».">
+      <Field label="¿Cuánto debes hoy?" help="estadoCuenta" hint="Lo que te marca hoy la app de tu banco. Ya trae lo que se cobra solo a la tarjeta (como el gym): eso no lo vuelvo a sumar.">
         <MoneyField value={balance} onChange={setBalance} accessibilityLabel="Cuánto debes" />
       </Field>
       <Field label="Pago mínimo" help="pagoMinimo" hint="Opcional. Lo menos que puedes pagar para que no te multen. Ojo: lo que no pagues te cobra intereses.">

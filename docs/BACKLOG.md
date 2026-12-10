@@ -384,6 +384,13 @@ Formato Dado / Cuando / Entonces. Cada historia también cumple la Definición d
 - La aportación sugerida usa interés compuesto hasta la fecha límite, así que baja; la meta dice cuánto pone el rendimiento por ti y avisa si llegas sin guardar más.
 - Al cambiar la tasa, lo ganado hasta hoy pasa a lo inicial y la tasa nueva cuenta desde ese día. Es aproximado: no descuenta la retención de impuesto del banco.
 
+**Arreglo: el saldo capturado ya trae los pagos fijos con tarjeta** (RN-06; pedido del 10/12/2026)
+
+- Dado que mi tarjeta debe hoy $6,000 y el gym ($530) se cobra solo a ella el día 5, cuando capturo «¿Cuánto debes hoy?» el día 10, entonces el gym del día 5 no se suma otra vez: la tarjeta muestra $6,000 y Pagos fijos aparta $6,000 en total ($530 del gym y $5,470 del resto).
+- La tarjeta guarda el día en que capturaste el saldo (`balanceAsOf`). Los cargos de pagos fijos hasta ese día ya vienen en él; los de después sí se suman. Si anotaste a mano ese cargo, tampoco se suma.
+- Al actualizar con el estado de cuenta («¿Cuánto debías cuando cerró…?») el día que cuenta es el del corte. Las mensualidades a meses siguen entrando por su fecha límite.
+- Migración 0014: las tarjetas que ya existían toman como día de captura el día en que se dieron de alta (hora de México) si es posterior a su corte.
+
 ## 6. Definición de Listo (para empezar una historia)
 
 - Tiene RF y RN enlazados, criterios de aceptación y CC estimada.

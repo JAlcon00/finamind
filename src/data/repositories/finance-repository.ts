@@ -36,7 +36,7 @@ const lookRow = (l: CardLook) => ({ label: l.label ?? null, last4: l.last4 ?? nu
 /** Vínculos opcionales de una tarjeta: undefined no cambia nada, un valor vacío lo quita. */
 const linkPatch = (c: Partial<CreditCard>) =>
   Object.fromEntries(
-    (['fixedPaymentCents', 'payFromAccountId', 'statementCutoff', 'minPaymentCents', 'annualRateBp'] as const).filter((k) => k in c).map((k) => [k, c[k] ?? null]),
+    (['fixedPaymentCents', 'payFromAccountId', 'statementCutoff', 'balanceAsOf', 'minPaymentCents', 'annualRateBp'] as const).filter((k) => k in c).map((k) => [k, c[k] ?? null]),
   );
 const lookPatch = (l: CardLook) => Object.fromEntries((['label', 'last4', 'network', 'design'] as const).filter((k) => k in l).map((k) => [k, l[k] ?? null]));
 
@@ -401,6 +401,7 @@ export function createFinanceRepository(db: DB) {
         fixedPaymentCents: card.fixedPaymentCents ?? null,
         payFromAccountId: card.payFromAccountId ?? null,
         statementCutoff: card.statementCutoff ?? null,
+        balanceAsOf: card.balanceAsOf ?? null,
       });
       return id;
     },

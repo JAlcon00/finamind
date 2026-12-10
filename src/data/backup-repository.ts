@@ -35,6 +35,7 @@ const DATE_COLUMNS = new Set([
   'balanceDate',
   'nextPaymentDate',
   'statementCutoff',
+  'balanceAsOf',
   'deadline',
   'firstDue',
   'periodStart',

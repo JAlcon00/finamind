@@ -113,7 +113,7 @@ function StatementFields({ card, lastCutoff, statementCents }: { card: CreditCar
       message: `Debías ${formatMXN(balanceCents)} cuando cerró tu tarjeta el ${formatDate(lastCutoff)}.`,
       confirmLabel: 'Guardar',
     });
-    if (ok) await mutate((r) => r.updateCard(card.id, { statementBalanceCents: balanceCents, statementCutoff: lastCutoff, minPaymentCents: minCents, annualRateBp: rateBp }));
+    if (ok) await mutate((r) => r.updateCard(card.id, { statementBalanceCents: balanceCents, statementCutoff: lastCutoff, balanceAsOf: lastCutoff, minPaymentCents: minCents, annualRateBp: rateBp }));
   };
 
   return (

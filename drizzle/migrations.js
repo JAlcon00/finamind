@@ -15,6 +15,7 @@ import m0010 from './0010_achievements.sql';
 import m0011 from './0011_income_changes.sql';
 import m0012 from './0012_no_spend_days.sql';
 import m0013 from './0013_goal_yield.sql';
+import m0014 from './0014_card_balance_as_of.sql';
 
   export default {
     journal,
@@ -32,7 +33,8 @@ m0009,
 m0010,
 m0011,
 m0012,
-m0013
+m0013,
+m0014
     }
   }
   
