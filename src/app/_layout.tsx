@@ -1,22 +1,20 @@
 import '@/global.css';
 
-import { useMigrations } from 'drizzle-orm/expo-sqlite/migrator';
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider, type NativeStackNavigationOptions } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider, type ErrorBoundaryProps, type NativeStackNavigationOptions } from 'expo-router';
 import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useColorScheme } from 'nativewind';
 import { useEffect } from 'react';
-import { View } from 'react-native';
-import { Text } from '@/components/text';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
-import { db } from '@/data/db';
 import { useAchievementWatcher } from '@/features/achievements/use-achievements';
 import { LockScreen } from '@/features/lock/lock-screen';
 import { useAppLock } from '@/features/lock/use-app-lock';
-import { seedDatabase } from '@/data/seed';
+import { RecoveryScreen, startupMessage } from '@/features/startup/recovery-screen';
+import { useStartup } from '@/features/startup/use-startup';
 import { clearReminders, syncReminders } from '@/services/reminders';
+import { reportError } from '@/services/telemetry';
 import { useToday } from '@/hooks/use-today';
 import { useFinance } from '@/state/finance-store';
 import { usePreferences } from '@/state/preferences-store';
@@ -27,9 +25,26 @@ import { appFonts } from '@/theme/fonts';
 import { useThemeSync } from '@/theme/use-theme-sync';
 import { SheetTitle } from '@/components/sheet-title';
 import { UndoToast } from '@/components/undo-toast';
-import migrations from '../../drizzle/migrations';
 
 SplashScreen.preventAutoHideAsync();
+
+/** P3: si una pantalla truena, en vez de cerrarse la app muestra cómo seguir y cómo sacar una copia de los datos. */
+export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  useEffect(() => {
+    reportError(error, { where: 'router.boundary' });
+    SplashScreen.hideAsync().catch(() => undefined);
+  }, [error]);
+  return (
+    <RecoveryScreen
+      title="Algo salió mal"
+      message="Esta pantalla tuvo un problema. Tus datos no se borraron. Puedes volver a intentar o guardar una copia de tus datos por si acaso."
+      detail={error.message}
+      onRetry={() => {
+        retry().catch(() => undefined);
+      }}
+    />
+  );
+}
 
 // Hojas modales de iOS (pageSheet): se cierran deslizando hacia abajo y llevan la rayita en el título.
 // No usar 'formSheet': con un campo autoFocus (Movimiento, Nueva meta) la hoja desaparece al abrir el teclado.
@@ -61,11 +76,11 @@ const navDark = {
 export default function RootLayout() {
   useThemeSync();
   const { colorScheme } = useColorScheme();
-  const { success, error } = useMigrations(db, migrations);
+  // P2: migraciones (con copia previa), datos iniciales y carga, con salida si algo falla.
+  const startup = useStartup();
   // Si la fuente no carga, la app sigue con la del sistema en vez de quedarse en la pantalla de inicio.
   const [fontsLoaded, fontError] = useFonts(appFonts);
   const fontsReady = fontsLoaded || fontError != null;
-  const reload = useFinance((f) => f.reload);
   const loaded = useFinance((f) => f.loaded);
   const onboardingDone = useFinance((f) => f.onboarding.done);
   const state = useFinance((f) => f.state);
@@ -88,23 +103,13 @@ export default function RootLayout() {
     syncReminders(state, { payments: remindersOn, daily: dailyNudge, nudgeHour }).catch(() => undefined);
   }, [loaded, onboardingDone, remindersOn, dailyNudge, nudgeHour, state, day]);
 
+  const startupDone = startup.status !== 'loading';
   useEffect(() => {
-    if (!success || !fontsReady) return;
-    seedDatabase(db)
-      .then(reload)
-      .finally(() => SplashScreen.hideAsync());
-  }, [success, fontsReady, reload]);
+    if (startupDone && fontsReady) SplashScreen.hideAsync().catch(() => undefined);
+  }, [startupDone, fontsReady]);
 
-  useEffect(() => {
-    if (error) SplashScreen.hideAsync();
-  }, [error]);
-
-  if (error) {
-    return (
-      <View className="flex-1 items-center justify-center bg-canvas p-6 dark:bg-canvas-dark">
-        <Text className="text-base text-danger dark:text-danger-dark">No se pudo preparar la base de datos: {error.message}</Text>
-      </View>
-    );
+  if (startup.status === 'error') {
+    return <RecoveryScreen title="No pudimos abrir tus datos" message={startupMessage(startup.stage)} detail={startup.message} onRetry={startup.retry} />;
   }
   if (!loaded || !hydrated || !fontsReady) return null;
 
