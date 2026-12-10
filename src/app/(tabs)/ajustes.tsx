@@ -3,15 +3,16 @@ import { Alert, Switch, View } from 'react-native';
 import { Text } from '@/components/text';
 
 import { AccountsCard } from '@/components/accounts-card';
+import { askBackupPassword, askExportChoice } from '@/features/backup/backup-password';
 import { DailyNudgeSettings } from '@/features/reminders/daily-nudge-settings';
 import { Segmented } from '@/components/form';
 import { Screen } from '@/components/screen';
 import { SettingsGroup, SettingsRow } from '@/components/settings-row';
 import { announce } from '@/services/a11y';
-import { pickBackup, restoreBackup, shareBackup } from '@/services/backup';
+import { pickBackup, restoreBackup, shareBackup, unlockBackup, type PickResult } from '@/services/backup';
 import { confirm } from '@/services/confirm';
 import { clearPin } from '@/services/lock';
-import { requestReminderPermission } from '@/services/reminders';
+import { requestReminderPermission, syncReminders } from '@/services/reminders';
 import { resetEverything } from '@/services/reset';
 import { verifyIdentity } from '@/services/verify-identity';
 import { useFinance } from '@/state/finance-store';
@@ -32,6 +33,8 @@ export default function SettingsScreen() {
   const state = useFinance((f) => f.state);
   const lockOn = usePreferences((p) => p.lock);
   const setLock = usePreferences((p) => p.setLock);
+  const hideAmounts = usePreferences((p) => p.hideAmountsInReminders);
+  const setHideAmounts = usePreferences((p) => p.setHideAmountsInReminders);
 
   // Cada ajuste se confirma antes de aplicarse; el control no cambia hasta que se acepta.
   const changeTheme = async (next: ThemePreference) => {
@@ -44,7 +47,7 @@ export default function SettingsScreen() {
   const toggleLock = async (on: boolean) => {
     const ok = await confirm(
       on
-        ? { title: '¿Activar el bloqueo?', message: 'Crearás un código de 4 dígitos y FinaMind lo pedirá (o Face ID) al abrir.', confirmLabel: 'Activar' }
+        ? { title: '¿Activar el bloqueo?', message: 'Crearás un código y FinaMind lo pedirá (o Face ID) al abrir.', confirmLabel: 'Activar' }
         : { title: '¿Desactivar el bloqueo?', message: 'Cualquiera con tu iPhone desbloqueado podrá ver tus finanzas.', confirmLabel: 'Desactivar', destructive: true },
     );
     if (!ok) return;
@@ -85,16 +88,29 @@ export default function SettingsScreen() {
 
   const reload = useFinance((f) => f.reload);
 
-  const exportBackup = () => shareBackup().catch((e: Error) => Alert.alert('No se pudo exportar', e.message));
+  // S5 + S6: con el bloqueo activo, sacar o reemplazar tus datos pide Face ID o el código.
+  const confirmIdentity = async (reason: string) => !lockOn || (await verifyIdentity(reason));
 
-  const importBackup = async () => {
-    const res = await pickBackup().catch((e: Error) => ({ status: 'invalid' as const, error: e.message }));
-    if (res.status === 'cancelled') return;
-    if (res.status === 'invalid') {
-      Alert.alert('Respaldo rechazado', `${res.error} No se cambió nada.`);
-      return;
+  const exportBackup = async () => {
+    if (!(await confirmIdentity('Confirma que eres tú para exportar tus datos'))) return;
+    const choice = await askExportChoice();
+    if (choice.kind === 'cancel') return;
+    await shareBackup(choice.kind === 'password' ? choice.password : undefined).catch((e: Error) => Alert.alert('No se pudo exportar', e.message));
+  };
+
+  // Un respaldo con contraseña se abre aquí; tres intentos y se deja de preguntar.
+  const openLocked = async (res: PickResult): Promise<PickResult> => {
+    if (res.status !== 'locked') return res;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const password = await askBackupPassword(attempt > 0);
+      if (password === null) return { status: 'cancelled' };
+      const opened = await unlockBackup(res.encrypted, password);
+      if (opened.status !== 'wrong-password') return opened;
     }
-    const { backup } = res;
+    return { status: 'invalid', error: 'La contraseña no es correcta o el archivo está dañado.' };
+  };
+
+  const confirmImport = (backup: Extract<PickResult, { status: 'ok' }>['backup']) =>
     Alert.alert(
       'Importar respaldo',
       `Se reemplazarán todos tus datos por los del respaldo del ${backup.exportedAt.slice(0, 10)} (${backup.data.transactions.length} movimientos).`,
@@ -104,6 +120,7 @@ export default function SettingsScreen() {
           text: 'Importar',
           style: 'destructive',
           onPress: async () => {
+            if (!(await confirmIdentity('Confirma que eres tú para reemplazar tus datos'))) return;
             try {
               await restoreBackup(backup);
               await reload();
@@ -115,6 +132,32 @@ export default function SettingsScreen() {
         },
       ],
     );
+
+  const importBackup = async () => {
+    if (!(await confirmIdentity('Confirma que eres tú para importar un respaldo'))) return;
+    const picked = await pickBackup().catch((e: Error): PickResult => ({ status: 'invalid', error: e.message }));
+    const res = await openLocked(picked);
+    if (res.status === 'cancelled' || res.status === 'locked' || res.status === 'wrong-password') return;
+    if (res.status === 'invalid') {
+      Alert.alert('Respaldo rechazado', `${res.error} No se cambió nada.`);
+      return;
+    }
+    confirmImport(res.backup);
+  };
+
+  // S7: los avisos se ven con el iPhone bloqueado; ocultar montos viene encendido.
+  const toggleHideAmounts = async (on: boolean) => {
+    const ok = await confirm(
+      on
+        ? { title: '¿Ocultar montos en avisos?', message: 'Los avisos no dirán cantidades ni cómo vas, por si alguien ve tu pantalla bloqueada.', confirmLabel: 'Ocultar' }
+        : { title: '¿Mostrar montos en avisos?', message: 'Cualquiera que vea tu pantalla bloqueada podrá leer cantidades y cómo vas.', confirmLabel: 'Mostrar' },
+    );
+    if (!ok) return;
+    setHideAmounts(on);
+    const p = usePreferences.getState();
+    if (p.reminders || p.dailyNudge) {
+      syncReminders(state, { payments: p.reminders, daily: p.dailyNudge, nudgeHour: p.nudgeHour, hideAmounts: on }).catch(() => undefined);
+    }
   };
 
   // FM-25: eliminar una cuenta pide confirmación; sus movimientos se conservan.
@@ -193,6 +236,13 @@ export default function SettingsScreen() {
         />
         <DailyNudgeSettings />
         <SettingsRow
+          icon="eye.slash"
+          tint={tiles.blue}
+          label="Ocultar montos en avisos"
+          detail="Los avisos no dicen cantidades ni cómo vas"
+          accessory={<Switch value={hideAmounts} onValueChange={toggleHideAmounts} accessibilityLabel="Ocultar montos en avisos" />}
+        />
+        <SettingsRow
           icon="faceid"
           tint={tiles.green}
           label="Bloqueo"
@@ -220,7 +270,7 @@ export default function SettingsScreen() {
       <SettingsGroup title="Ayuda">
         <SettingsRow icon="book.fill" tint={tiles.teal} label="¿Qué significa?" detail="Las palabras de dinero, explicadas fácil" onPress={() => router.push('/glosario')} last />
       </SettingsGroup>
-      <SettingsGroup title="Respaldo" footer="Tus datos solo viven en este teléfono. Exporta un respaldo de vez en cuando y guárdalo en Archivos o iCloud Drive.">
+      <SettingsGroup title="Respaldo" footer="Tus datos solo viven en este teléfono. Exporta un respaldo de vez en cuando, ponle contraseña y guárdalo en Archivos o iCloud Drive.">
         <SettingsRow icon="square.and.arrow.up" tint={tiles.blue} label="Exportar respaldo" onPress={exportBackup} />
         <SettingsRow icon="square.and.arrow.down" tint={tiles.teal} label="Importar respaldo" onPress={importBackup} last />
       </SettingsGroup>

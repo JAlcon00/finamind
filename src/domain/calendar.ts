@@ -71,10 +71,16 @@ export interface Reminder {
   body: string;
 }
 
-const REMINDER_TEXT: Record<EventKind, (e: CalendarEvent, money: (c: number) => string) => { title: string; body: string; daysBefore: number }> = {
-  income: (e, m) => ({ title: 'Día de pago', body: `Hoy llega ${e.title}${e.amountCents ? ` (${m(e.amountCents)})` : ''}. Anótalo para dividirlo.`, daysBefore: 0 }),
-  fixed: (e, m) => ({ title: 'Hoy toca un pago fijo', body: `${e.title}${e.amountCents ? `: ${m(e.amountCents)}` : ''}.`, daysBefore: 0 }),
-  card_charge: (e, m) => ({ title: 'Cargo automático hoy', body: `${e.title}: ${m(e.amountCents as number)}. Se cobra solo, no lo registres.`, daysBefore: 0 }),
+/** Formato del monto en el aviso, o `null` para no mostrar cantidades (S7: pantalla bloqueada). */
+export type ReminderMoney = ((cents: number) => string) | null;
+
+/** " (texto)" o ": texto" con el monto, o nada si no hay monto o están ocultos. */
+const amount = (e: CalendarEvent, m: ReminderMoney, wrap: (s: string) => string) => (m && e.amountCents ? wrap(m(e.amountCents)) : '');
+
+const REMINDER_TEXT: Record<EventKind, (e: CalendarEvent, money: ReminderMoney) => { title: string; body: string; daysBefore: number }> = {
+  income: (e, m) => ({ title: 'Día de pago', body: `Hoy llega ${e.title}${amount(e, m, (s) => ` (${s})`)}. Anótalo para dividirlo.`, daysBefore: 0 }),
+  fixed: (e, m) => ({ title: 'Hoy toca un pago fijo', body: `${e.title}${amount(e, m, (s) => `: ${s}`)}.`, daysBefore: 0 }),
+  card_charge: (e, m) => ({ title: 'Cargo automático hoy', body: `${e.title}${amount(e, m, (s) => `: ${s}`)}. Se cobra solo, no lo registres.`, daysBefore: 0 }),
   card_cutoff: (e) => ({
     title: 'Mañana cierra tu tarjeta',
     body: `Mañana es el día de corte de ${e.title.replace(CUTOFF_PREFIX, '')}. Lo que compres después se cobra hasta el siguiente mes.`,
@@ -82,13 +88,13 @@ const REMINDER_TEXT: Record<EventKind, (e: CalendarEvent, money: (c: number) => 
   }),
   card_due: (e, m) => ({
     title: 'Hoy es el último día para pagar',
-    body: `Paga ${e.title.replace(DUE_PREFIX, '')}${e.amountCents ? `: ${m(e.amountCents)}` : ''}.`,
+    body: `Paga ${e.title.replace(DUE_PREFIX, '')}${amount(e, m, (s) => `: ${s}`)}.`,
     daysBefore: 0,
   }),
 };
 
 /** FM-18: recordatorios locales (corte un día antes, lo demás el mismo día). Solo fechas desde hoy. */
-export function reminders(events: CalendarEvent[], today: ISODate, money: (c: number) => string): Reminder[] {
+export function reminders(events: CalendarEvent[], today: ISODate, money: ReminderMoney): Reminder[] {
   return events
     .map((e) => {
       const t = REMINDER_TEXT[e.kind](e, money);
