@@ -371,6 +371,12 @@ Formato Dado / Cuando / Entonces. Cada historia también cumple la Definición d
 - Después de 3 días sin anotar el aviso baja a uno cada 3 días, y después de 2 semanas para.
 - El logro "días seguidos anotando" también cuenta los días sin gasto.
 
+**FM-44 Que el dashboard tenga identidad, íconos protagonistas y se mueva** (pedido del 9/12/2026)
+
+- Cada widget de Inicio tiene su color (Jesús eligió "fichas de color con ícono"): el ícono va en una ficha con degradado de ese color y la tarjeta lleva un tinte suave del mismo color, en claro y en oscuro. El ícono blanco tiene al menos 3:1 contra su ficha.
+- El contenido de cada widget se acomoda a su tamaño real (pequeño, mediano, grande) en cualquier iPhone: las listas muestran solo las filas que caben y las cifras principales crecen con el widget. Nada se corta, ni con texto grande (tope de 125% dentro de los widgets, como en iOS).
+- Cuando un monto cambia, la cifra cuenta hasta el valor nuevo y da un pequeño salto. Al abrir Inicio los widgets entran escalonados; un widget agregado entra solo; al cambiar de tamaño el contenido nuevo aparece con un fundido. Con "Reducir movimiento" no hay animaciones.
+
 ## 6. Definición de Listo (para empezar una historia)
 
 - Tiene RF y RN enlazados, criterios de aceptación y CC estimada.

@@ -13,6 +13,8 @@ import Animated, {
   withSequence,
   withSpring,
   withTiming,
+  FadeIn,
+  FadeInDown,
   ZoomIn,
   ZoomOut,
   type SharedValue,
@@ -33,6 +35,7 @@ import {
   toggleCard,
   WIDGET_SIZE_LABEL,
   WIDGET_SIZES,
+  WIDGET_SPAN,
   type DashboardCardKey,
   type DashboardLayout,
   type WidgetSize,
@@ -40,6 +43,8 @@ import {
 import { announce } from '@/services/a11y';
 import { haptic } from '@/services/haptics';
 import { exitFade, spring } from '@/theme/motion';
+
+import { WidgetBoxProvider, WidgetTextScale } from './widget-kit';
 import { usePalette } from '@/theme/use-theme-sync';
 
 /** Espacio entre widgets, igual al de las tarjetas del resto de la app. */
@@ -116,6 +121,8 @@ interface ItemProps {
   shared: Shared;
   update: Update;
   onEnterEdit: () => void;
+  /** Ancho de la cuadrícula: con él se sabe el tamaño real del widget. */
+  gridWidth: number;
   children: ReactNode;
 }
 
@@ -217,17 +224,31 @@ function RemoveBadge({ id, label, update }: { id: DashboardCardKey; label: strin
   );
 }
 
-function GridItem({ id, size, label, index, count, editing, shared, update, onEnterEdit, children }: ItemProps) {
+/** Al abrir Inicio los widgets entran escalonados; uno que agregas después entra solo. */
+const enterWidget = (index: number) =>
+  FadeInDown.delay(Math.min(index, 8) * 55)
+    .springify()
+    .damping(18)
+    .stiffness(170);
+
+function GridItem({ id, size, label, index, count, editing, shared, update, onEnterEdit, gridWidth, children }: ItemProps) {
   const lockScroll = useScrollLock();
   const { wiggle, reduced } = useWiggle(editing, index);
   const lifted = useSharedValue(0);
   const placed = useSharedValue(false);
+  const [settled, setSettled] = useState(false);
 
   useEffect(() => {
     // El primer cuadro se coloca directo; después, cada cambio de lugar o tamaño se anima.
-    const t = setTimeout(() => placed.set(true), 60);
+    const t = setTimeout(() => {
+      placed.set(true);
+      setSettled(true);
+    }, 60);
     return () => clearTimeout(t);
   }, [placed]);
+
+  const unit = (gridWidth + GAP) / 2;
+  const box = { size, width: WIDGET_SPAN[size].w * unit - GAP, height: WIDGET_SPAN[size].h * unit - GAP };
 
   const commitOrder = (order: string[]) => update((l) => reorderWidgets(l, order));
 
@@ -318,9 +339,14 @@ function GridItem({ id, size, label, index, count, editing, shared, update, onEn
           // En edición, tocar un widget no sale del modo (solo tocar fuera de ellos).
           onStartShouldSetResponder={() => editing}
           className="flex-1 overflow-hidden rounded-3xl">
-          <View pointerEvents={editing ? 'none' : 'auto'} className="flex-1">
-            {children}
-          </View>
+          <Animated.View entering={enterWidget(index)} pointerEvents={editing ? 'none' : 'auto'} className="flex-1">
+            {/* Al cambiar de tamaño, el contenido nuevo aparece con un fundido mientras el marco se estira. */}
+            <Animated.View key={size} entering={settled ? FadeIn.duration(260) : undefined} className="flex-1">
+              <WidgetBoxProvider value={box}>
+                <WidgetTextScale>{children}</WidgetTextScale>
+              </WidgetBoxProvider>
+            </Animated.View>
+          </Animated.View>
         </View>
         {editing ? <RemoveBadge id={id} label={label} update={update} /> : null}
         {editing ? <ResizeHandle id={id} label={label} size={size} shared={shared} update={update} /> : null}
@@ -419,7 +445,8 @@ export function WidgetGrid({
                 editing={editing}
                 shared={shared}
                 update={update}
-                onEnterEdit={onEnterEdit}>
+                onEnterEdit={onEnterEdit}
+                gridWidth={width}>
                 {render(k, layout.sizes[k])}
               </GridItem>
             ))

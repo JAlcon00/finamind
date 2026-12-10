@@ -29,3 +29,16 @@ export const hero = tokens.hero;
 
 /** Semáforo con al menos 3:1 sobre la tarjeta en cada modo (los colores del dominio son de referencia). */
 export const healthColor = (key: string, dark: boolean): string => (tokens.health[dark ? 'dark' : 'light'] as Record<string, string>)[key] ?? '#8E8E93';
+
+/** Color propio de cada widget de Inicio (ficha del ícono y tinte de fondo). El glifo blanco tiene ≥3:1 en todo el degradado. */
+export const widgetAccents: Record<string, string[]> = tokens.widgets;
+export const widgetAccent = (key: string): [string, string] => {
+  const pair = widgetAccents[key] ?? [tokens.light.brand, tokens.light.brand];
+  return [pair[0], pair[1]];
+};
+
+/** `#RRGGBB` con transparencia (0 a 1), para tintes suaves sobre la tarjeta. */
+export const withAlpha = (hex: string, alpha: number): string =>
+  `${hex.slice(0, 7)}${Math.round(Math.max(0, Math.min(1, alpha)) * 255)
+    .toString(16)
+    .padStart(2, '0')}`;

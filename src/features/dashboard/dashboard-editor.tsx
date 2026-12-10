@@ -8,7 +8,10 @@ import { announce } from '@/services/a11y';
 import { haptic } from '@/services/haptics';
 import { enterFade, exitFade, layoutSpring } from '@/theme/motion';
 import type { IconName } from '@/theme/icons';
+import { widgetAccent } from '@/theme/colors';
 import { usePalette } from '@/theme/use-theme-sync';
+
+import { IconTile } from './widget-kit';
 
 export const CARD_META: Record<DashboardCardKey, { label: string; icon: IconName }> = {
   paycheck: { label: 'De tu pago', icon: 'banknote.fill' },
@@ -42,22 +45,21 @@ export function DashboardEditor({ layout, update }: { layout: DashboardLayout; u
             Agregar widgets
           </Text>
           {hidden.map((k) => (
-            <Pressable
-              key={k}
-              onPress={() => {
-                haptic.select();
-                update((l) => toggleCard(l, k));
-                announce(`${CARD_META[k].label} agregado al final`);
-              }}
-              accessibilityRole="button"
-              accessibilityLabel={`Agregar ${CARD_META[k].label}`}
-              className="min-h-[56px] flex-row items-center gap-3 rounded-2xl bg-card px-3 dark:bg-card-dark">
-              <View className="h-9 w-9 items-center justify-center rounded-xl bg-brand-soft dark:bg-brand-soft-dark">
-                <Icon name={CARD_META[k].icon} color={colors.brand} size={17} />
-              </View>
-              <Text className="flex-1 text-[17px] text-ink dark:text-ink-dark">{CARD_META[k].label}</Text>
-              <Icon name="plus.circle.fill" color={colors.positive} size={24} />
-            </Pressable>
+            <Animated.View key={k} entering={enterFade} exiting={exitFade} layout={layoutSpring}>
+              <Pressable
+                onPress={() => {
+                  haptic.select();
+                  update((l) => toggleCard(l, k));
+                  announce(`${CARD_META[k].label} agregado al final`);
+                }}
+                accessibilityRole="button"
+                accessibilityLabel={`Agregar ${CARD_META[k].label}`}
+                className="min-h-[56px] flex-row items-center gap-3 rounded-2xl bg-card px-3 dark:bg-card-dark">
+                <IconTile icon={CARD_META[k].icon} accent={widgetAccent(k)} size={36} />
+                <Text className="flex-1 text-[17px] text-ink dark:text-ink-dark">{CARD_META[k].label}</Text>
+                <Icon name="plus.circle.fill" color={colors.positive} size={24} />
+              </Pressable>
+            </Animated.View>
           ))}
         </View>
       ) : null}

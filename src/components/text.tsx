@@ -21,11 +21,18 @@ function withAppFont(style: StyleProp<TextStyle>, inherited?: TextStyle['fontWei
 // del de afuera, como pasaba con la fuente del sistema.
 const ParentWeight = createContext<TextStyle['fontWeight']>(undefined);
 
-function AppText({ style, ...props }: TextProps) {
+/**
+ * Tope para el texto grande del sistema dentro de un espacio fijo (los widgets de Inicio, como en iOS).
+ * Fuera de un `<MaxFontScale>` el texto crece sin tope.
+ */
+export const MaxFontScale = createContext<number | undefined>(undefined);
+
+function AppText({ style, maxFontSizeMultiplier, ...props }: TextProps) {
   const { style: resolved, weight } = withAppFont(style, use(ParentWeight));
+  const cap = use(MaxFontScale);
   return (
     <ParentWeight value={weight}>
-      <RNText {...props} style={resolved} />
+      <RNText {...props} maxFontSizeMultiplier={maxFontSizeMultiplier ?? cap} style={resolved} />
     </ParentWeight>
   );
 }
