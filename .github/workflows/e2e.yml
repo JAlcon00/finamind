@@ -73,10 +73,19 @@ jobs:
           # Firma ad hoc ("-"): sin firma la app no tiene acceso al llavero y no puede abrir la base cifrada.
           # Sin módulos explícitos: con ellos Xcode no deja que ccache compile por él.
           # xcbeautify muestra el avance archivo por archivo en vez de esperar al final.
-          xcodebuild -workspace "$WS" -scheme "$SCHEME" -configuration Release \
-            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' ARCHS=arm64 ONLY_ACTIVE_ARCH=YES \
-            CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=YES CLANG_ENABLE_EXPLICIT_MODULES=NO \
-            -derivedDataPath build | xcbeautify --renderer github-actions
+          build() {
+            xcodebuild -workspace "$WS" -scheme "$SCHEME" -configuration Release \
+              -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' ARCHS=arm64 ONLY_ACTIVE_ARCH=YES \
+              CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=YES CLANG_ENABLE_EXPLICIT_MODULES=NO \
+              -derivedDataPath build 2>&1 | tee xcodebuild.log | xcbeautify --renderer github-actions
+          }
+          # Expo busca sus módulos con un límite fijo de 5 s; en un runner ocupado a veces no le alcanza
+          # y el build falla pidiendo "Build again". Solo en ese caso se compila otra vez (incremental, ya no desde cero).
+          if ! build; then
+            grep -q "Scanning for @ExpoModule classes didn't complete" xcodebuild.log || exit 1
+            echo "::warning::La búsqueda de módulos de Expo no alcanzó a terminar; se compila otra vez."
+            build
+          fi
           ccache -s
 
       - name: Guardar caché de compilación
