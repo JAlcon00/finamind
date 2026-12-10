@@ -82,6 +82,25 @@ La app la descarga al abrir y la usa la siguiente vez que se abre. Si el cambio 
 
 Para probar antes: publica en `--channel preview` y usa un build `preview`.
 
+## 5b. Reportes de fallos con Sentry
+
+El código ya está en `src/services/telemetry.ts`: todo error que pasa por `reportError()` (arranque, migraciones, ErrorBoundary) y los cierres inesperados van a Sentry **solo si existe la variable `EXPO_PUBLIC_SENTRY_DSN`**. Sin ella no sale nada (así corre en Expo Go y en las pruebas).
+
+Qué se manda y qué no:
+- Se manda: el tipo de error, el mensaje limpio, dónde pasó (`where`), la pila, el modelo del teléfono y la versión.
+- No se manda: usuario, migas de pan, capturas de pantalla, árbol de vistas ni rendimiento. Antes de enviar, `scrubEvent` cambia toda cantidad por `#` y todo texto entre comillas por `…`.
+
+Para activarlo:
+1. Crea una cuenta gratis en sentry.io y un proyecto de tipo **React Native**. Copia el DSN.
+2. Guárdalo en EAS para los builds de prueba y producción:
+   ```bash
+   npx eas-cli@latest env:create --name EXPO_PUBLIC_SENTRY_DSN --value "<tu DSN>" --environment preview --environment production --visibility plaintext
+   ```
+3. Para probar en tu Mac, crea `.env.local` con `EXPO_PUBLIC_SENTRY_DSN=<tu DSN>` (ya está en `.gitignore`).
+4. Haz un build `preview`, provoca un error y revisa que llegue a Sentry sin montos.
+
+Pilas legibles (opcional, después): agregar el plugin `@sentry/react-native` en `app.json` y `getSentryExpoConfig` en `metro.config.js`, y guardar `SENTRY_AUTH_TOKEN` como secreto en EAS. Sin el token el build falla al subir los mapas, por eso no está activado todavía.
+
 ## 6. App Store
 
 1. **Aviso de privacidad:** `docs/PRIVACIDAD.md`. App Store pide una URL pública. Como el repositorio es público, sirve el enlace de GitHub: `https://github.com/JAlcon00/finamind/blob/main/docs/PRIVACIDAD.md`. Llena el correo de contacto antes de publicar.
