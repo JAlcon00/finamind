@@ -14,6 +14,7 @@ import { useAppLock } from '@/features/lock/use-app-lock';
 import { RecoveryScreen, startupMessage } from '@/features/startup/recovery-screen';
 import { useStartup } from '@/features/startup/use-startup';
 import { clearReminders, syncReminders } from '@/services/reminders';
+import { useAndroidScreenPrivacy } from '@/services/screen-privacy';
 import { reportError } from '@/services/telemetry';
 import { useToday } from '@/hooks/use-today';
 import { useFinance } from '@/state/finance-store';
@@ -75,6 +76,7 @@ const navDark = {
 
 export default function RootLayout() {
   useThemeSync();
+  useAndroidScreenPrivacy();
   const { colorScheme } = useColorScheme();
   // P2: migraciones (con copia previa), datos iniciales y carga, con salida si algo falla.
   const startup = useStartup();
