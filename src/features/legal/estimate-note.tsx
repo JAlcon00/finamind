@@ -23,7 +23,7 @@ export function EstimateNote() {
       <Icon name="info.circle.fill" size={14} color={colors.muted} style={{ marginTop: 2 }} />
       <View className="flex-1">
         <Text className="text-xs leading-[18px] text-ink2 dark:text-ink2-dark">
-          {ESTIMATE_NOTE} <Text className="font-medium text-brand dark:text-brand-dark">Más info</Text>
+          {ESTIMATE_NOTE} <Text className="font-medium text-link dark:text-link-dark">Más info</Text>
         </Text>
       </View>
     </Pressable>

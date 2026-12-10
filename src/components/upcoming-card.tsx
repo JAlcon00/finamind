@@ -49,7 +49,7 @@ export function UpcomingCard({ state, today }: { state: FinanceState; today: ISO
         <Text className="text-sm text-ink2 dark:text-ink2-dark">Nada programado esta semana.</Text>
       )}
       <Pressable onPress={() => router.push('/calendario')} accessibilityRole="button" hitSlop={8} className="mt-1 min-h-11 justify-center">
-        <Text className="text-sm font-medium text-brand dark:text-brand-dark">Ver calendario</Text>
+        <Text className="text-sm font-medium text-link dark:text-link-dark">Ver calendario</Text>
       </Pressable>
     </Card>
   );

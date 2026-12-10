@@ -12,7 +12,7 @@ import { heroFont, IconTile, Money, padFor, useWidgetBox } from '../widget-kit';
 
 // Widget del dashboard: Puedes gastar hoy.
 
-/** Cifras chicas sobre la tarjeta esmeralda (mediano y grande). */
+/** Cifras chicas sobre la tarjeta tinta (mediano y grande). */
 function HeroStats({ d, large }: { d: Dashboard; large: boolean }) {
   const items: { label: string; cents: number; icon: IconName }[] = [
     { label: large ? 'Te entra' : 'Ingreso', cents: d.incomeCents, icon: 'arrow.down.circle.fill' },

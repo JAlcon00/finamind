@@ -1,42 +1,56 @@
-# Identidad visual: Emerald Wealth (FM-26)
+# Identidad visual: FinaMind (lima y tinta)
 
-Tokens en `tailwind.config.js` (clases) y `src/theme/colors.ts` (valores para íconos y gráficas). Contrastes medidos con la fórmula de WCAG 2.2.
+Sustituye a Emerald Wealth (FM-26). La fuente de color en código es `src/theme/tokens.json`. De ahí salen las clases (`tailwind.config.js`) y los valores en JS (`src/theme/colors.ts`). Los contrastes se miden con la fórmula de WCAG 2.2 y las parejas clave tienen prueba en `src/theme/__tests__/identity-contrast.test.ts`.
+
+## Concepto
+
+Monograma FM de un solo trazo: la F abre la tapa y la M guarda. La marca hace **un solo gesto audaz, el lima**, y todo lo demás se retira. Nada de alcancías, signos de pesos, flechas de gráfica ni la pareja verde oscuro con dorado.
 
 ## Colores de marca
 
-| Token | Hex | Uso | Contraste |
-|---|---|---|---|
-| `brand` | #064E3B | Botones, links, Ahorro | 9.7:1 sobre blanco |
-| `brand-dark` | #34D399 | Lo mismo en modo oscuro (texto encima: `brand-ink` #022C22) | 8.9:1 sobre #1c1c1e |
-| `petroleo` | #102D40 | Cubeta Fijos | 14.3:1 sobre blanco |
-| `gold` | #B89B5E | Solo decoración sobre fondos oscuros; nunca texto en claro | 2.7:1 sobre blanco |
-| `gold-text` | #7A6230 | Texto dorado (Libre) | 5.4:1 sobre mineral |
-| `gold-bar` / `gold-light` | #9A7F45 / #D4BC8A | Barra de Libre en claro / oscuro | 3.1:1 / 5.6:1 sobre la pista |
-| `sage` | #DCECE4 | Fondos de realce; nunca texto ni bordes | — |
-| `mineral` | #F5F7F5 | Fondo de pantalla en claro | — |
+| Token (`tokens.json`) | Claro   | Oscuro  | Uso                                                        | Contraste                        |
+| --------------------- | ------- | ------- | ---------------------------------------------------------- | -------------------------------- |
+| `brand` (lima)        | #A3E635 | #A3E635 | Botón principal, chips elegidos, botón +, Para gastar      | Relleno: nunca texto sobre claro |
+| `onBrand` (tinta)     | #151B26 | #151B26 | Texto e íconos sobre lima                                  | 11.5:1                           |
+| `link` (verde texto)  | #15803D | #4ADE80 | Enlaces, íconos de acción, pestaña activa                  | 4.5:1 sobre niebla / 9.8:1       |
+| `brandSoft`           | #F0F8E0 | #1B2612 | Botones secundarios y fondos de realce (con `link` encima) | 4.6:1 / 9.0:1                    |
+| `grafito`             | #1E2533 | #94A3B8 | Segundo tono oscuro; apartado Pagos fijos                  | 15.4:1 sobre blanco              |
+| `limeText`            | #4D7C0F | #BEF264 | Lima cuando hay que leerlo (estrellas de metas y logros)   | 5.0:1 / 13:1                     |
+| `canvas` (niebla)     | #F2F4F1 | #000000 | Fondo de pantalla                                          | —                                |
+| `ink` (tinta)         | #151B26 | #F8FAFC | Texto principal                                            | 15.6:1 sobre niebla              |
 
-## Colores funcionales
+## Colores funcionales (sin cambios)
 
-| Estado | Claro | Oscuro |
-|---|---|---|
-| Positivo (ingresos, metas cumplidas) | #15803D | #4ade80 |
-| Negativo (vencido, excedido) | #B91C1C | #f87171 |
-| Advertencia | #B45309 (amber-700) | amber-400 |
-| Neutral (gastos normales) | #64748B | #94a3b8 |
+| Estado                               | Claro   | Oscuro  |
+| ------------------------------------ | ------- | ------- |
+| Positivo (ingresos, metas cumplidas) | #15803D | #4ADE80 |
+| Negativo (vencido, excedido)         | #B91C1C | #F87171 |
+| Advertencia                          | #B45309 | #FBBF24 |
+| Neutral (gastos normales)            | #64748B | #94A3B8 |
 
 ## Reglas
 
+- El lima es relleno, nunca texto sobre fondo claro (1.5:1). Encima de lima va tinta. Si hay que leer algo en lima, usa `limeText`.
+- Enlaces y botones de texto van en `link` (verde), no en lima.
+- Cada apartado tiene un color fijo en todas las pantallas y se distinguen por **claridad**: Pagos fijos grafito (el más oscuro), Ahorro verde #22C55E (medio), Para gastar lima (el más claro).
+- Puedes gastar hoy: degradado tinta → grafito, monto blanco y etiqueta lima.
+- El dorado solo sobrevive en la medalla de Oro y en el chip de las tarjetas.
 - Los gastos presupuestados van en neutral; el rojo solo para lo que requiere atención.
-- Cada cubeta tiene un color fijo en todas las pantallas: Fijos petróleo, Ahorro esmeralda, Libre dorado.
-- El color nunca es el único indicador: positivo lleva "+", excedido lleva el ícono de advertencia (`exclamationmark.triangle.fill`).
-- Sobre el fondo mineral el texto secundario es slate-600 (slate-500 queda en 4.4:1).
-- Tipografía: SF Pro del sistema (respeta Texto más grande); montos con `tabular-nums`.
-- Ícono de la app: pendiente (hoy es el de la plantilla de Expo).
+- El color nunca es el único indicador: positivo lleva "+", excedido lleva el ícono de advertencia.
+- Sin sombras de color: las sombras son tinta con poca opacidad.
+- Tipografía: Roboto en toda la app (números tabulares, respeta Texto más grande). Manrope solo vive en el logotipo, que viene contorneado, y en piezas fuera de la app.
+
+## Ícono y pantalla de carga
+
+- iOS: `assets/finamind.icon` (formato de Icon Composer). Fondo lima con el monograma tinta; en modo oscuro, fondo tinta con el monograma lima. El vidrio lo pone el sistema: la capa no lleva brillos.
+- Android: ícono adaptable con primer plano tinta dentro del círculo seguro de 66 dp, fondo lima y versión monocromática blanca (`assets/images/android-icon-*.png`).
+- `assets/images/icon.png` (1024 px) es el respaldo plano para donde no aplica el `.icon`.
+- Pantalla de carga: lima con monograma tinta en claro y tinta con monograma lima en oscuro, monograma a 76 pt de ancho (`splash-icon.png` y `splash-icon-dark.png`, recortados al trazo).
+- Expo Go muestra su propio ícono y pantalla de carga: estos solo se ven en una build propia (`npx expo run:ios`, EAS o TestFlight).
 
 ## Widgets de Inicio: fichas de color con ícono (FM-44)
 
 - Cada widget tiene un color propio en `tokens.json › widgets` (pareja de degradado). Lo usan la ficha del ícono (`IconTile`) y un tinte suave que baja desde la esquina (13% en claro, 26% en oscuro).
-- Colores: De tu pago dorado, Puedes gastar hoy esmeralda (tarjeta completa), Lo que entró y salió petróleo, ¿Cómo vas? el color de su nivel, Apartados esmeralda, 6 meses verde azulado, Próximos pagos índigo, Tarjetas violeta, ¿En qué gastas? rosa, Cuentas azul, Días seguidos naranja.
+- Colores: De tu pago verde oliva (familia lima legible), Puedes gastar hoy tinta (tarjeta completa), Lo que entró y salió grafito, ¿Cómo vas? el color de su nivel, Apartados verde, 6 meses verde azulado, Próximos pagos índigo, Tarjetas violeta, ¿En qué gastas? rosa, Cuentas azul, Días seguidos naranja.
 - El glifo siempre es blanco y tiene al menos 3:1 contra todo el degradado (prueba en `src/theme/__tests__/widget-accents.test.ts`).
 - Piezas en `src/features/dashboard/widget-kit.tsx`: `WidgetShell` (marco), `IconTile`, `Money` (monto animado) y `useWidgetBox` (tamaño real para decidir cuánto cabe).
-

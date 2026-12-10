@@ -46,7 +46,7 @@ function Summary({ list, points, unlockedCount }: { list: AchievementStatus[]; p
         })}
       </View>
       <View className="flex-row items-start gap-2">
-        <Icon name="star.fill" size={14} color={colors.goldText} />
+        <Icon name="star.fill" size={14} color={colors.limeText} />
         <Text className="flex-1 text-xs text-ink2 dark:text-ink2-dark">
           Bronce {TIER_POINTS.bronze}, Plata {TIER_POINTS.silver}, Oro {TIER_POINTS.gold} y Esmeralda {TIER_POINTS.emerald} puntos. Lo que ganas se queda aunque después bajes.
         </Text>

@@ -34,7 +34,7 @@ export function UndoToast() {
         accessibilityLiveRegion="polite"
         className="w-full max-w-[440px] flex-row items-center gap-3 rounded-2xl bg-[#1C1C1E] py-2 pl-4 pr-2 dark:bg-[#3A3A3C]"
         style={{ shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 16, shadowOffset: { width: 0, height: 8 } }}>
-        <Icon name={toast.icon ?? 'checkmark.circle.fill'} color={toast.icon ? '#EAD7AE' : '#86EFAC'} size={18} />
+        <Icon name={toast.icon ?? 'checkmark.circle.fill'} color={toast.icon ? '#BEF264' : '#86EFAC'} size={18} />
         <Text className="flex-1 text-[15px] text-white">{toast.message}</Text>
         {toast.undo ? (
           <Pressable

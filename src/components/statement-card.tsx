@@ -46,7 +46,7 @@ function MonthNav({ label, onShift }: { label: string; onShift?: (n: number) => 
       accessibilityRole="button"
       accessibilityLabel={n < 0 ? 'Mes anterior' : 'Mes siguiente'}
       className="h-8 w-8 items-center justify-center">
-      <Icon name={n < 0 ? 'chevron.left' : 'chevron.right'} color={colors.brand} size={16} weight="semibold" />
+      <Icon name={n < 0 ? 'chevron.left' : 'chevron.right'} color={colors.link} size={16} weight="semibold" />
     </Pressable>
   );
   return (

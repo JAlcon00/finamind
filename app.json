@@ -15,7 +15,7 @@
       "fallbackToCacheTimeout": 0
     },
     "ios": {
-      "icon": "./assets/expo.icon",
+      "icon": "./assets/finamind.icon",
       "bundleIdentifier": "com.jalcon00.finamind",
       "config": {
         "usesNonExemptEncryption": false
@@ -23,7 +23,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#DCECE4",
+        "backgroundColor": "#A3E635",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -41,9 +41,13 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#064E3B",
+          "backgroundColor": "#A3E635",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "imageWidth": 76,
+          "dark": {
+            "backgroundColor": "#151B26",
+            "image": "./assets/images/splash-icon-dark.png"
+          }
         }
       ],
       [
