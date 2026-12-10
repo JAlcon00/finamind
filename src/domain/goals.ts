@@ -1,4 +1,5 @@
-import { inRange } from './dates';
+import { daysBetween, inRange } from './dates';
+import { contributionWithYield, dailyEarning, goalEarned, goalRateBp } from './goal-yield';
 import { sum } from './money';
 import { periodsUntil } from './period';
 import type { DateRange, FinanceState, Goal, ISODate, Transaction } from './types';
@@ -26,7 +27,18 @@ export function crossedLevel(beforePct: number, afterPct: number): number | null
 
 export interface GoalProgress {
   goal: Goal;
+  /** Lo que hay en la meta hoy: lo guardado más los intereses ganados (FM-45). */
   savedCents: number;
+  /** FM-45: intereses ganados (aprox.); 0 si la meta no tiene rendimiento. */
+  earnedCents: number;
+  /** FM-45: tasa anual en puntos base (0 = sin rendimiento). */
+  rateBp: number;
+  /** FM-45: lo que gana hoy en un día, en centavos con decimales. */
+  dailyEarningCents: number;
+  /** FM-45: cuánto de lo que falta pone el rendimiento en lugar de tu bolsillo (con fecha límite). */
+  yieldHelpCents: number;
+  /** FM-45: con lo que ya hay y el rendimiento, llega a la meta sin guardar más. */
+  reachesWithYield: boolean;
   remainingCents: number;
   pct: number; // 0-1
   level: number;
@@ -35,15 +47,36 @@ export interface GoalProgress {
   periodsLeft: number | null;
 }
 
-/** RN-10: (objetivo − ahorrado) ÷ periodos restantes hasta la fecha límite. */
+/**
+ * RN-10: (objetivo − ahorrado) ÷ periodos restantes hasta la fecha límite.
+ * FM-45: si la meta tiene rendimiento, lo ya ahorrado y cada aportación crecen con interés
+ * compuesto diario, así que la aportación sugerida baja.
+ */
 export function goalProgress(state: FinanceState, goal: Goal, today: ISODate): GoalProgress {
-  const savedCents = goalSaved(goal, state.transactions);
+  const rateBp = goalRateBp(goal);
+  const earnedCents = goalEarned(goal, state.transactions, today);
+  const savedCents = goalSaved(goal, state.transactions) + earnedCents;
   const remainingCents = Math.max(0, goal.targetCents - savedCents);
   const pct = goal.targetCents > 0 ? Math.min(1, Math.max(0, savedCents / goal.targetCents)) : 0;
   const periodsLeft = goal.deadline ? periodsUntil(today, goal.deadline, state.settings) : null;
-  const computed = periodsLeft && remainingCents > 0 ? Math.ceil(remainingCents / periodsLeft) : null;
-  const suggestedPerPeriodCents = remainingCents > 0 && goal.contributionCents ? goal.contributionCents : computed;
-  return { goal, savedCents, remainingCents, pct, level: progressLevel(pct), suggestedPerPeriodCents, periodsLeft };
+  const days = goal.deadline ? Math.max(0, daysBetween(today, goal.deadline)) : 0;
+  const computed = periodsLeft && remainingCents > 0 ? contributionWithYield(savedCents, goal.targetCents, rateBp, days, periodsLeft) : null;
+  const suggestedPerPeriodCents = remainingCents > 0 && goal.contributionCents ? goal.contributionCents : computed || null;
+  const yieldHelpCents = rateBp && computed !== null && periodsLeft ? Math.max(0, remainingCents - computed * periodsLeft) : 0;
+  return {
+    goal,
+    savedCents,
+    earnedCents,
+    rateBp,
+    dailyEarningCents: rateBp ? dailyEarning(savedCents, rateBp) : 0,
+    yieldHelpCents,
+    reachesWithYield: computed === 0,
+    remainingCents,
+    pct,
+    level: progressLevel(pct),
+    suggestedPerPeriodCents,
+    periodsLeft,
+  };
 }
 
 /** RF-51: aviso si la suma de aportaciones sugeridas no cabe en Ahorro. */
@@ -60,9 +93,10 @@ export function savedInRange(txs: Transaction[], range: DateRange): number {
 /** RN-11: texto de responsabilidad que se confirma antes de retirar. */
 export const WITHDRAWAL_WARNING = 'Sacar dinero de tu meta es tu decisión, pero tardarás más en lograrla';
 
-/** FM-17: lo máximo que se puede retirar es lo ahorrado. */
-export function maxWithdrawal(state: FinanceState, goal: Goal): number {
-  return Math.max(0, goalSaved(goal, state.transactions));
+/** FM-17: lo máximo que se puede retirar es lo ahorrado (FM-45: con los intereses ganados hasta `today`). */
+export function maxWithdrawal(state: FinanceState, goal: Goal, today?: ISODate): number {
+  const earned = today ? goalEarned(goal, state.transactions, today) : 0;
+  return Math.max(0, goalSaved(goal, state.transactions) + earned);
 }
 
 /** FM-17: aportación antes y después de un retiro para ofrecer recalcular o mantener (RN-11). */

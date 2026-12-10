@@ -12,6 +12,7 @@ import {
   crossedLevel,
   formatDate,
   formatMXN,
+  formatRatePct,
   goalProgress,
   maxWithdrawal,
   PERIOD_WORD,
@@ -21,7 +22,9 @@ import {
   type FinanceState,
   type Goal,
 } from '@/domain';
+import { YieldFields, yieldRateBp, yieldValid, type YieldInput } from '@/features/goals/yield-fields';
 import { announce } from '@/services/a11y';
+import { confirm } from '@/services/confirm';
 import { useFinance } from '@/state/finance-store';
 import { usePalette } from '@/theme/use-theme-sync';
 
@@ -41,7 +44,7 @@ export default function GoalScreen() {
   const p = goalProgress(state, goal, today);
   const cents = moneyValue(amount);
 
-  const max = maxWithdrawal(state, goal);
+  const max = maxWithdrawal(state, goal, today);
   const tooMuch = mode === 'out' && !!cents && cents > max;
 
   const withdraw = () => {
@@ -110,6 +113,7 @@ export default function GoalScreen() {
         }}
       />
       <GoalSummary goal={goal} p={p} celebrate={celebrate} />
+      <GoalYieldEditor key={`${goal.annualRateBp ?? 0}`} goal={goal} p={p} today={today} />
       <Segmented
         options={[
           { value: 'in', label: 'Guardar' },
@@ -163,6 +167,53 @@ function askWithdrawal(state: FinanceState, goal: Goal, cents: number, today: st
   ]);
 }
 
+/** FM-45: lo que ha ganado y gana la meta con su rendimiento. */
+function YieldSummary({ p }: { p: ReturnType<typeof goalProgress> }) {
+  const daily = Math.round(p.dailyEarningCents);
+  return (
+    <View className="gap-1 rounded-xl bg-positive-soft px-3 py-2 dark:bg-positive-soft-dark">
+      <Text className="text-sm font-semibold text-positive dark:text-positive-dark">
+        Rinde {formatRatePct(p.rateBp)} al año · llevas ganado como {formatMXN(p.earnedCents)}
+      </Text>
+      <Text className="text-sm text-ink2 dark:text-ink2-dark">
+        {daily > 0 ? `Hoy tu meta gana como ${formatMXN(daily)} al día, sin que hagas nada.` : 'Hoy gana menos de 1 centavo al día; crece conforme guardes más.'}
+      </Text>
+      {p.reachesWithYield ? (
+        <Text className="text-sm text-ink2 dark:text-ink2-dark">Con lo que ya tienes y lo que gana, llegas a tu meta sin guardar más.</Text>
+      ) : p.yieldHelpCents > 0 ? (
+        <Text className="text-sm text-ink2 dark:text-ink2-dark">De lo que te falta, el rendimiento pone como {formatMXN(p.yieldHelpCents)} por ti.</Text>
+      ) : null}
+    </View>
+  );
+}
+
+/** FM-45: activar, cambiar o quitar el rendimiento de una meta que ya existe. */
+function GoalYieldEditor({ goal, p, today }: { goal: Goal; p: ReturnType<typeof goalProgress>; today: string }) {
+  const mutate = useFinance((f) => f.mutate);
+  const current = goal.annualRateBp ?? null;
+  const [input, setInput] = useState<YieldInput>({ enabled: !!current, rate: current ? String(current / 100) : '' });
+  const next = yieldRateBp(input);
+  const changed = (input.enabled ? next : null) !== current;
+  const save = async () => {
+    const ok = await confirm({
+      title: next ? `¿Guardar rendimiento de ${formatRatePct(next)}?` : '¿Quitar el rendimiento?',
+      message: next
+        ? 'Desde hoy tu meta ganará un poquito cada día y te sugeriré guardar un poco menos. Lo que ya ganó se queda en tu meta.'
+        : 'Tu meta dejará de ganar intereses desde hoy. Lo que ya ganó se queda en tu meta.',
+      confirmLabel: 'Guardar',
+    });
+    if (!ok) return;
+    await mutate((r) => r.setGoalYield(goal.id, next, today, p.earnedCents));
+    announce(next ? `Rendimiento de ${formatRatePct(next)} guardado` : 'Rendimiento quitado');
+  };
+  return (
+    <Card className="gap-3">
+      <YieldFields value={input} onChange={setInput} balanceCents={p.savedCents} />
+      {changed ? <PrimaryButton label="Guardar rendimiento" tone="plain" onPress={save} disabled={!yieldValid(input)} /> : null}
+    </Card>
+  );
+}
+
 function GoalSummary({ goal, p, celebrate }: { goal: Goal; p: ReturnType<typeof goalProgress>; celebrate: number | null }) {
   const colors = usePalette();
   const period = useFinance((f) => f.state.settings.period);
@@ -178,6 +229,7 @@ function GoalSummary({ goal, p, celebrate }: { goal: Goal; p: ReturnType<typeof 
           Te sugiero guardar {formatMXN(p.suggestedPerPeriodCents)} cada {PERIOD_WORD[period]}.
         </Text>
       ) : null}
+      {p.rateBp ? <YieldSummary p={p} /> : null}
       {celebrate ? (
         <View className="flex-row items-center gap-2">
           <Icon name="party.popper.fill" size={18} color={colors.positive} />
