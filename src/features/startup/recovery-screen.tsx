@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { PrimaryButton } from '@/components/form';
 import { Text } from '@/components/text';
 import { reportError } from '@/services/telemetry';
+import { verifyIdentity } from '@/services/verify-identity';
 
 import { shareEmergencyBackup } from './startup';
 
@@ -16,6 +17,9 @@ export function RecoveryScreen({ title, message, detail, onRetry }: { title: str
   const [saving, setSaving] = useState(false);
 
   const onSave = async () => {
+    // S5: igual que en Ajustes, sacar los datos pide Face ID o código. Aquí siempre, porque las preferencias
+    // (bloqueo encendido o no) pueden no haber cargado todavía.
+    if (!(await verifyIdentity('Confirma que eres tú para guardar una copia de tus datos'))) return;
     setSaving(true);
     try {
       await shareEmergencyBackup();
