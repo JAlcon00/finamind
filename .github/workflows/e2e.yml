@@ -24,6 +24,14 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      # El simulador tarda varios minutos en arrancar la primera vez: se enciende ya y se espera después de compilar.
+      - name: Encender simulador (en paralelo con la compilación)
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k in sorted(d, reverse=True) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')))")
+          echo "Simulador: $UDID"
+          echo "SIM_UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID"
+
       - run: npm ci
 
       - name: Generar proyecto iOS
@@ -42,7 +50,7 @@ jobs:
 
       # ccache guarda lo compilado de C/C++/Obj-C entre corridas: la primera tarda ~20 min, las demás mucho menos.
       - name: Caché de compilación (ccache)
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: ~/Library/Caches/ccache
           key: ccache-ios-${{ hashFiles('package-lock.json', 'app.json') }}-${{ github.sha }}
@@ -67,14 +75,18 @@ jobs:
             -derivedDataPath build CODE_SIGNING_ALLOWED=NO | xcbeautify --renderer github-actions
           ccache -s
 
-      - name: Encender simulador e instalar la app
+      - name: Guardar caché de compilación
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: ~/Library/Caches/ccache
+          key: ccache-ios-${{ hashFiles('package-lock.json', 'app.json') }}-${{ github.sha }}
+
+      - name: Esperar simulador e instalar la app
         run: |
-          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k in sorted(d, reverse=True) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')))")
-          echo "Simulador: $UDID"
-          xcrun simctl boot "$UDID"
-          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl bootstatus "$SIM_UDID" -b
           APP=$(ls -d build/Build/Products/Release-iphonesimulator/*.app | head -n 1)
-          xcrun simctl install "$UDID" "$APP"
+          xcrun simctl install "$SIM_UDID" "$APP"
 
       - name: Instalar Maestro
         run: |
@@ -82,7 +94,11 @@ jobs:
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
 
       - name: Correr flujos
-        run: maestro test .maestro --format junit --output maestro-report.xml
+        env:
+          # El runner es lento: darle 4 min al driver de Maestro para arrancar.
+          MAESTRO_DRIVER_STARTUP_TIMEOUT: 240000
+          MAESTRO_CLI_NO_ANALYTICS: 1
+        run: maestro test --device "$SIM_UDID" .maestro --format junit --output maestro-report.xml
 
       - name: Guardar reporte y capturas
         if: always()
