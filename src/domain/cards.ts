@@ -1,4 +1,5 @@
 import { lastCutoffOn, paymentDueAfter } from './card-cycle';
+import { inCapturedBalance, linkedToCapturedCharge, txsIncludedUntil } from './captured-balance';
 import { addDays, addMonths, daysBetween, dateOf, ymOf } from './dates';
 import { sum } from './money';
 import { msiPlanAsFixedExpense, msiTransactionIds } from './msi';
@@ -35,6 +36,7 @@ export interface CardStatus {
 export const CARD_SOON_DAYS = 5;
 
 export { lastCutoffOn, paymentDueAfter };
+export { balanceIncludesUntil, inCapturedBalance, linkedToCapturedCharge, txsIncludedUntil } from './captured-balance';
 
 function stateOf(pending: number, daysToPayment: number): CardState {
   if (pending <= 0) return 'paid';
@@ -56,29 +58,9 @@ function netCharges(txs: Transaction[], from: ISODate, to: ISODate): number {
 type AutoSource = Pick<FinanceState, 'msiPlans' | 'fixedExpenses'> & { transactions?: Transaction[] };
 const NO_AUTO: AutoSource = { msiPlans: [], fixedExpenses: [] };
 
-/** Día hasta el que el saldo capturado ya trae los cargos de pagos fijos: el de la captura o, sin él, su corte. */
-export function balanceIncludesUntil(card: CreditCard): ISODate | undefined {
-  return card.balanceAsOf ?? card.statementCutoff;
-}
-
-/**
- * El cargo de un pago fijo (gym) cobrado hasta el día en que capturaste «¿Cuánto debes hoy?» ya viene
- * en ese saldo: no se suma otra vez. Las mensualidades MSI siguen su propia regla (fecha límite).
- */
-export function inCapturedBalance(card: CreditCard, c: Pick<AutoCharge, 'date' | 'installment'>): boolean {
-  const until = balanceIncludesUntil(card);
-  return !c.installment && !!until && c.date <= until;
-}
-
 /** Cargos automáticos de la tarjeta en el rango que todavía no vienen en el saldo capturado. */
 function cardAutoCharges(auto: AutoSource, card: CreditCard, range: DateRange): AutoCharge[] {
   return autoCharges(auto, range).filter((c) => c.cardId === card.id && !inCapturedBalance(card, c));
-}
-
-/** Un gasto registrado a mano como el cargo de un pago fijo que ya venía en el saldo capturado. */
-export function linkedToCapturedCharge(card: CreditCard, t: Transaction): boolean {
-  const date = t.autoChargeKey?.split('@')[1];
-  return !!date && inCapturedBalance(card, { date, installment: false });
 }
 
 /**
@@ -123,14 +105,6 @@ function maxDate(a: ISODate, b: ISODate | undefined): ISODate {
   return b && b > a ? b : a;
 }
 
-/**
- * Último día cuyos movimientos registrados ya vienen en el saldo capturado: el anterior a la captura.
- * Lo que anotas el mismo día que capturas sí cuenta (no sabemos si el banco ya lo trae).
- */
-export function txsIncludedUntil(card: CreditCard): ISODate | undefined {
-  if (!card.balanceAsOf || !card.statementCutoff || card.balanceAsOf <= card.statementCutoff) return card.statementCutoff;
-  return addDays(card.balanceAsOf, -1);
-}
 
 /**
  * RF-41: cuenta regresiva, saldo por pagar y uso de línea. `auto` (planes MSI y gastos fijos) hace que
