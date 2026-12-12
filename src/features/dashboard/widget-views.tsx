@@ -1,4 +1,4 @@
-import type { Dashboard, DashboardCardKey, FinanceState, ISODate, MonthStatement, MonthTrend, PaycheckPlan, WidgetSize } from '@/domain';
+import { paycheckSavings, type Dashboard, type DashboardCardKey, type FinanceState, type ISODate, type MonthStatement, type MonthTrend, type PaycheckPlan, type WidgetSize } from '@/domain';
 
 import { AccountsWidget } from './widgets/accounts';
 import { BucketsWidget } from './widgets/buckets';
@@ -12,6 +12,12 @@ import { StatementWidget } from './widgets/statement';
 import { StreakWidget } from './widgets/streak';
 import { TrendWidget } from './widgets/trend';
 import { UpcomingWidget } from './widgets/upcoming';
+
+/** Lo que falta mandar a tus metas del ahorro de este pago (0 si no hay que preguntar). */
+function paycheckGoalAsk(state: FinanceState, plan: PaycheckPlan, today: ISODate): number {
+  const s = paycheckSavings(state, plan, today);
+  return s.canSend ? s.pendingCents : 0;
+}
 
 /**
  * FM-28 + FM-44: contenido de cada widget según su tamaño, como los widgets de iOS:
@@ -36,7 +42,7 @@ export interface WidgetData {
 export function WidgetView({ k, size, data }: { k: DashboardCardKey; size: WidgetSize; data: WidgetData }) {
   switch (k) {
     case 'paycheck':
-      return <PaycheckWidget plan={data.paycheck} size={size} />;
+      return <PaycheckWidget plan={data.paycheck} size={size} goalAskCents={data.paycheck ? paycheckGoalAsk(data.state, data.paycheck, data.today) : 0} />;
     case 'kpis':
       return <KpisWidget d={data.d} size={size} />;
     case 'statement':

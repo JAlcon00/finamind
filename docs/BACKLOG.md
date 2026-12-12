@@ -391,6 +391,13 @@ Formato Dado / Cuando / Entonces. Cada historia también cumple la Definición d
 - Al actualizar con el estado de cuenta («¿Cuánto debías cuando cerró…?») el día que cuenta es el del corte. Las mensualidades a meses siguen entrando por su fecha límite.
 - Migración 0014: las tarjetas que ya existían toman como día de captura el día en que se dieron de alta (hora de México) si es posterior a su corte.
 
+**FM-46 Mandar el ahorro de mi pago directo a mi meta** (pedido del 12/12/2026)
+
+- Dado que en "De tu pago" me toca guardar $418.56 y tengo metas sin cumplir, entonces debajo del reparto la app pregunta "¿Lo mando a tu meta?" con la meta de fecha más cercana elegida, el monto editable y "Ahora no".
+- Al decir que sí se anota un ahorro en esa meta con fecha de hoy (desde la cuenta principal) y su barra avanza. Con dos o más metas puedo "Repartir entre todas": cada una recibe según lo que le sugiero guardar por periodo (igual si ninguna tiene fecha), sin pasarse de lo que le falta.
+- Lo que ya guardé desde el día del pago hasta antes del siguiente se descuenta; si ya está todo, no pregunta. Tampoco pregunta si aún no me pagan o no tengo metas sin cumplir.
+- El widget "De tu pago" en Inicio avisa "¿Mando $X de ahorro a tu meta? Toca aquí" cuando falta mandarlo.
+
 ## 6. Definición de Listo (para empezar una historia)
 
 - Tiene RF y RN enlazados, criterios de aceptación y CC estimada.
@@ -406,5 +413,5 @@ Formato Dado / Cuando / Entonces. Cada historia también cumple la Definición d
 
 ## 8. Después de v1
 
-- **Could:** reparto automático del ahorro entre metas, estimación de intereses de tarjeta, gráficas en Skia, widgets, reportes PDF o CSV.
+- **Could:** estimación de intereses de tarjeta, gráficas en Skia, widgets, reportes PDF o CSV.
 - **Won't por ahora:** login, nube, límites del plan gratuito, anuncios, premium (pendiente de decidir qué incluye).

@@ -8,6 +8,7 @@ import { Icon } from '@/components/icon';
 import { PaycheckCard } from '@/components/paycheck-card';
 import { EmptyState } from '@/components/screen';
 import { addDays, currentPaycheck, lastPaydayOn, paycheckPlan, shortDate, todayISO } from '@/domain';
+import { SavingsToGoal } from '@/features/goals/savings-to-goal';
 import { EstimateNote } from '@/features/legal/estimate-note';
 import { haptic } from '@/services/haptics';
 import { useFinance } from '@/state/finance-store';
@@ -59,6 +60,7 @@ export default function PaycheckScreen() {
         Cada vez que te pagan, separa tu dinero así. Uso los porcentajes que elegiste y reviso lo que tienes que pagar antes de que te vuelvan a pagar.
       </Text>
       <PaycheckCard plan={plan} />
+      <SavingsToGoal key={plan.payday.date} plan={plan} />
       <View className="flex-row gap-3">
         {prev ? <NavButton label={`Pago del ${shortDate(prev.date)}`} icon="chevron.left" onPress={() => setDate(prev.date)} /> : <View className="flex-1" />}
         {plan.next ? <NavButton label={`Pago del ${shortDate(plan.next.date)}`} icon="chevron.right" trailing onPress={() => setDate(plan.next?.date ?? null)} /> : null}

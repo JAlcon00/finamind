@@ -40,6 +40,14 @@ export const HELP = {
     tip: 'Haz el reparto el mismo día que te pagan, antes de gastar en otra cosa. Si puedes, pasa el ahorro a otra cuenta para no tocarlo.',
     example: 'Te pagan $2,000 el viernes: $1,000 para pagos fijos, $400 para ahorro y $600 para gastar.',
   },
+  ahorroAMeta: {
+    term: 'Mandar tu ahorro a una meta',
+    meaning:
+      'Cuando te pagan te digo cuánto guardar. Si tienes metas, te pregunto si ese dinero va directo a una de ellas o repartido entre todas. Al decir que sí, se guarda en la meta y su barra avanza.',
+    why: 'Si el ahorro se queda suelto es fácil gastarlo. Ponerle nombre (el viaje, el celular, el fondo para emergencias) te ayuda a no tocarlo y ver cuánto te falta.',
+    tip: 'Si tienes varias metas, "Repartir entre todas" le da más a la que necesita más cada semana o quincena para llegar a tiempo.',
+    example: 'Te pagan y te toca guardar $400. Tocas "Sí, mandarlo a Viaje" y tu meta Viaje sube $400.',
+  },
   pagosFijos: {
     term: 'Pagos fijos',
     meaning: 'Lo que pagas siempre, aunque no quieras: renta, luz, internet, celular, seguros, colegiaturas.',
