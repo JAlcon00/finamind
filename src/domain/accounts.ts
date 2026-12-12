@@ -20,3 +20,11 @@ export function accountBalance(account: Account, txs: Transaction[]): number {
 export function accountBalances(accounts: Account[], txs: Transaction[]) {
   return accounts.map((account) => ({ account, balanceCents: accountBalance(account, txs) }));
 }
+
+/**
+ * Corregir el saldo de una cuenta con lo que marca hoy tu banco: se ajusta el saldo inicial para que,
+ * con los movimientos ya anotados, la cuenta quede en `todayCents`. Lo que anotes después sí la mueve.
+ */
+export function initialBalanceFor(account: Account, txs: Transaction[], todayCents: number): number {
+  return account.initialBalanceCents + (todayCents - accountBalance(account, txs));
+}
