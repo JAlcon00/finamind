@@ -1,4 +1,4 @@
-import { addDays, daysBetween, daysInMonth, dayOf, dateOf, monthIndex, weekdayOf, ymOf } from './dates';
+import { addDays, addMonths, daysBetween, dayOf, dateOf, monthIndex, weekdayOf, ymOf } from './dates';
 import type { BudgetPeriod, DateRange, ISODate, PeriodSettings } from './types';
 
 export const PERIODS_PER_YEAR: Record<BudgetPeriod, number> = {
@@ -15,17 +15,35 @@ export function thisPeriod(period: BudgetPeriod): string {
   return period === 'monthly' ? 'este mes' : `esta ${PERIOD_WORD[period]}`;
 }
 
+/** Día del mes más alto para empezar el periodo: mensual hasta el 28, quincenal hasta el 13 (su otra mitad, el 28). */
+export const MAX_START_DAY: Record<Exclude<BudgetPeriod, 'weekly'>, number> = { monthly: 28, semimonthly: 13 };
+
+/** Día en que empieza el periodo mensual o quincenal, dentro de lo permitido. */
+export function startDayOf(s: PeriodSettings): number {
+  const max = s.period === 'weekly' ? 1 : MAX_START_DAY[s.period];
+  return Math.min(max, Math.max(1, Math.floor(s.startDay ?? 1)));
+}
+
+/** Mes que empieza el día `day` y contiene `date`: el 5 = del 5 de este mes al 4 del siguiente. */
+function monthFrom(date: ISODate, day: number): DateRange {
+  const ym = ymOf(date);
+  const startYm = dayOf(date) >= day ? ym : addMonths(ym, -1);
+  const next = addMonths(startYm, 1);
+  return { start: dateOf(startYm.year, startYm.month, day), end: addDays(dateOf(next.year, next.month, day), -1) };
+}
+
+/** Quincenas que empiezan el día `day` y el `day + 15` de cada mes. */
+function halfFrom(date: ISODate, day: number): DateRange {
+  const month = monthFrom(date, day);
+  const ym = ymOf(month.start);
+  const mid = dateOf(ym.year, ym.month, day + 15);
+  return date < mid ? { start: month.start, end: addDays(mid, -1) } : { start: mid, end: month.end };
+}
+
 /** Rango del periodo de presupuesto que contiene `date`. */
 export function periodOf(date: ISODate, s: PeriodSettings): DateRange {
-  const { year, month } = ymOf(date);
-  if (s.period === 'monthly') {
-    return { start: dateOf(year, month, 1), end: dateOf(year, month, daysInMonth(year, month)) };
-  }
-  if (s.period === 'semimonthly') {
-    return dayOf(date) <= 15
-      ? { start: dateOf(year, month, 1), end: dateOf(year, month, 15) }
-      : { start: dateOf(year, month, 16), end: dateOf(year, month, daysInMonth(year, month)) };
-  }
+  if (s.period === 'monthly') return monthFrom(date, startDayOf(s));
+  if (s.period === 'semimonthly') return halfFrom(date, startDayOf(s));
   const back = (weekdayOf(date) - s.weekStartsOn + 7) % 7;
   const start = addDays(date, -back);
   return { start, end: addDays(start, 6) };
@@ -40,9 +58,11 @@ export function shiftPeriod(range: DateRange, n: number, s: PeriodSettings): Dat
 
 /** Número consecutivo del periodo; sirve para contar periodos entre dos fechas. */
 export function periodIndex(date: ISODate, s: PeriodSettings): number {
-  const m = monthIndex(ymOf(date));
-  if (s.period === 'monthly') return m;
-  if (s.period === 'semimonthly') return m * 2 + (dayOf(date) > 15 ? 1 : 0);
+  if (s.period !== 'weekly') {
+    const start = periodOf(date, s).start;
+    const m = monthIndex(ymOf(start));
+    return s.period === 'monthly' ? m : m * 2 + (dayOf(start) > startDayOf(s) ? 1 : 0);
+  }
   // 1970-01-04 fue domingo; se cuenta en semanas desde el inicio de semana elegido.
   const epoch = addDays('1970-01-04', s.weekStartsOn);
   return Math.floor(daysBetween(epoch, periodOf(date, s).start) / 7);

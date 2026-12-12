@@ -135,6 +135,8 @@ export const toBucket = (r: Row<typeof s.buckets>): BucketConfig => ({
 export const toPeriodSettings = (r: Row<typeof s.settings>): PeriodSettings => ({
   period: r.budgetPeriod,
   weekStartsOn: (r.weekStartsOn % 7) as Weekday,
+  // El 1 es el inicio de siempre: no se guarda en el estado para no cambiar nada a quien no lo movió.
+  ...(r.periodStartDay > 1 ? { startDay: r.periodStartDay } : {}),
 });
 
 export const toMsiPlan = (r: Row<typeof s.msiPlans>): MsiPlan => ({

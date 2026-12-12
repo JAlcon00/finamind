@@ -432,6 +432,14 @@ Formato Dado / Cuando / Entonces. Cada historia también cumple la Definición d
 - Dado que presupuesto por mes y me pagan el 12, la mensualidad del 1 de febrero se aparta en enero y febrero ya no la aparta: un iPhone a 2 pagos se aparta en 2 meses, no en 3.
 - Dado que capturo "¿Cuánto debes hoy?" después del último día para pagar (el 12, con pago el 1), entonces la tarjeta no sale vencida: ese saldo es del ciclo en curso y entra al siguiente estado de cuenta, junto con las mensualidades que se cobran en él.
 
+**FM-52 Repartir el sueldo por semana, quincena o mes** (pedido del 12/12/2026)
+
+- Dado que anoté "Sueldo $14,000 mensual" pero me pagan cada semana desde que entré el 11 de diciembre, en Ajustes › Ingresos › «Corregir cuánto y cada cuánto me pagan» elijo Semanal, escribo $14,000 en «Lo que gano al mes» y la app me dice que cada pago es $3,219.78 ($14,000 × 12 ÷ 52.18 semanas, proporcional al año contando bisiestos y años de 53 pagos, como eligió Jesús). Diciembre ya no cuenta $14,000 cerrados: solo los pagos desde mi primer pago.
+- Puedo anotar «Lo de cada pago» si mi recibo dice otra cifra; la app me dice cuánto es al mes en promedio. Lo mismo en el onboarding.
+- Corregir no es un aumento: reemplaza monto, frecuencia y fecha del primer pago y borra los cambios de monto anteriores. Lo que ya anoté como recibido no cambia.
+- En Ajustes › Presupuesto por elijo el día en que empieza mi semana (si cortan el jueves, empieza el viernes) y, si presupuesto por mes o quincena, el día del mes en que empieza (mes: 1 a 28, el 5 = del 5 al 4; quincena: 1 a 13 y la otra 15 días después). Pide confirmación.
+- Migración 0017: `settings.period_start_day` (1 por omisión).
+
 ## 6. Definición de Listo (para empezar una historia)
 
 - Tiene RF y RN enlazados, criterios de aceptación y CC estimada.

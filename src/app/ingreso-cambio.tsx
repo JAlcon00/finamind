@@ -7,7 +7,7 @@ import { Text } from '@/components/text';
 import { Chips, DateField, Field, FormScreen, MoneyField, PrimaryButton, moneyValue } from '@/components/form';
 import { Card } from '@/components/screen';
 import { amountOn, formatDate, formatMXN, payDateChoices, shortDate, todayISO, type Income, type ISODate } from '@/domain';
-import { INCOME_FREQS } from '@/features/onboarding/incomes-step';
+import { INCOME_FREQS } from '@/features/incomes/income-amount-fields';
 import { announce } from '@/services/a11y';
 import { useFinance } from '@/state/finance-store';
 

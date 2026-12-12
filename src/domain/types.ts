@@ -18,8 +18,14 @@ export type Weekday = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
 export interface PeriodSettings {
   period: BudgetPeriod;
-  /** Solo periodo semanal: día en que empieza la semana. */
+  /** Día en que empieza la semana (presupuesto semanal y vista de la semana). */
   weekStartsOn: Weekday;
+  /**
+   * Mensual y quincenal: día del mes en que empieza tu periodo (p. ej. tu corte de nómina). Mensual: 1 a 28
+   * (el 5 = del 5 al 4 del mes siguiente). Quincenal: 1 a 13, y la otra quincena empieza 15 días después
+   * (el 1 = del 1 al 15 y del 16 a fin de mes). Sin valor = 1.
+   */
+  startDay?: number;
 }
 
 export interface DateRange {

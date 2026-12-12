@@ -147,6 +147,7 @@ export default function RootLayout() {
               <Stack.Screen name="tarjeta/[id]" options={{ ...modal, title: 'Tarjeta' }} />
               <Stack.Screen name="ingresos" options={{ ...modal, title: 'Ingresos' }} />
               <Stack.Screen name="ingreso-cambio" options={{ ...modal, title: 'Me cambió el sueldo' }} />
+              <Stack.Screen name="ingreso-editar" options={{ ...modal, title: 'Corregir sueldo' }} />
               <Stack.Screen name="cartera" options={{ ...modal, title: 'Cartera' }} />
               <Stack.Screen name="personalizar" options={{ ...modal, title: 'Personalizar tarjeta' }} />
               <Stack.Screen name="pagar-todo/[cardId]" options={{ ...modal, title: 'Plan para dejar de deber' }} />

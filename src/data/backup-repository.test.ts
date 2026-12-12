@@ -17,7 +17,7 @@ describe('S6: reglas del respaldo sacadas del esquema de SQLite', () => {
 
   it('acepta un respaldo real y rechaza uno con un movimiento dañado', () => {
     const data = Object.fromEntries(BACKUP_TABLES.map((t) => [t, []])) as unknown as Record<BackupTable, BackupRow[]>;
-    data.settings = [{ id: 1, budgetPeriod: 'monthly', weekStartsOn: 1, fixedCoversCommitments: true, onboardingDone: true, onboardingStep: 0 }];
+    data.settings = [{ id: 1, budgetPeriod: 'monthly', weekStartsOn: 1, periodStartDay: 1, fixedCoversCommitments: true, onboardingDone: true, onboardingStep: 0 }];
     data.transactions = [
       { id: 't1', date: '2026-12-01', type: 'expense', amountCents: 5000, description: 'Tacos', createdAt: '2026-12-01T00:00:00Z', updatedAt: '2026-12-01T00:00:00Z', deletedAt: null },
     ];

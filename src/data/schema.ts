@@ -23,6 +23,8 @@ export const settings = sqliteTable('settings', {
     .notNull()
     .default('monthly'),
   weekStartsOn: integer('week_starts_on').notNull().default(1),
+  /** Día del mes en que empieza el periodo mensual o quincenal (corte de nómina). */
+  periodStartDay: integer('period_start_day').notNull().default(1),
   fixedCoversCommitments: integer('fixed_covers_commitments', { mode: 'boolean' }).notNull().default(true),
   onboardingDone: integer('onboarding_done', { mode: 'boolean' }).notNull().default(false),
   /** Paso donde se quedó el onboarding, para retomarlo (RF-01). */

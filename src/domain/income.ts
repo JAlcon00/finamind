@@ -14,6 +14,55 @@ export const PAYS_PER_YEAR: Record<IncomeFrequency, number> = {
   once: 0,
 };
 
+/** Días de un año en promedio contando los bisiestos (calendario gregoriano: 97 bisiestos cada 400 años). */
+export const AVERAGE_DAYS_PER_YEAR = 365.2425;
+
+/** Cada cuántos días llega un pago semanal o catorcenal. */
+const DAYS_BETWEEN_PAYS: Partial<Record<IncomeFrequency, number>> = { weekly: 7, biweekly: 14 };
+
+/**
+ * Pagos al año en promedio. Semanal y catorcenal se cuentan por días: un año tiene 52 semanas y 1 día
+ * (2 si es bisiesto), así que algunos años traen 53 viernes de pago; en promedio son 52.18.
+ */
+function averagePaysPerYear(frequency: IncomeFrequency): number {
+  const every = DAYS_BETWEEN_PAYS[frequency];
+  return every ? AVERAGE_DAYS_PER_YEAR / every : PAYS_PER_YEAR[frequency];
+}
+
+/**
+ * Lo que te llega en cada pago si ganas `monthlyCents` al mes, proporcional al año (lo eligió Jesús,
+ * dic 2026), contando los bisiestos: $14,000 al mes pagados cada semana = $14,000 × 12 ÷ 52.18 = $3,219.78.
+ * Así, con los años de 53 pagos, a la larga suma exacto 12 meses de sueldo por año.
+ * Anual = el sueldo de 12 meses; único = el monto tal cual.
+ */
+export function perPayFromMonthly(monthlyCents: Cents, frequency: IncomeFrequency): Cents {
+  if (frequency === 'once') return monthlyCents;
+  return Math.round((monthlyCents * 12) / averagePaysPerYear(frequency));
+}
+
+/** Al revés: cuánto es al mes, en promedio, un pago que llega con esa frecuencia. */
+export function monthlyFromPerPay(perPayCents: Cents, frequency: IncomeFrequency): Cents {
+  if (frequency === 'once') return perPayCents;
+  return Math.round((perPayCents * averagePaysPerYear(frequency)) / 12);
+}
+
+/**
+ * Corregir tu sueldo (no es un aumento): nuevo monto de cada pago, cada cuánto te pagan y cuándo.
+ * Reemplaza todo el calendario, también los cambios de monto que tenía.
+ */
+export function withIncomeSchedule(
+  inc: Income,
+  next: Pick<Income, 'amountCents' | 'frequency' | 'startDate'> & { payDays?: number[] },
+): Pick<Income, 'amountCents' | 'frequency' | 'startDate' | 'payDays' | 'amountChanges'> {
+  return {
+    amountCents: Math.max(0, Math.round(next.amountCents)),
+    frequency: next.frequency,
+    startDate: next.startDate,
+    payDays: next.frequency === 'semimonthly' ? (next.payDays?.length ? next.payDays : inc.payDays?.length ? inc.payDays : DEFAULT_PAY_DAYS) : undefined,
+    amountChanges: [],
+  };
+}
+
 /** Quincenal por defecto: el 15 y el último día del mes (RN-02). */
 export const DEFAULT_PAY_DAYS = [15, 31];
 

@@ -409,3 +409,22 @@ describe('periodo del presupuesto', () => {
     expect(after.goals[0].contributionCents).toBe(12000);
   });
 });
+
+describe('corte del periodo y corregir el sueldo', () => {
+  it('guarda el día de la semana y el día del mes en que empieza el periodo', async () => {
+    await repo.setPeriodStart(5, 5);
+    expect((await repo.loadState()).settings).toEqual({ period: 'monthly', weekStartsOn: 5, startDay: 5 });
+    await repo.setPeriodStart(1, 1);
+    expect((await repo.loadState()).settings).toEqual({ period: 'monthly', weekStartsOn: 1 });
+  });
+
+  it('corrige monto, frecuencia y fecha del sueldo y borra sus cambios de monto', async () => {
+    const id = await repo.addIncome({ name: 'Sueldo', amountCents: 1400000, frequency: 'monthly', startDate: '2026-12-12', active: true });
+    await repo.changeIncomeAmount(id, '2027-01-12', 1500000);
+    await repo.updateIncomeSchedule(id, { amountCents: 323077, frequency: 'weekly', startDate: '2026-12-18', payDays: undefined, amountChanges: [] });
+    const [i] = (await repo.loadState()).incomes;
+    expect(i).toMatchObject({ amountCents: 323077, frequency: 'weekly', startDate: '2026-12-18' });
+    expect(i.amountChanges).toBeUndefined();
+    expect(i.payDays).toBeUndefined();
+  });
+});
