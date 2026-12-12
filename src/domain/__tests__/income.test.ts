@@ -45,7 +45,7 @@ describe('FM-03 calendario de ingresos (RN-01, RN-02)', () => {
     const s = incomeSchedule([inc({ id: 'a', startDate: '2026-01-20' }), inc({ id: 'b', startDate: '2026-01-05' })], month(2026, 3));
     expect(s.map((e) => e.incomeId)).toEqual(['b', 'a']);
   });
-  it('RN-03: ingreso del periodo = fijos equivalentes + variables recibidos + únicos del periodo', () => {
+  it('RN-03: ingreso del periodo = fijos (pagos reales del mes) + variables recibidos + únicos del periodo', () => {
     const r = periodIncome(
       [inc({ amountCents: 209280, frequency: 'weekly' }), inc({ id: 'u', frequency: 'once', amountCents: 50000, startDate: '2026-12-20' }), inc({ id: 'x', active: false })],
       [
@@ -56,6 +56,7 @@ describe('FM-03 calendario de ingresos (RN-01, RN-02)', () => {
       month(2026, 12),
       MONTHLY,
     );
-    expect(r).toEqual({ projected: 906880 + 50000, variable: 1500000, total: 906880 + 50000 + 1500000 });
+    // Por mes cuenta los 5 jueves de diciembre de 2026, no el promedio de $9,068.80.
+    expect(r).toEqual({ projected: 5 * 209280 + 50000, variable: 1500000, total: 5 * 209280 + 50000 + 1500000 });
   });
 });

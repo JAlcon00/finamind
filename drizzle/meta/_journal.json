@@ -113,6 +113,13 @@
       "when": 1797100032464,
       "tag": "0015_transfers",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "6",
+      "when": 1797101514770,
+      "tag": "0016_monthly_budget",
+      "breakpoints": true
     }
   ]
 }

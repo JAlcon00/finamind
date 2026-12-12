@@ -81,7 +81,7 @@ export function StatementCard({ st, onShift }: { st: MonthStatement; onShift?: (
       />
       <Divider />
       <Row label="Gastaste hasta hoy" cents={st.expenseCents} strong detail="Incluye compras con tarjeta y a meses; si te regresaron dinero, ya se restó" />
-      {st.pendingExpenseCents > 0 ? <Row label="Te falta pagar" cents={st.pendingExpenseCents} detail="Pagos fijos y cargos a tarjeta que faltan este mes" /> : null}
+      {st.pendingExpenseCents > 0 ? <Row label="Te falta pagar" cents={st.pendingExpenseCents} detail="Pagos fijos y de tarjeta que faltan, también los que vencen antes de tu siguiente sueldo" /> : null}
       <Divider />
       <Row
         label={st.resultCents < 0 ? 'Te faltan hasta hoy' : 'Te queda hasta hoy'}

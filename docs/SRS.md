@@ -58,7 +58,7 @@ Prioridad MoSCoW: M = Must (MVP), S = Should (v1). La columna Historia apunta a 
 | ID | Requerimiento | MoSCoW | Historia |
 |---|---|---|---|
 | RF-01 | El onboarding es obligatorio en el primer arranque y no se puede saltar. Se puede retomar si la app se cierra a la mitad. | M | FM-08 |
-| RF-02 | Paso 1: el usuario elige cómo registrar sus ingresos y su periodo de presupuesto: semanal, quincenal o mensual. | M | FM-08 |
+| RF-02 | Paso 1: bienvenida y día en que empieza la semana. El presupuesto es mensual de entrada (FM-49); en Ajustes se puede cambiar a quincenal o semanal. Cada cuánto le pagan se pregunta en cada ingreso. | M | FM-08, FM-49 |
 | RF-03 | Paso 2: ingresos fijos con monto, frecuencia y fecha del primer pago. | M | FM-08 |
 | RF-04 | Paso 3: gastos fijos con monto, frecuencia y fechas de pago. | M | FM-08 |
 | RF-05 | Paso 4: cuentas y su saldo inicial. | M | FM-08 |

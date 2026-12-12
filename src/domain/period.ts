@@ -67,3 +67,8 @@ export function elapsedFraction(range: DateRange, today: ISODate): number {
 export function perPeriod(amountCents: number, timesPerYear: number, period: BudgetPeriod): number {
   return Math.round((amountCents * timesPerYear) / PERIODS_PER_YEAR[period]);
 }
+
+/** Pasa un monto "por periodo" a otro periodo: $500 a la semana son $2,167 al mes. */
+export function convertPerPeriod(amountCents: number, from: BudgetPeriod, to: BudgetPeriod): number {
+  return from === to ? amountCents : Math.round((amountCents * PERIODS_PER_YEAR[from]) / PERIODS_PER_YEAR[to]);
+}

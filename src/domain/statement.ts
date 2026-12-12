@@ -4,6 +4,7 @@ import { allFixedExpenses } from './msi';
 import { cardCommitments, cardUnbudgetedDebt } from './links';
 import { PAYS_PER_YEAR, amountForRange, amountOn, payDatesInRange } from './income';
 import { sum } from './money';
+import { fundedWindow } from './month-funding';
 import { perPeriod } from './period';
 import { periodTotals, txsInRange } from './spending';
 import type { DateRange, FinanceState, IncomeFrequency, ISODate } from './types';
@@ -47,7 +48,10 @@ export interface MonthStatement {
   pendingCents: number;
   /** Gastos del mes hasta hoy (incluye compras con tarjeta, cargos automáticos, pagos de deuda de tarjeta sin anotar y resta devoluciones). */
   expenseCents: number;
-  /** FM-35: gastos que faltan en el mes según su fecha: gastos fijos, cargos automáticos, deuda de tarjeta por pagar (FM-47) y movimientos a futuro. */
+  /**
+   * FM-35: gastos que faltan en el mes según su fecha: gastos fijos, cargos automáticos, deuda de tarjeta por pagar (FM-47) y movimientos a futuro.
+   * Incluye los fijos y la tarjeta que vencen justo después del mes, antes de tu siguiente pago (month-funding).
+   */
   pendingExpenseCents: number;
   /** FM-35: lo que de verdad llevas: ingresos recibidos − gastos hasta hoy. */
   resultCents: number;
@@ -69,15 +73,27 @@ function upcomingFixedCents(state: FinanceState, from: ISODate, to: ISODate): nu
 }
 
 /**
- * FM-47: deuda de tarjeta sin presupuestar (de antes de la app, intereses) que vence en (desde, hasta]:
+ * FM-47: deuda de tarjeta sin presupuestar (de antes de la app, intereses) que vence en (desde, hasta], vista en `asOf`:
  * pagarla será gasto. Las compras con tarjeta no entran: ya contaron el día que las hiciste.
  */
-function upcomingCardDebtCents(state: FinanceState, from: ISODate, to: ISODate): number {
+function upcomingCardDebtCents(state: FinanceState, from: ISODate, to: ISODate, asOf: ISODate): number {
   if (from >= to) return 0;
-  const due = cardCommitments(state, { start: addDays(from, 1), end: to }, from);
+  const due = cardCommitments(state, { start: addDays(from, 1), end: to }, asOf);
   return sum(
-    state.cards.flatMap((card) => due.filter((c) => c.cardId === card.id).map((c) => Math.max(0, Math.min(c.plannedCents, cardUnbudgetedDebt(card, state, from)) - c.linkedCents))),
+    state.cards.flatMap((card) => due.filter((c) => c.cardId === card.id).map((c) => Math.max(0, Math.min(c.plannedCents, cardUnbudgetedDebt(card, state, asOf)) - c.linkedCents))),
   );
+}
+
+/**
+ * Vencimientos por venir que paga el dinero del mes: también los que caen justo después, antes de tu
+ * primer pago del mes siguiente (la tarjeta del 1 de enero), y no los del inicio del mes que ya cubrió
+ * el mes pasado. Un mes que ya terminó no tiene nada por venir.
+ */
+function pendingDueWindow(state: FinanceState, range: DateRange, pendingFrom: ISODate, today: ISODate | undefined) {
+  if (!today || today > range.end) return { dueFrom: pendingFrom, dueTo: range.end };
+  const funded = fundedWindow(state, range);
+  const fundedFrom = addDays(funded.start, -1);
+  return { dueFrom: pendingFrom < fundedFrom ? fundedFrom : pendingFrom, dueTo: funded.end };
 }
 
 /**
@@ -117,7 +133,8 @@ export function monthStatement(state: FinanceState, ymOrDate: YM | ISODate, toda
   // Lo que falta del mes empieza mañana, o el día 1 si el mes aún no empieza.
   const pendingFrom = asOf < range.start ? addDays(range.start, -1) : asOf;
   const later = periodTotals(state.transactions, { start: addDays(pendingFrom, 1), end: range.end }, state);
-  const pendingExpenseCents = later.expenseCents + upcomingFixedCents(state, pendingFrom, range.end) + upcomingCardDebtCents(state, pendingFrom, range.end);
+  const { dueFrom, dueTo } = pendingDueWindow(state, range, pendingFrom, today);
+  const pendingExpenseCents = later.expenseCents + upcomingFixedCents(state, dueFrom, dueTo) + upcomingCardDebtCents(state, dueFrom, dueTo, pendingFrom);
   const incomeCents = fixedCents + variableCents;
   const receivedCents = fixedReceived + variableCents;
   const savingCents = totals.savingCents + later.savingCents;

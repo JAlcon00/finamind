@@ -3,6 +3,7 @@ import { activeFixedExpenses, fixedReserveForPeriod } from './fixed-expenses';
 import { periodIncome } from './income';
 import { cardCommitments } from './links';
 import { formatMXN, sum } from './money';
+import { fundedWindow } from './month-funding';
 import { allFixedExpenses } from './msi';
 import { shiftPeriod, thisPeriod } from './period';
 import { bucketSpending } from './spending';
@@ -44,9 +45,17 @@ export interface BudgetResult {
   warnings: string[];
 }
 
-/** Pagos de tarjeta (sin intereses, mínimo o monto elegido) cuya fecha límite cae en el periodo. */
+/**
+ * Días cuyos pagos de tarjeta se apartan en el periodo. Por mes, incluye los que vencen antes de tu
+ * primer pago del mes siguiente (la tarjeta del 1 de enero sale de lo de diciembre).
+ */
+export function cardDueWindow(state: FinanceState, range: DateRange): DateRange {
+  return state.settings.period === 'monthly' ? fundedWindow(state, range) : range;
+}
+
+/** Pagos de tarjeta (sin intereses, mínimo o monto elegido) que se pagan con el dinero del periodo. */
 export function cardPaymentsDue(state: FinanceState, range: DateRange, today: ISODate): number {
-  return sum(cardCommitments(state, range, today).map((c) => c.amountCents));
+  return sum(cardCommitments(state, cardDueWindow(state, range), today).map((c) => c.amountCents));
 }
 
 /** Compromisos fijos del periodo: reserva de gastos fijos y mensualidades MSI + pagos de tarjeta que vencen en él. */

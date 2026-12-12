@@ -90,6 +90,24 @@ describe('migraciones de la base', () => {
     expect(asOf).toEqual({ hoy: '2026-12-10', corte: null, sin: null });
   });
 
+  it('0016: pasa el presupuesto a mes y convierte los montos por periodo', async () => {
+    const db = open();
+    await db.run(config(16));
+    db.raw.exec("INSERT INTO settings (id, budget_period) VALUES (1, 'weekly');");
+    db.raw.exec("INSERT INTO buckets (key, label, pct, amount_cents, priority) VALUES ('fixed', 'Pagos fijos', 50, 50000, 1), ('savings', 'Ahorro', 10, NULL, 2);");
+    db.raw.exec("INSERT INTO goals (id, name, target_cents, color, contribution_cents, created_at) VALUES ('a', 'Viaje', 100000, '#000', 12000, 'x'), ('b', 'Sola', 100000, '#000', NULL, 'x');");
+    await db.run(config());
+    expect(db.raw.prepare('SELECT budget_period AS p FROM settings').get()).toEqual({ p: 'monthly' });
+    expect(db.raw.prepare('SELECT key, amount_cents AS a FROM buckets ORDER BY key').all()).toEqual([
+      { key: 'fixed', a: 216667 },
+      { key: 'savings', a: null },
+    ]);
+    expect(db.raw.prepare('SELECT id, contribution_cents AS c FROM goals ORDER BY id').all()).toEqual([
+      { id: 'a', c: 52000 },
+      { id: 'b', c: null },
+    ]);
+  });
+
   it('volver a correrlas sobre una base al día no hace nada', async () => {
     const db = open();
     await db.run(config());

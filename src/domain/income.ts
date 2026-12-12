@@ -99,13 +99,23 @@ export function incomePerPeriod(inc: Income, s: PeriodSettings, range?: DateRang
 }
 
 /**
- * RN-03: ingreso del periodo = equivalente de fijos + variables realmente recibidos.
+ * Presupuesto por mes: el sueldo cuenta por sus pagos reales del mes (los que ya llegaron y los que
+ * faltan), no por el promedio. Un sueldo semanal suma 4 o 5 pagos según el mes; un pago anual
+ * (aguinaldo) cuenta completo en su mes.
+ */
+export function monthPaysCents(inc: Income, range: DateRange): Cents {
+  return sum(payDatesInRange(inc, range).map((d) => amountOn(inc, d)));
+}
+
+/**
+ * RN-03: ingreso del periodo = equivalente de fijos (en mensual, sus pagos reales del mes) + variables realmente recibidos.
  * Los ingresos únicos cuentan solo si su fecha cae en el periodo.
  */
 export function periodIncome(incomes: Income[], txs: Transaction[], range: DateRange, s: PeriodSettings) {
   const active = incomes.filter((i) => i.active);
   // Un ingreso cuyo primer pago es posterior al periodo todavía no cuenta.
-  const projected = sum(active.filter((i) => i.frequency !== 'once' && i.startDate <= range.end).map((i) => incomePerPeriod(i, s, range)));
+  const recurring = active.filter((i) => i.frequency !== 'once' && i.startDate <= range.end);
+  const projected = sum(recurring.map((i) => (s.period === 'monthly' ? monthPaysCents(i, range) : incomePerPeriod(i, s, range))));
   const once = sum(active.filter((i) => i.frequency === 'once' && inRange(i.startDate, range.start, range.end)).map((i) => i.amountCents));
   // Un cobro ligado a un ingreso borrado o pausado ya no se proyecta: cuenta como variable para no perderlo.
   const projectedIds = new Set(active.map((i) => i.id));

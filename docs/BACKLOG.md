@@ -413,6 +413,15 @@ Formato Dado / Cuando / Entonces. Cada historia también cumple la Definición d
 - Ese paso va ligado al ingreso: si edito el ingreso se ajusta, si lo borro se borra, y "Deshacer" regresa los dos. En Movimientos se ve "A Nu · De BanBajío · No es gasto", sin signo, y aparece al filtrar por cualquiera de las dos cuentas.
 - Migración 0015: `transactions.to_account_id`, `transactions.from_tx_id` e `incomes.forward_to_account_id`.
 
+**FM-49 Calcular el presupuesto por mes completo** (pedido del 12/12/2026)
+
+- Dado que me pagan $3,500 cada viernes, en diciembre de 2026 "Te entra" es $14,000 (sus 4 pagos reales, los que ya llegaron y los que faltan), no el promedio de $15,167.
+- Dado que mi tarjeta corta el 10 y se paga el 1, lo que se paga el 1 de enero se aparta en diciembre (sale de lo que gané en diciembre porque mi siguiente sueldo aún no llega) y no se vuelve a apartar en enero. Cada vencimiento le toca al mes de mi último pago antes de esa fecha; en mi primer mes en la app no se deja nada fuera.
+- En Movimientos, "Te falta pagar" y "Al final del mes" incluyen lo que vence antes de mi primer sueldo del mes siguiente.
+- El presupuesto es por mes de entrada: el onboarding ya no pregunta el periodo (cada cuánto me pagan se pregunta en cada ingreso). En Ajustes › Presupuesto por puedo elegir mes, quincena o semana; al cambiar, lo que aparté en pesos y las aportaciones elegidas a metas se convierten para valer lo mismo.
+- Migración 0016: quien tenía semana o quincena pasa a mes una sola vez, con esos montos convertidos.
+- En el Inicio, "Puedes gastar" tiene un botón Mes | Semana. Semana = lo que me quedaba de "Para gastar" al empezar la semana repartido entre los días que faltan del mes, menos lo que ya gasté esta semana. Si gasto de menos, la siguiente semana me toca más.
+
 ## 6. Definición de Listo (para empezar una historia)
 
 - Tiene RF y RN enlazados, criterios de aceptación y CC estimada.
