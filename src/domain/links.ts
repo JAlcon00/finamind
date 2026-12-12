@@ -1,5 +1,5 @@
 import { lastCutoffOn, paymentDueAfter } from './card-cycle';
-import { cardStatusIn, inCapturedBalance, linkedToCapturedCharge, type CardStatus } from './cards';
+import { cardStatusIn, txsIncludedUntil, inCapturedBalance, linkedToCapturedCharge, type CardStatus } from './cards';
 import { inRange } from './dates';
 import { isOneTimePayment } from './fixed-expenses';
 import { sum } from './money';
@@ -68,8 +68,10 @@ function budgetedBalance(state: FinanceState, card: CreditCard, cutoff: ISODate)
  * Los pagos se aplican primero a esta deuda, como hace el banco con lo más antiguo.
  */
 export function cardUnbudgetedDebt(card: CreditCard, state: FinanceState, today: ISODate): number {
-  const cutoff = card.statementCutoff ?? lastCutoffOn(card.cutoffDay, today);
-  const atCutoff = Math.max(0, card.statementBalanceCents - budgetedBalance(state, card, cutoff));
+  // Desde el día en que capturaste el saldo: lo registrado hasta entonces ya viene en él.
+  const cutoff = txsIncludedUntil(card) ?? lastCutoffOn(card.cutoffDay, today);
+  // Pagos viejos no inflan la deuda: lo registrado cuenta hasta lo que ya habías apartado.
+  const atCutoff = Math.max(0, card.statementBalanceCents - Math.max(0, budgetedBalance(state, card, cutoff)));
   const paidAfter = sum(state.transactions.filter((t) => t.cardId === card.id && t.type === 'card_payment' && t.date > cutoff && t.date <= today).map((t) => t.amountCents));
   return Math.max(0, atCutoff - paidAfter);
 }

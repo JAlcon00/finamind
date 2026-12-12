@@ -113,7 +113,23 @@ function installmentsAfter(auto: AutoSource, card: CreditCard, after: ISODate): 
 export function rolledStatement(card: CreditCard, cardTxs: Transaction[], lastCutoff: ISODate, auto: AutoSource = NO_AUTO): number {
   const from = card.statementCutoff;
   if (!from || from >= lastCutoff) return card.statementBalanceCents;
-  return Math.max(0, card.statementBalanceCents + netCharges(cardTxs, from, lastCutoff) + autoBetween(auto, card, from, lastCutoff));
+  // Lo registrado hasta el día de la captura ya viene en el saldo capturado.
+  const txFrom = maxDate(from, txsIncludedUntil(card));
+  const txs = txFrom >= lastCutoff ? 0 : netCharges(cardTxs, txFrom, lastCutoff);
+  return Math.max(0, card.statementBalanceCents + txs + autoBetween(auto, card, from, lastCutoff));
+}
+
+function maxDate(a: ISODate, b: ISODate | undefined): ISODate {
+  return b && b > a ? b : a;
+}
+
+/**
+ * Último día cuyos movimientos registrados ya vienen en el saldo capturado: el anterior a la captura.
+ * Lo que anotas el mismo día que capturas sí cuenta (no sabemos si el banco ya lo trae).
+ */
+export function txsIncludedUntil(card: CreditCard): ISODate | undefined {
+  if (!card.balanceAsOf || !card.statementCutoff || card.balanceAsOf <= card.statementCutoff) return card.statementCutoff;
+  return addDays(card.balanceAsOf, -1);
 }
 
 /**
@@ -130,7 +146,10 @@ export function cardStatus(card: CreditCard, txs: Transaction[], today: ISODate,
   const msiTx = msiTransactionIds(auto.msiPlans);
   const cardTxs = txs.filter((t) => t.cardId === card.id && !msiTx.has(t.id) && !linkedToCapturedCharge(card, t));
   const statementCents = rolledStatement(card, cardTxs, lastCutoff, auto);
-  const mine = cardTxs.filter((t) => t.date > lastCutoff && t.date <= today);
+  // Si capturaste «¿Cuánto debes hoy?» después del corte, lo anotado antes de ese día ya viene en el saldo.
+  // (Así, lo que pagar incluye las compras de antes de la captura: el banco las marca juntas.)
+  const countFrom = maxDate(lastCutoff, txsIncludedUntil(card));
+  const mine = cardTxs.filter((t) => t.date > countFrom && t.date <= today);
   const paidSinceCutoffCents = sum(mine.filter((t) => t.type === 'card_payment').map((t) => t.amountCents));
   const autoSinceCutoff = cardAutoCharges(auto, card, { start: addDays(lastCutoff, 1), end: today }).filter((c) => !c.installment);
   const currentPeriodChargesCents = sum(mine.filter((t) => t.type === 'expense').map(signed)) + sum(autoSinceCutoff.map((c) => c.amountCents));
@@ -158,4 +177,29 @@ export function cardStatus(card: CreditCard, txs: Transaction[], today: ISODate,
 /** Estado de la tarjeta con todos los datos (movimientos, planes MSI y gastos fijos). Úsalo fuera de las pruebas. */
 export function cardStatusIn(card: CreditCard, state: Pick<FinanceState, 'transactions' | 'msiPlans' | 'fixedExpenses'>, today: ISODate): CardStatus {
   return cardStatus(card, state.transactions, today, state);
+}
+
+export interface CardConditionsInput {
+  creditLimitCents: number;
+  cutoffDay: number;
+  paymentDay: number;
+  /** «¿Cuánto debes hoy?» capturado de nuevo; sin valor, el saldo no cambia. */
+  owedTodayCents?: number;
+}
+
+/**
+ * Cambios al editar las condiciones de la tarjeta. Si vuelves a capturar lo que debes hoy, ese saldo
+ * ya trae todo lo registrado hasta hoy (compras, pagos y cargos automáticos): solo se suma lo posterior.
+ */
+export function cardConditionsPatch(card: CreditCard, input: CardConditionsInput, today: ISODate): Partial<Omit<CreditCard, 'id'>> {
+  const patch: Partial<Omit<CreditCard, 'id'>> = {};
+  if (input.creditLimitCents !== card.creditLimitCents) patch.creditLimitCents = input.creditLimitCents;
+  if (input.cutoffDay !== card.cutoffDay) patch.cutoffDay = input.cutoffDay;
+  if (input.paymentDay !== card.paymentDay) patch.paymentDay = input.paymentDay;
+  if (input.owedTodayCents !== undefined) {
+    patch.statementBalanceCents = input.owedTodayCents;
+    patch.statementCutoff = lastCutoffOn(input.cutoffDay, today);
+    patch.balanceAsOf = today;
+  }
+  return patch;
 }
