@@ -1,4 +1,4 @@
-import { inCapturedBalance, linkedToCapturedCharge } from './captured-balance';
+import { inCapturedBalance, linkedToCapturedCharge, txsIncludedUntil } from './captured-balance';
 import { lastCutoffOn, paymentDueAfter } from './card-cycle';
 import { inRange } from './dates';
 import { dueDatesInRange, fixedSource } from './fixed-expenses';
@@ -116,7 +116,8 @@ type LedgerSource = Pick<FinanceState, 'msiPlans' | 'fixedExpenses'> & { transac
  * Nunca cuenta como gasto más que esa deuda, así una compra nunca se cuenta dos veces.
  */
 export function cardDebtLedger(card: CreditCard, src: LedgerSource, today: ISODate): CardDebtLedger {
-  const cutoff = card.statementCutoff ?? lastCutoffOn(card.cutoffDay, today);
+  // Desde el día en que capturaste el saldo: lo anotado antes ya viene en él.
+  const cutoff = txsIncludedUntil(card) ?? lastCutoffOn(card.cutoffDay, today);
   const msi = msiTransactionIds(src.msiPlans);
   const mine = src.transactions.filter((t) => t.cardId === card.id && !msi.has(t.id));
   const charges = mine.filter((t) => t.type === 'expense' && (t.date <= cutoff || linkedToCapturedCharge(card, t))).map((t) => ({ date: t.date, amountCents: signedAmount(t) }));

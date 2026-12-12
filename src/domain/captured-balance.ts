@@ -1,3 +1,4 @@
+import { addDays } from './dates';
 import type { CreditCard, ISODate, Transaction } from './types';
 
 /** Día hasta el que el saldo capturado ya trae los cargos de pagos fijos: el de la captura o, sin él, su corte. */
@@ -18,4 +19,13 @@ export function inCapturedBalance(card: CreditCard, c: { date: ISODate; installm
 export function linkedToCapturedCharge(card: CreditCard, t: Transaction): boolean {
   const date = t.autoChargeKey?.split('@')[1];
   return !!date && inCapturedBalance(card, { date, installment: false });
+}
+
+/**
+ * Último día cuyos movimientos registrados ya vienen en el saldo capturado: el anterior a la captura.
+ * Lo que anotas el mismo día que capturas sí cuenta (no sabemos si el banco ya lo trae).
+ */
+export function txsIncludedUntil(card: CreditCard): ISODate | undefined {
+  if (!card.balanceAsOf || !card.statementCutoff || card.balanceAsOf <= card.statementCutoff) return card.statementCutoff;
+  return addDays(card.balanceAsOf, -1);
 }

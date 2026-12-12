@@ -285,7 +285,7 @@ export function createFinanceRepository(db: DB) {
     },
 
     /** Cambia nombre o apariencia de la cuenta (tarjeta de débito). */
-    async updateAccount(id: string, patch: Partial<Pick<Account, 'name' | 'label' | 'last4' | 'network' | 'design'>>): Promise<void> {
+    async updateAccount(id: string, patch: Partial<Pick<Account, 'name' | 'label' | 'last4' | 'network' | 'design' | 'initialBalanceCents'>>): Promise<void> {
       await db
         .update(s.accounts)
         .set({ ...patch, ...lookPatch(patch), updatedAt: now() })

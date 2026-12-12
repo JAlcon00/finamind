@@ -7,6 +7,7 @@ import { Field, FormScreen, LinkButton, MoneyField, PrimaryButton, TextField, mo
 import { PaymentCard } from '@/components/payment-card';
 import { Card, CardTitle } from '@/components/screen';
 import { cardPlannedPending, cardStatusIn, formatDate, formatMXN, msiRemaining, parseMXN, parseRatePct, todayISO, type CreditCard, daysWord } from '@/domain';
+import { CardConditions } from '@/features/cards/card-conditions';
 import { CardFixedLink } from '@/features/cards/card-fixed-link';
 import { confirm } from '@/services/confirm';
 import { useFinance } from '@/state/finance-store';
@@ -90,7 +91,10 @@ export default function CardScreen() {
 
       <PrimaryButton label="Quiero pagar todo lo que debo" tone="plain" onPress={() => router.push({ pathname: '/pagar-todo/[cardId]', params: { cardId: card.id } })} />
 
-      <StatementFields card={card} lastCutoff={s.lastCutoff} statementCents={s.statementCents} />
+      {/* La clave vuelve a llenar los campos con lo guardado. */}
+      <CardConditions key={`c-${card.cutoffDay}-${card.paymentDay}-${card.creditLimitCents}-${card.statementBalanceCents}-${card.balanceAsOf}`} card={card} status={s} />
+
+      <StatementFields key={`s-${s.lastCutoff}-${s.statementCents}`} card={card} lastCutoff={s.lastCutoff} statementCents={s.statementCents} />
     </FormScreen>
   );
 }
