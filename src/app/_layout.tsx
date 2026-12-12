@@ -145,8 +145,6 @@ export default function RootLayout() {
               <Stack.Screen name="tarjeta/[id]" options={{ ...modal, title: 'Tarjeta' }} />
               <Stack.Screen name="ingresos" options={{ ...modal, title: 'Ingresos' }} />
               <Stack.Screen name="ingreso-cambio" options={{ ...modal, title: 'Me cambió el sueldo' }} />
-              <Stack.Screen name="prestamos" options={{ ...modal, title: 'Préstamos' }} />
-              <Stack.Screen name="prestamo" options={{ ...modal, title: 'Préstamo' }} />
               <Stack.Screen name="cartera" options={{ ...modal, title: 'Cartera' }} />
               <Stack.Screen name="personalizar" options={{ ...modal, title: 'Personalizar tarjeta' }} />
               <Stack.Screen name="pagar-todo/[cardId]" options={{ ...modal, title: 'Plan para dejar de deber' }} />
@@ -155,9 +153,14 @@ export default function RootLayout() {
               <Stack.Screen name="cierre" options={{ ...modal, title: 'Te sobró dinero' }} />
               <Stack.Screen name="categorias" options={{ ...modal, title: 'Categorías y apartados' }} />
               <Stack.Screen name="bloqueo" options={{ ...modal, title: 'Bloqueo' }} />
-              <Stack.Screen name="glosario" options={{ ...modal, title: '¿Qué significa?' }} />
               <Stack.Screen name="logros" options={{ ...modal, title: 'Mis logros' }} />
             </Stack.Protected>
+          </Stack.Protected>
+          {/* El paso 5 del onboarding abre Préstamos, y la ayuda abre el glosario: existen antes de terminarlo. */}
+          <Stack.Protected guard={!locked}>
+            <Stack.Screen name="prestamos" options={{ ...modal, title: 'Préstamos' }} />
+            <Stack.Screen name="prestamo" options={{ ...modal, title: 'Préstamo' }} />
+            <Stack.Screen name="glosario" options={{ ...modal, title: '¿Qué significa?' }} />
           </Stack.Protected>
           {/* Se pueden leer desde el onboarding, antes de aceptar. No muestran datos del usuario. */}
           <Stack.Screen name="legal/[doc]" options={{ ...modal, title: 'Legal' }} />
