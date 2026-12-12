@@ -125,14 +125,16 @@ export default function RootLayout() {
       <ThemeProvider value={colorScheme === 'dark' ? navDark : navLight}>
         <StatusBar style="auto" />
         <Stack screenOptions={{ headerShown: false, headerBackTitle: 'Atrás' }}>
-          {/* RF-01: sin terminar el onboarding no se puede entrar al resto de la app. */}
-          <Stack.Protected guard={!onboardingDone}>
+          {/* RF-01: sin terminar el onboarding no se puede entrar al resto de la app.
+              Cada bloque dice a dónde ir si está cerrado. Sin eso, al abrir la app Expo Router cae en la
+              primera pantalla abierta por orden alfabético (el glosario durante el onboarding). */}
+          <Stack.Protected guard={!onboardingDone} redirectTo={legalOk ? '(tabs)' : 'terminos-nuevos'}>
             <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />
           </Stack.Protected>
-          <Stack.Protected guard={onboardingDone && !legalOk}>
+          <Stack.Protected guard={onboardingDone && !legalOk} redirectTo={onboardingDone ? '(tabs)' : 'onboarding'}>
             <Stack.Screen name="terminos-nuevos" options={{ gestureEnabled: false }} />
           </Stack.Protected>
-          <Stack.Protected guard={onboardingDone && legalOk}>
+          <Stack.Protected guard={onboardingDone && legalOk} redirectTo={onboardingDone ? 'terminos-nuevos' : 'onboarding'}>
             <Stack.Screen name="(tabs)" />
             {/* S1: con la app bloqueada se cierran las hojas abiertas y ningún enlace finamind:// puede abrirlas. */}
             <Stack.Protected guard={!locked}>
