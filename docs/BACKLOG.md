@@ -406,6 +406,13 @@ Formato Dado / Cuando / Entonces. Cada historia también cumple la Definición d
 - Al guardar el siguiente estado de cuenta, la deuda vieja que ya pagué no se vuelve a apartar en Pagos fijos (antes se apartaba otra vez).
 - En Movimientos, cada pago de tarjeta dice «Cuenta como gasto», «$X cuenta como gasto» o «Paga compras ya anotadas».
 
+**FM-48 Pasar dinero entre mis cuentas** (pedido del 12/12/2026)
+
+- Dado que me pagan en BanBajío (nómina) y lo paso todo a Nu, cuando anoto "Entre cuentas" de BanBajío a Nu por $15,000, entonces BanBajío baja $15,000 y Nu sube $15,000; no es gasto, no es otro ingreso, no gasta lo apartado y no cambia mi calificación.
+- En Ajustes > Ingresos puedo decir "¿Lo pasas a otra cuenta en cuanto llega?" para cada ingreso fijo. Al anotar ese ingreso aparece "Ya lo pasé a Nu" encendido y se guarda también el paso a Nu con el mismo día y monto.
+- Ese paso va ligado al ingreso: si edito el ingreso se ajusta, si lo borro se borra, y "Deshacer" regresa los dos. En Movimientos se ve "A Nu · De BanBajío · No es gasto", sin signo, y aparece al filtrar por cualquiera de las dos cuentas.
+- Migración 0015: `transactions.to_account_id`, `transactions.from_tx_id` e `incomes.forward_to_account_id`.
+
 ## 6. Definición de Listo (para empezar una historia)
 
 - Tiene RF y RN enlazados, criterios de aceptación y CC estimada.

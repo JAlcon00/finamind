@@ -5,7 +5,7 @@ import { Text } from '@/components/text';
 import { AccountChips } from '@/components/account-chips';
 import { FormScreen, LinkButton } from '@/components/form';
 import { Card } from '@/components/screen';
-import { amountOn, formatDate, formatMXN, incomeAccount, todayISO, type Income } from '@/domain';
+import { amountOn, formatDate, formatMXN, incomeAccount, incomeForwardAccount, todayISO, type Account, type Income } from '@/domain';
 import { INCOME_FREQS } from '@/features/onboarding/incomes-step';
 import { confirm } from '@/services/confirm';
 import { useFinance } from '@/state/finance-store';
@@ -37,10 +37,22 @@ export default function IncomesScreen() {
     if (ok) await mutate((r) => r.setIncomeAccount(incomeId, accountId ?? null));
   };
 
+  const forward = async (income: Income, accountId: string | undefined) => {
+    const acc = accounts.find((a) => a.id === accountId);
+    const ok = await confirm({
+      title: acc ? `¿Pasas ${income.name} a ${acc.name}?` : `¿${income.name} se queda donde cae?`,
+      message: acc
+        ? `Al anotar cada pago también anoto que lo moviste a ${acc.name}. Cuenta una sola vez como ingreso y no como gasto.`
+        : 'Al anotar cada pago ya no anoto que lo mueves a otra cuenta.',
+      confirmLabel: acc ? 'Sí, lo paso' : 'Quitar',
+    });
+    if (ok) await mutate((r) => r.setIncomeForward(income.id, accountId ?? null));
+  };
+
   return (
     <FormScreen>
       <Text className="px-1 text-sm text-ink2 dark:text-ink2-dark">
-        Si te suben el sueldo, cámbialo aquí y dime desde qué pago. Elige también dónde te depositan cada ingreso. Las tarjetas de crédito no aparecen: un ingreso solo llega a efectivo, débito o banco.
+        Si te suben el sueldo, cámbialo aquí y dime desde qué pago. Elige también dónde te depositan cada ingreso y, si lo mueves a otra cuenta en cuanto llega, a cuál. Las tarjetas de crédito no aparecen: un ingreso solo llega a efectivo, débito o banco.
       </Text>
       {incomes.length === 0 ? <Text className="px-1 text-base text-ink dark:text-ink-dark">Aún no anotas tu sueldo ni otros pagos que llegan siempre.</Text> : null}
       {incomes.map((i) => (
@@ -50,17 +62,33 @@ export default function IncomesScreen() {
             <Text className="text-sm text-ink2 dark:text-ink2-dark">
               {formatMXN(amountOn(i, today))} {FREQ_LABEL[i.frequency] ?? ''}
               {incomeAccount(i, accounts) ? ` · se deposita en ${incomeAccount(i, accounts)!.name}` : ''}
+              {incomeForwardAccount(i, accounts) ? ` y lo pasas a ${incomeForwardAccount(i, accounts)!.name}` : ''}
             </Text>
             {changeNote(i, today) ? <Text className="text-sm text-ink2 dark:text-ink2-dark">{changeNote(i, today)}</Text> : null}
           </View>
           <LinkButton label="Me subieron o bajaron lo que me pagan" onPress={() => router.push({ pathname: '/ingreso-cambio', params: { id: i.id } })} />
           {accounts.length ? (
-            <AccountChips accounts={accounts} value={i.accountId} onChange={(id) => change(i.id, i.name, id)} noneLabel="Sin cuenta" />
+            <>
+              <AccountChips accounts={accounts} value={i.accountId} onChange={(id) => change(i.id, i.name, id)} noneLabel="Sin cuenta" />
+              <ForwardChips income={i} accounts={accounts} onChange={(id) => forward(i, id)} />
+            </>
           ) : (
             <Text className="text-sm text-ink2 dark:text-ink2-dark">Agrega una cuenta en Ajustes para ligarla.</Text>
           )}
         </Card>
       ))}
     </FormScreen>
+  );
+}
+
+/** "¿Lo pasas a otra cuenta?": p. ej. te pagan en la cuenta de nómina y lo mueves todo a la que usas. */
+function ForwardChips({ income, accounts, onChange }: { income: Income; accounts: Account[]; onChange: (id: string | undefined) => void }) {
+  const others = accounts.filter((a) => a.id !== income.accountId);
+  if (!income.accountId || others.length === 0) return null;
+  return (
+    <View className="gap-1">
+      <Text className="text-sm text-ink2 dark:text-ink2-dark">¿Lo pasas a otra cuenta en cuanto llega?</Text>
+      <AccountChips accounts={others} value={incomeForwardAccount(income, accounts)?.id} onChange={onChange} noneLabel="Se queda ahí" />
+    </View>
   );
 }

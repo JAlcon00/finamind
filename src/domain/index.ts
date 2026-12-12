@@ -27,6 +27,7 @@ export * from './starting-point';
 export * from './types';
 export * from './links';
 export * from './lock';
+export * from './transfers';
 export * from './trend';
 export * from './reorder';
 export * from './widgets';

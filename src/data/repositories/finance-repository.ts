@@ -47,7 +47,7 @@ const lookPatch = (l: CardLook) => Object.fromEntries((['label', 'last4', 'netwo
  * Si agregas una columna a `transactions`, agrégala aquí; la prueba "da lo mismo que leer con Drizzle" lo vigila.
  */
 const SELECT_TRANSACTIONS = sql`select id, date, type, amount_cents, description, category_id, account_id, card_id,
-  income_id, goal_id, is_refund, auto_charge_key
+  income_id, goal_id, is_refund, auto_charge_key, to_account_id, from_tx_id
   from transactions where deleted_at is null order by date desc, created_at desc`;
 
 const opt = <T>(v: T | null): T | undefined => (v === null ? undefined : v);
@@ -66,8 +66,28 @@ function valuesToTransaction(r: unknown[]): Transaction {
     goalId: opt(r[9] as string | null),
     isRefund: Boolean(r[10]),
     autoChargeKey: opt(r[11] as string | null),
+    toAccountId: opt(r[12] as string | null),
+    fromTxId: opt(r[13] as string | null),
   };
 }
+
+/** Columnas de un movimiento al editarlo: los opcionales ausentes quedan en null. */
+const txPatch = (tx: Omit<Transaction, 'id'>) => ({
+  date: tx.date,
+  type: tx.type,
+  amountCents: tx.amountCents,
+  description: tx.description ?? null,
+  categoryId: tx.categoryId ?? null,
+  accountId: tx.accountId ?? null,
+  cardId: tx.cardId ?? null,
+  incomeId: tx.incomeId ?? null,
+  goalId: tx.goalId ?? null,
+  isRefund: tx.isRefund ?? false,
+  autoChargeKey: tx.autoChargeKey ?? null,
+  toAccountId: tx.toAccountId ?? null,
+  fromTxId: tx.fromTxId ?? null,
+  updatedAt: now(),
+});
 
 export interface OnboardingStatus {
   done: boolean;
@@ -148,21 +168,24 @@ export function createFinanceRepository(db: DB) {
     async updateTransaction(id: string, tx: Omit<Transaction, 'id'>): Promise<void> {
       await db
         .update(s.transactions)
-        .set({
-          date: tx.date,
-          type: tx.type,
-          amountCents: tx.amountCents,
-          description: tx.description ?? null,
-          categoryId: tx.categoryId ?? null,
-          accountId: tx.accountId ?? null,
-          cardId: tx.cardId ?? null,
-          incomeId: tx.incomeId ?? null,
-          goalId: tx.goalId ?? null,
-          isRefund: tx.isRefund ?? false,
-          autoChargeKey: tx.autoChargeKey ?? null,
-          updatedAt: now(),
-        })
+        .set(txPatch(tx))
         .where(eq(s.transactions.id, id));
+    },
+
+    /**
+     * Guarda el traspaso que acompaña a un ingreso (o lo quita si `transfer` es null). Un ingreso tiene a lo
+     * más un traspaso ligado: si ya existía, se actualiza con el monto, la fecha y las cuentas nuevas.
+     */
+    async setForwardForTransaction(incomeTxId: string, transfer: Omit<Transaction, 'id' | 'fromTxId'> | null): Promise<void> {
+      const live = and(eq(s.transactions.fromTxId, incomeTxId), isNull(s.transactions.deletedAt));
+      const current = await db.select({ id: s.transactions.id }).from(s.transactions).where(live).get();
+      if (!transfer) {
+        if (current) await db.update(s.transactions).set(softDelete()).where(eq(s.transactions.id, current.id));
+        return;
+      }
+      const row = { ...transfer, fromTxId: incomeTxId };
+      if (current) await db.update(s.transactions).set(txPatch(row)).where(eq(s.transactions.id, current.id));
+      else await db.insert(s.transactions).values({ ...row, id: randomUUID(), isRefund: false });
     },
 
     /** Borrado suave: el movimiento deja de contar pero se conserva (RNF-08). Si era a MSI, el plan también se borra. */
@@ -178,6 +201,11 @@ export function createFinanceRepository(db: DB) {
           .set(deleted)
           .where(and(eq(s.msiPlans.transactionId, id), isNull(s.msiPlans.deletedAt)))
           .run();
+        // El traspaso que se creó con un ingreso se va con él.
+        t.update(s.transactions)
+          .set(deleted)
+          .where(and(eq(s.transactions.fromTxId, id), isNull(s.transactions.deletedAt)))
+          .run();
       });
     },
 
@@ -190,6 +218,10 @@ export function createFinanceRepository(db: DB) {
         t.update(s.msiPlans)
           .set({ deletedAt: null, updatedAt: now() })
           .where(and(eq(s.msiPlans.transactionId, id), eq(s.msiPlans.deletedAt, row.deletedAt)))
+          .run();
+        t.update(s.transactions)
+          .set({ deletedAt: null, updatedAt: now() })
+          .where(and(eq(s.transactions.fromTxId, id), eq(s.transactions.deletedAt, row.deletedAt)))
           .run();
       });
     },
@@ -317,6 +349,11 @@ export function createFinanceRepository(db: DB) {
     /** Cambia la cuenta donde se deposita un ingreso (null = ninguna). */
     async setIncomeAccount(id: string, accountId: string | null): Promise<void> {
       await db.update(s.incomes).set({ accountId, updatedAt: now() }).where(eq(s.incomes.id, id));
+    },
+
+    /** Cuenta a la que pasas el ingreso en cuanto llega (null = se queda donde cae). */
+    async setIncomeForward(id: string, forwardToAccountId: string | null): Promise<void> {
+      await db.update(s.incomes).set({ forwardToAccountId, updatedAt: now() }).where(eq(s.incomes.id, id));
     },
 
     /**

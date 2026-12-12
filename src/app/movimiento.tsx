@@ -10,8 +10,12 @@ import {
   chargeMatchText,
   findChargeMatch,
   formatMXN,
+  forwardTransferFor,
   incomeAccount,
+  incomeForwardAccount,
+  isValidTransfer,
   keepChargeLink,
+  linkedForward,
   msiFirstDue,
   msiInstallments,
   todayISO,
@@ -24,12 +28,13 @@ import { announce } from '@/services/a11y';
 import { confirm } from '@/services/confirm';
 import { useFinance } from '@/state/finance-store';
 
-type Kind = Extract<TxType, 'expense' | 'income' | 'card_payment'>;
+type Kind = Extract<TxType, 'expense' | 'income' | 'card_payment' | 'transfer'>;
 
 const KINDS: Option<Kind>[] = [
   { value: 'expense', label: 'Gasto' },
   { value: 'income', label: 'Ingreso' },
   { value: 'card_payment', label: 'Pago de tarjeta' },
+  { value: 'transfer', label: 'Entre cuentas' },
 ];
 
 /** Forma de pago: `acc:<id>` o `card:<id>`. */
@@ -47,6 +52,10 @@ interface Form {
   note: string;
   /** FM-14: meses sin intereses (null = de contado). */
   msiMonths: number | null;
+  /** Entre cuentas: cuenta a la que llega el dinero. */
+  toAccountId?: string;
+  /** Ingreso: cuenta a la que lo pasas en cuanto llega (sin valor = se queda donde cae). */
+  forwardTo?: string;
 }
 
 const MSI_MONTHS = ['3', '6', '9', '12', '18', '24'].map((v) => ({ value: v, label: `${v} meses` }));
@@ -66,19 +75,35 @@ function defaultIncome(state: FinanceState): string {
   return state.incomes.find((i) => i.active && i.frequency !== 'once')?.id ?? 'variable';
 }
 
+/** Cuenta a la que se propone pasar el ingreso: la que ligaste a ese ingreso fijo. */
+function forwardOf(state: FinanceState, incomeId: string): string | undefined {
+  const income = state.incomes.find((i) => i.id === incomeId);
+  return income ? incomeForwardAccount(income, state.accounts)?.id : undefined;
+}
+
+/** Entre cuentas: se propone una cuenta distinta de la de origen. */
+function otherAccount(state: FinanceState, payWith: PayWith | undefined): string | undefined {
+  return state.accounts.find((a) => `acc:${a.id}` !== payWith)?.id;
+}
+
 function initialForm(state: FinanceState, tx?: Transaction): Form {
-  if (!tx)
+  if (!tx) {
+    const incomeId = defaultIncome(state);
+    const payWith = initialPayWith(state);
     return {
       kind: 'expense',
       amount: '',
-      payWith: initialPayWith(state),
-      incomeId: defaultIncome(state),
+      payWith,
+      incomeId,
       cardId: state.cards[0]?.id,
       isRefund: false,
       date: todayISO(),
       note: '',
       msiMonths: null,
+      toAccountId: otherAccount(state, payWith),
+      forwardTo: forwardOf(state, incomeId),
     };
+  }
   return {
     kind: tx.type as Kind,
     amount: moneyText(tx.amountCents),
@@ -90,6 +115,8 @@ function initialForm(state: FinanceState, tx?: Transaction): Form {
     date: tx.date,
     note: tx.description ?? '',
     msiMonths: state.msiPlans.find((p) => p.transactionId === tx.id)?.months ?? null,
+    toAccountId: tx.type === 'transfer' ? tx.toAccountId : otherAccount(state, initialPayWith(state, tx)),
+    forwardTo: linkedForward(state, tx.id)?.toAccountId,
   };
 }
 
@@ -127,6 +154,7 @@ function buildTx(f: Form, cents: number): Omit<Transaction, 'id'> {
   const base = { date: f.date, amountCents: cents, description: f.note.trim() || undefined, accountId: via === 'acc' ? id : undefined };
   if (f.kind === 'expense') return { ...base, type: f.kind, categoryId: f.categoryId, cardId: via === 'card' ? id : undefined, isRefund: f.isRefund };
   if (f.kind === 'income') return { ...base, type: f.kind, incomeId: f.incomeId === 'variable' ? undefined : f.incomeId };
+  if (f.kind === 'transfer') return { ...base, type: f.kind, toAccountId: f.toAccountId };
   return { ...base, type: f.kind, cardId: f.cardId };
 }
 
@@ -135,6 +163,12 @@ function isValid(f: Form): boolean {
   if (f.kind === 'expense') return !!f.categoryId;
   if (f.kind === 'card_payment') return !!f.cardId;
   return true;
+}
+
+/** Entre cuentas necesita dos cuentas distintas. */
+function isValidFor(f: Form, state: FinanceState): boolean {
+  if (!isValid(f)) return false;
+  return f.kind !== 'transfer' || isValidTransfer(state.accounts, f.payWith?.replace('acc:', ''), f.toAccountId);
 }
 
 type SetForm = (patch: Partial<Form>) => void;
@@ -198,7 +232,7 @@ function IncomeFields({ f, set, state }: { f: Form; set: SetForm; state: Finance
         <Chips
           options={[{ value: 'variable', label: 'Extra' }, ...state.incomes.map((i) => ({ value: i.id, label: i.name }))]}
           value={f.incomeId}
-          onChange={(incomeId) => set({ incomeId, payWith: linkedPayWith(state, { ...f, incomeId }) })}
+          onChange={(incomeId) => set({ incomeId, payWith: linkedPayWith(state, { ...f, incomeId }), forwardTo: forwardOf(state, incomeId) })}
         />
       </Field>
       <Field
@@ -209,7 +243,28 @@ function IncomeFields({ f, set, state }: { f: Form; set: SetForm; state: Finance
         )}>
         <Chips options={accountOptions(state)} value={f.payWith} onChange={(payWith) => set({ payWith })} />
       </Field>
+      <ForwardSwitch f={f} set={set} state={state} />
     </>
+  );
+}
+
+/**
+ * Si pasas este ingreso a otra cuenta en cuanto llega (p. ej. de la cuenta de nómina a la que usas),
+ * se anota también ese paso. No cuenta como gasto ni como otro ingreso: solo cambia dónde está tu dinero.
+ */
+function ForwardSwitch({ f, set, state }: { f: Form; set: SetForm; state: FinanceState }) {
+  const target = f.forwardTo ?? forwardOf(state, f.incomeId);
+  const to = state.accounts.find((a) => a.id === target);
+  if (!to || `acc:${to.id}` === f.payWith) return null;
+  const on = f.forwardTo === to.id;
+  return (
+    <View className="gap-1 rounded-xl bg-card px-4 py-3 dark:bg-card-dark">
+      <View className="flex-row items-center justify-between">
+        <Text className="flex-1 pr-2 text-base text-ink dark:text-ink-dark">Ya lo pasé a {to.name}</Text>
+        <Switch value={on} onValueChange={(v) => set({ forwardTo: v ? to.id : undefined })} accessibilityLabel={`Ya lo pasé a ${to.name}`} />
+      </View>
+      {on ? <Text className="text-sm text-ink2 dark:text-ink2-dark">También anoto que lo moviste a {to.name}. Cuenta una sola vez como ingreso.</Text> : null}
+    </View>
   );
 }
 
@@ -245,7 +300,27 @@ function payFromHint(state: FinanceState, cardId: string | undefined): string | 
   return acc ? `${card.name} se paga desde ${acc.name}.` : undefined;
 }
 
-const FIELDS = { expense: ExpenseFields, income: IncomeFields, card_payment: CardPaymentFields };
+function TransferFields({ f, set, state }: { f: Form; set: SetForm; state: FinanceState }) {
+  const from = f.payWith?.replace('acc:', '');
+  const targets = state.accounts.filter((a) => a.id !== from).map((a) => ({ value: a.id, label: a.name }));
+  if (state.accounts.length < 2) return <Text className="text-sm text-ink2 dark:text-ink2-dark">Necesitas al menos dos cuentas. Agrégalas en Ajustes.</Text>;
+  return (
+    <>
+      <Field label="De la cuenta">
+        <Chips
+          options={accountOptions(state)}
+          value={f.payWith}
+          onChange={(payWith) => set({ payWith, toAccountId: f.toAccountId === payWith.replace('acc:', '') ? otherAccount(state, payWith) : f.toAccountId })}
+        />
+      </Field>
+      <Field label="A la cuenta" hint="Solo mueves tu dinero de una cuenta a otra: no cuenta como gasto ni como ingreso.">
+        <Chips options={targets} value={f.toAccountId} onChange={(toAccountId) => set({ toAccountId })} />
+      </Field>
+    </>
+  );
+}
+
+const FIELDS = { expense: ExpenseFields, income: IncomeFields, card_payment: CardPaymentFields, transfer: TransferFields };
 
 /**
  * C: si el gasto con tarjeta parece un cargo que ya se cobra solo (gym, mensualidad), pregunta si es ese.
@@ -277,7 +352,7 @@ export default function MovementScreen() {
   const editing = state.transactions.find((t) => t.id === params.id);
   const [f, setF] = useState<Form>(() => withPrefill(state, initialForm(state, editing), params));
   const set: SetForm = (patch) => setF((prev) => ({ ...prev, ...patch }));
-  const valid = isValid(f);
+  const valid = isValidFor(f, state);
 
   const save = async () => {
     const cents = moneyValue(f.amount);
@@ -285,11 +360,14 @@ export default function MovementScreen() {
     const plan = msiPlanFor(f, cents, state);
     const tx = await withChargeLink(state, buildTx(f, cents), editing, !!plan);
     const hadPlan = !!editing && state.msiPlans.some((p) => p.transactionId === editing.id);
+    const forward = forwardTransferFor(tx, f.kind === 'income' ? f.forwardTo : undefined);
+    const hadForward = !!editing && !!linkedForward(state, editing.id);
     await mutate(async (r) => {
       let txId = editing?.id;
       if (txId) await r.updateTransaction(txId, tx);
       else txId = await r.addTransaction(tx);
       if (plan || hadPlan) await r.setMsiForTransaction(txId, plan);
+      if (forward || hadForward) await r.setForwardForTransaction(txId, forward);
     });
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     announce(editing ? 'Cambios guardados' : `${KINDS.find((k) => k.value === f.kind)?.label ?? 'Movimiento'} guardado`);

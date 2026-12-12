@@ -106,6 +106,13 @@
       "when": 1796939859146,
       "tag": "0014_card_balance_as_of",
       "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "6",
+      "when": 1797100032464,
+      "tag": "0015_transfers",
+      "breakpoints": true
     }
   ]
 }

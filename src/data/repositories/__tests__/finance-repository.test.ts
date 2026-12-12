@@ -132,6 +132,49 @@ describe('movimientos y MSI', () => {
   });
 });
 
+describe('traspasos entre cuentas', () => {
+  const nomina = { name: 'BanBajío', type: 'debit' as const, initialBalanceCents: 0 };
+  const nu = { name: 'Nu', type: 'debit' as const, initialBalanceCents: 0 };
+
+  it('un ingreso que pasas a otra cuenta guarda el traspaso ligado; editarlo no lo duplica', async () => {
+    const a = await repo.addAccount(nomina);
+    const b = await repo.addAccount(nu);
+    const income = { date: '2026-12-15', type: 'income' as const, amountCents: 1500000, accountId: a };
+    const tx = await repo.addTransaction(income);
+    await repo.setForwardForTransaction(tx, { date: '2026-12-15', type: 'transfer', amountCents: 1500000, accountId: a, toAccountId: b });
+    await repo.setForwardForTransaction(tx, { date: '2026-12-15', type: 'transfer', amountCents: 1600000, accountId: a, toAccountId: b });
+    const st = await repo.loadState();
+    const transfers = st.transactions.filter((t) => t.type === 'transfer');
+    expect(transfers).toEqual([expect.objectContaining({ amountCents: 1600000, accountId: a, toAccountId: b, fromTxId: tx })]);
+
+    await repo.setForwardForTransaction(tx, null);
+    expect((await repo.loadState()).transactions.filter((t) => t.type === 'transfer')).toEqual([]);
+    // Quitarlo cuando ya no hay nada no falla.
+    await repo.setForwardForTransaction(tx, null);
+  });
+
+  it('borrar el ingreso borra su traspaso y deshacer revive los dos', async () => {
+    const a = await repo.addAccount(nomina);
+    const b = await repo.addAccount(nu);
+    const tx = await repo.addTransaction({ date: '2026-12-15', type: 'income', amountCents: 1500000, accountId: a });
+    await repo.setForwardForTransaction(tx, { date: '2026-12-15', type: 'transfer', amountCents: 1500000, accountId: a, toAccountId: b });
+    await repo.deleteTransaction(tx);
+    expect((await repo.loadState()).transactions).toEqual([]);
+    await repo.restoreTransaction(tx);
+    expect((await repo.loadState()).transactions.map((t) => t.type).sort()).toEqual(['income', 'transfer']);
+  });
+
+  it('guarda la cuenta a la que pasas un ingreso fijo', async () => {
+    const a = await repo.addAccount(nomina);
+    const b = await repo.addAccount(nu);
+    const id = await repo.addIncome({ name: 'Sueldo', amountCents: 1500000, frequency: 'semimonthly', startDate: '2026-12-15', payDays: [15, 31], active: true, accountId: a });
+    await repo.setIncomeForward(id, b);
+    expect((await repo.loadState()).incomes[0]).toMatchObject({ accountId: a, forwardToAccountId: b });
+    await repo.setIncomeForward(id, null);
+    expect((await repo.loadState()).incomes[0].forwardToAccountId).toBeUndefined();
+  });
+});
+
 describe('transacciones: o se guarda todo o nada', () => {
   it('cierre de periodo guarda el cierre y la aportación juntos', async () => {
     const close = { periodStart: '2026-11-01', periodEnd: '2026-11-30', leftoverCents: 5000, destination: 'savings' as const };

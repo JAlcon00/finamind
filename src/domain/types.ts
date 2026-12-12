@@ -50,6 +50,11 @@ export interface Income {
   active: boolean;
   /** Cuenta (efectivo, débito o banco) donde se deposita cada pago. */
   accountId?: string;
+  /**
+   * Cuenta a la que pasas el dinero en cuanto te llega (p. ej. te pagan en la cuenta de nómina y lo
+   * mandas todo a otra donde administras). Al anotar el pago se propone anotar también ese traspaso.
+   */
+  forwardToAccountId?: string;
 }
 
 export type CategoryKind = 'fixed' | 'variable';
@@ -187,7 +192,8 @@ export interface MsiPlan {
   categoryId: string;
 }
 
-export type TxType = 'expense' | 'income' | 'saving' | 'goal_withdrawal' | 'card_payment';
+/** transfer: pasar dinero entre tus cuentas (sale de `accountId`, entra a `toAccountId`). No es gasto ni ingreso. */
+export type TxType = 'expense' | 'income' | 'saving' | 'goal_withdrawal' | 'card_payment' | 'transfer';
 
 export interface Transaction {
   id: string;
@@ -210,6 +216,10 @@ export interface Transaction {
    * sumarse solo: así el gym que se cobra a la tarjeta y que también anotaste cuenta una sola vez.
    */
   autoChargeKey?: string;
+  /** transfer: cuenta a la que llega el dinero (`accountId` es de donde sale). */
+  toAccountId?: string;
+  /** transfer: ingreso que se pasó a otra cuenta al llegar. Se borra y se edita junto con él. */
+  fromTxId?: string;
 }
 
 export interface Goal {

@@ -53,6 +53,7 @@ export const ICONS = {
   'arrow.down.circle.fill': 'arrow_circle_down',
   'arrow.up.circle.fill': 'arrow_circle_up',
   'arrow.uturn.backward.circle.fill': 'undo',
+  'arrow.left.arrow.right.circle.fill': 'swap_horizontal_circle',
   'leaf.fill': 'eco',
   'banknote.fill': 'payments',
   'creditcard.fill': 'credit_card',

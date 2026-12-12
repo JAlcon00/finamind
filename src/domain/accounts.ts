@@ -5,6 +5,8 @@ import type { Account, Transaction } from './types';
  * de la cuenta (queda apartado en la meta) y retirar lo regresa, para no contarlo dos veces.
  */
 function effectOn(t: Transaction): number {
+  // Un traspaso entre tus cuentas solo sale de una: la otra lo recibe en `incomingOn`.
+  if (t.type === 'transfer') return -t.amountCents;
   if (t.type === 'income' || t.type === 'goal_withdrawal') return t.amountCents;
   if (t.type === 'card_payment' || t.type === 'saving') return -t.amountCents;
   // Un cargo con tarjeta no mueve la cuenta: se paga después.
@@ -12,9 +14,18 @@ function effectOn(t: Transaction): number {
   return 0;
 }
 
-/** RN-13: saldo inicial + ingresos − gastos − pagos de tarjeta + devoluciones − aportaciones a metas + retiros. */
+/** Lo que entra a la cuenta por traspasos desde tus otras cuentas. */
+function incomingOn(account: Account, txs: Transaction[]): number {
+  return txs.reduce((acc, t) => (t.type === 'transfer' && t.toAccountId === account.id ? acc + t.amountCents : acc), 0);
+}
+
+/**
+ * RN-13: saldo inicial + ingresos − gastos − pagos de tarjeta + devoluciones − aportaciones a metas + retiros.
+ * Un traspaso baja la cuenta de donde sale y sube la que lo recibe: el total de tus cuentas no cambia.
+ */
 export function accountBalance(account: Account, txs: Transaction[]): number {
-  return txs.filter((t) => t.accountId === account.id).reduce((acc, t) => acc + effectOn(t), account.initialBalanceCents);
+  const own = txs.filter((t) => t.accountId === account.id).reduce((acc, t) => acc + effectOn(t), account.initialBalanceCents);
+  return own + incomingOn(account, txs);
 }
 
 export function accountBalances(accounts: Account[], txs: Transaction[]) {
