@@ -71,6 +71,8 @@ export const incomes = sqliteTable('incomes', {
   active: integer('active', { mode: 'boolean' }).notNull().default(true),
   /** Cuenta donde se deposita cada pago. */
   accountId: text('account_id').references(() => accounts.id),
+  /** Cuenta a la que pasas cada pago en cuanto llega (traspaso entre tus cuentas). */
+  forwardToAccountId: text('forward_to_account_id').references(() => accounts.id),
   ...timestamps,
 });
 
@@ -159,7 +161,7 @@ export const transactions = sqliteTable(
   {
     id: text('id').primaryKey(),
     date: text('date').notNull(),
-    type: text('type', { enum: ['expense', 'income', 'saving', 'goal_withdrawal', 'card_payment'] }).notNull(),
+    type: text('type', { enum: ['expense', 'income', 'saving', 'goal_withdrawal', 'card_payment', 'transfer'] }).notNull(),
     amountCents: integer('amount_cents').notNull(),
     description: text('description'),
     categoryId: text('category_id').references(() => categories.id),
@@ -170,6 +172,10 @@ export const transactions = sqliteTable(
     isRefund: integer('is_refund', { mode: 'boolean' }).notNull().default(false),
     /** Cargo automático que este gasto registra a mano (`<origen>@<fecha>`): ese cargo ya no cuenta solo. */
     autoChargeKey: text('auto_charge_key'),
+    /** Traspaso: cuenta a la que llega el dinero (`account_id` es de donde sale). */
+    toAccountId: text('to_account_id').references(() => accounts.id),
+    /** Traspaso creado al anotar un ingreso: se borra y edita junto con ese ingreso. */
+    fromTxId: text('from_tx_id'),
     ...timestamps,
   },
   (t) => [index('transactions_date_idx').on(t.date), index('transactions_card_idx').on(t.cardId)],

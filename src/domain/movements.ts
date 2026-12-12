@@ -25,7 +25,7 @@ function matches(t: Transaction, f: MovementFilter, categories: Category[]): boo
     case 'category':
       return t.categoryId === f.id;
     case 'account':
-      return t.accountId === f.id;
+      return t.accountId === f.id || t.toAccountId === f.id;
     case 'card':
       return t.cardId === f.id;
     case 'bucket':

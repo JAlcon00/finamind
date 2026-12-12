@@ -64,12 +64,14 @@ function toFilter(kind: FilterKind, value: string | undefined): MovementFilter {
 
 const nameOf = (list: { id: string; name: string }[], id?: string) => list.find((x) => x.id === id)?.name;
 
-const DESCRIBERS: Record<Transaction['type'], (t: Transaction, s: FinanceState) => { title: string; sign: 1 | -1 }> = {
+const DESCRIBERS: Record<Transaction['type'], (t: Transaction, s: FinanceState) => { title: string; sign: 1 | 0 | -1 }> = {
   income: (t, s) => ({ title: nameOf(s.incomes, t.incomeId) ?? 'Ingreso', sign: 1 }),
   card_payment: (t, s) => ({ title: `Pago ${nameOf(s.cards, t.cardId) ?? 'tarjeta'}`, sign: -1 }),
   saving: (t, s) => ({ title: `Ahorro ${nameOf(s.goals, t.goalId) ?? ''}`, sign: -1 }),
   goal_withdrawal: (t, s) => ({ title: `Retiro ${nameOf(s.goals, t.goalId) ?? ''}`, sign: 1 }),
   expense: (t, s) => ({ title: nameOf(s.categories, t.categoryId) ?? 'Gasto', sign: t.isRefund ? 1 : -1 }),
+  // Pasar dinero entre tus cuentas: no es gasto ni ingreso, se muestra sin signo.
+  transfer: (t, s) => ({ title: `A ${nameOf(s.accounts, t.toAccountId) ?? 'otra cuenta'}`, sign: 0 }),
 };
 
 function describe(t: Transaction, s: FinanceState) {
@@ -80,6 +82,8 @@ function describe(t: Transaction, s: FinanceState) {
 /** Aportaciones y retiros se ven en su meta; lo demás se edita en la hoja de movimiento. */
 function openMovement(t: Transaction) {
   if (t.goalId && (t.type === 'saving' || t.type === 'goal_withdrawal')) router.push({ pathname: '/meta/[id]', params: { id: t.goalId } });
+  // El traspaso que se anotó con un ingreso se edita desde ese ingreso.
+  else if (t.fromTxId) router.push({ pathname: '/movimiento', params: { id: t.fromTxId } });
   else router.push({ pathname: '/movimiento', params: { id: t.id } });
 }
 
@@ -88,6 +92,7 @@ const KIND_ICON: Record<Exclude<Transaction['type'], 'expense'>, { icon: IconNam
   saving: { icon: 'leaf.fill', tone: 'positive' },
   goal_withdrawal: { icon: 'arrow.uturn.backward.circle.fill', tone: 'brand' },
   card_payment: { icon: 'creditcard.fill', tone: 'expense' },
+  transfer: { icon: 'arrow.left.arrow.right.circle.fill', tone: 'brand' },
 };
 
 function iconOf(t: Transaction, s: FinanceState, colors: Palette): { icon: IconName; color: string } {
@@ -114,8 +119,9 @@ function MovementRow({ t, state, onDelete, last }: { t: Transaction; state: Fina
   const d = describe(t, state);
   const card = t.type === 'expense' && t.cardId ? state.cards.find((c) => c.id === t.cardId)?.name : undefined;
   const ic = iconOf(t, state, colors);
-  const meta = [card && `Tarjeta ${card}`, t.isRefund && 'Devolución'].filter(Boolean).join(' · ');
-  const amount = `${d.sign > 0 ? '+' : '−'}${formatMXN(t.amountCents)}`;
+  const from = t.type === 'transfer' ? `De ${nameOf(state.accounts, t.accountId) ?? 'otra cuenta'} · No es gasto` : undefined;
+  const meta = [card && `Tarjeta ${card}`, t.isRefund && 'Devolución', from].filter(Boolean).join(' · ');
+  const amount = `${d.sign > 0 ? '+' : d.sign < 0 ? '−' : ''}${formatMXN(t.amountCents)}`;
   return (
     <Animated.View exiting={exitFade} layout={layoutSpring}>
       <Swipeable

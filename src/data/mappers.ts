@@ -46,6 +46,7 @@ export const toIncome = (r: Row<typeof s.incomes>): Income => ({
   payDays: opt(r.payDays),
   active: r.active,
   accountId: opt(r.accountId),
+  forwardToAccountId: opt(r.forwardToAccountId),
 });
 
 export const toCard = (r: Row<typeof s.cards>): CreditCard => ({
@@ -118,6 +119,8 @@ export const toTransaction = (r: Row<typeof s.transactions>): Transaction => ({
   goalId: opt(r.goalId),
   isRefund: r.isRefund,
   autoChargeKey: opt(r.autoChargeKey),
+  toAccountId: opt(r.toAccountId),
+  fromTxId: opt(r.fromTxId),
 });
 
 export const toBucket = (r: Row<typeof s.buckets>): BucketConfig => ({

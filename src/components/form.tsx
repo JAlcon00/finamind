@@ -156,7 +156,7 @@ export function Segmented<T extends string>({ options, value, onChange }: { opti
             accessibilityRole="radio"
             accessibilityState={{ selected }}
             className="min-h-11 flex-1 items-center justify-center px-1 py-2">
-            <Text numberOfLines={1} className={`text-sm ${selected ? 'font-semibold text-ink dark:text-ink-dark' : 'text-ink2 dark:text-ink2-dark'}`}>
+            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} className={`text-sm ${selected ? 'font-semibold text-ink dark:text-ink-dark' : 'text-ink2 dark:text-ink2-dark'}`}>
               {o.label}
             </Text>
           </Pressable>

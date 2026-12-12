@@ -15,11 +15,13 @@ describe('mapeo de filas a dominio', () => {
       goalId: null,
       isRefund: false,
       autoChargeKey: null,
+      toAccountId: null,
+      fromTxId: null,
       createdAt: '',
       updatedAt: '',
       deletedAt: null,
     });
-    expect(t).toEqual({ id: 'x', date: '2026-12-07', type: 'expense', amountCents: 80000, categoryId: 'comida', isRefund: false, description: undefined, accountId: undefined, cardId: undefined, incomeId: undefined, goalId: undefined, autoChargeKey: undefined });
+    expect(t).toEqual({ id: 'x', date: '2026-12-07', type: 'expense', amountCents: 80000, categoryId: 'comida', isRefund: false, description: undefined, accountId: undefined, cardId: undefined, incomeId: undefined, goalId: undefined, autoChargeKey: undefined, toAccountId: undefined, fromTxId: undefined });
   });
   it('ajustes y cubetas', () => {
     expect(toPeriodSettings({ id: 1, budgetPeriod: 'weekly', weekStartsOn: 8, fixedCoversCommitments: true, onboardingDone: false, onboardingStep: 0 })).toEqual({ period: 'weekly', weekStartsOn: 1 });
