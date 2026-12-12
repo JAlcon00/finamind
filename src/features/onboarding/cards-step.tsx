@@ -1,8 +1,8 @@
 import { useState } from 'react';
 
 import { CardForm } from '@/components/card-form';
-import { Field, FormScreen, MoneyField, PrimaryButton, TextField, moneyValue } from '@/components/form';
-import { cardStatus, cardStatusIn, fixedSource, formatMXN, msiAsFixedExpense, todayISO } from '@/domain';
+import { DateField, Field, FormScreen, MoneyField, PrimaryButton, TextField, moneyValue } from '@/components/form';
+import { cardStatus, cardStatusIn, fixedSource, formatDate, formatMXN, msiAsFixedExpense, todayISO } from '@/domain';
 import { confirmNotDuplicate } from '@/features/debts/confirm-not-duplicate';
 import { useFinance } from '@/state/finance-store';
 
@@ -16,16 +16,23 @@ function MsiForm({ cardId }: { cardId: string }) {
   const [months, setMonths] = useState(6);
   const cents = moneyValue(monthly);
   const card = state.cards.find((c) => c.id === cardId);
+  // La siguiente mensualidad entra en el próximo estado de cuenta; se paga en la fecha límite que sigue.
+  // Si ya la adelantaste, eliges la fecha del siguiente pago que de verdad falta.
+  const suggested = (() => {
+    if (!card) return todayISO();
+    const s = cardStatusIn(card, state, todayISO());
+    return s.paymentDue >= todayISO() ? s.paymentDue : cardStatus(card, [], s.nextCutoff).paymentDue;
+  })();
+  const [firstDue, setFirstDue] = useState<string | null>(null);
+  const due = firstDue ?? suggested;
 
   const add = async () => {
     if (!cents || !card) return;
     if (!(await confirmNotDuplicate(state, { name: name.trim(), amountCents: cents, cardId: card.id }))) return;
-    // La siguiente mensualidad entra en el próximo estado de cuenta; se paga en la fecha límite que sigue.
-    const s = cardStatusIn(card, state, todayISO());
-    const firstDue = s.paymentDue >= todayISO() ? s.paymentDue : cardStatus(card, [], s.nextCutoff).paymentDue;
-    await mutate((r) => r.addFixedExpense(msiAsFixedExpense(name.trim() || `Compra a meses ${card.name}`, cents, months, firstDue, 'otros', card.id)));
+    await mutate((r) => r.addFixedExpense(msiAsFixedExpense(name.trim() || `Compra a meses ${card.name}`, cents, months, due, 'otros', card.id)));
     setName('');
     setMonthly('');
+    setFirstDue(null);
   };
 
   return (
@@ -36,6 +43,9 @@ function MsiForm({ cardId }: { cardId: string }) {
       <MoneyField value={monthly} onChange={setMonthly} accessibilityLabel="Mensualidad" />
       <Field label="¿Cuántos pagos te faltan?">
         <Stepper value={months} onChange={setMonths} min={1} max={48} label="Pagos que te faltan" />
+      </Field>
+      <Field label="¿Cuándo pagas la siguiente?" hint="Si ya adelantaste mensualidades, pon la fecha de la siguiente que te falta y cuenta solo las que faltan.">
+        <DateField value={due} onChange={setFirstDue} />
       </Field>
       <PrimaryButton label="Agregar compra a meses" tone="plain" onPress={add} disabled={!cents} />
     </SubForm>
@@ -58,7 +68,7 @@ export function CardsStep({ next }: StepProps) {
             title: c.name,
             detail: `Cierra el ${c.cutoffDay} · pagas a más tardar el ${c.paymentDay} · debes ${formatMXN(c.statementBalanceCents)}`,
           })),
-          ...msi.map((m) => ({ id: m.id, title: m.name, detail: `A meses: ${formatMXN(m.amountCents)} al mes hasta ${m.endDate}` })),
+          ...msi.map((m) => ({ id: m.id, title: m.name, detail: `A meses: ${formatMXN(m.amountCents)} al mes hasta el ${formatDate(m.endDate as string)}` })),
         ]}
         onRemove={(id) => mutate((r) => (cards.some((c) => c.id === id) ? r.deleteCard(id) : r.deleteFixedExpense(id)))}
       />

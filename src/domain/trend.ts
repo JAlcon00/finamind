@@ -21,7 +21,7 @@ export function monthlyTrend(
   const current = ymOf(today);
   return Array.from({ length: months }, (_, i) => {
     const ym = addMonths(current, i - months + 1);
-    const totals = periodTotals(txs, { start: dateOf(ym.year, ym.month, 1), end: dateOf(ym.year, ym.month, daysInMonth(ym.year, ym.month)) }, auto);
+    const totals = periodTotals(txs, { start: dateOf(ym.year, ym.month, 1), end: dateOf(ym.year, ym.month, daysInMonth(ym.year, ym.month)) }, auto, today);
     return { label: MONTHS[ym.month - 1], ...totals };
   });
 }
