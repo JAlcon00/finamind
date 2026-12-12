@@ -1,6 +1,6 @@
 /**
  * Sueldo repartido por pago y periodo que empieza el día de tu corte: si ganas $14,000 al mes y te
- * pagan cada semana, cada pago es $3,230.77 (proporcional al año), y tu mes puede ir del 5 al 4.
+ * pagan cada semana, cada pago es $3,219.78 (proporcional al año, con bisiestos), y tu mes puede ir del 5 al 4.
  */
 import { monthlyFromPerPay, payDatesInRange, perPayFromMonthly, periodIncome, withIncomeSchedule } from '../income';
 import { periodIndex, periodOf, periodsUntil, shiftPeriod, startDayOf } from '../period';
@@ -11,26 +11,35 @@ const month = (startDay?: number): PeriodSettings => ({ period: 'monthly', weekS
 const half = (startDay?: number): PeriodSettings => ({ period: 'semimonthly', weekStartsOn: 5, startDay });
 
 describe('lo que ganas al mes, repartido en cada pago', () => {
-  it('$14,000 al mes: semanal $3,230.77, catorcenal $6,461.54, quincenal $7,000, mensual igual', () => {
-    expect(perPayFromMonthly(1400000, 'weekly')).toBe(323077);
-    expect(perPayFromMonthly(1400000, 'biweekly')).toBe(646154);
+  it('$14,000 al mes: semanal $3,219.78, catorcenal $6,439.56, quincenal $7,000, mensual igual', () => {
+    // 365.2425 días al año ÷ 7 = 52.18 pagos: hay años con 53 viernes de pago.
+    expect(perPayFromMonthly(1400000, 'weekly')).toBe(321978);
+    expect(perPayFromMonthly(1400000, 'biweekly')).toBe(643956);
     expect(perPayFromMonthly(1400000, 'semimonthly')).toBe(700000);
     expect(perPayFromMonthly(1400000, 'monthly')).toBe(1400000);
     expect(perPayFromMonthly(1400000, 'annual')).toBe(16800000);
     expect(perPayFromMonthly(50000, 'once')).toBe(50000);
   });
+  it('a la larga suma 12 meses de sueldo por año, con bisiestos y años de 53 pagos', () => {
+    const viernes = inc({ amountCents: perPayFromMonthly(1400000, 'weekly'), frequency: 'weekly', startDate: '2026-01-02' });
+    // 400 años del calendario gregoriano repiten exacto sus días de la semana.
+    const pagos = payDatesInRange(viernes, { start: '2026-01-01', end: '2425-12-31' }).length;
+    expect(pagos).toBe(20871);
+    expect(Math.abs(pagos * viernes.amountCents - 400 * 12 * 1400000)).toBeLessThan(pagos);
+  });
   it('y al revés, para mostrar cuánto es al mes', () => {
-    expect(monthlyFromPerPay(323077, 'weekly')).toBe(1400000);
+    expect(monthlyFromPerPay(321978, 'weekly')).toBe(1400001);
+    expect(monthlyFromPerPay(700000, 'semimonthly')).toBe(1400000);
     expect(monthlyFromPerPay(50000, 'once')).toBe(50000);
   });
   it('corregir el sueldo cambia monto, frecuencia y fecha, y borra los cambios de antes', () => {
     const viejo = inc({ amountCents: 1400000, frequency: 'monthly', startDate: '2026-12-12', amountChanges: [{ from: '2027-01-12', amountCents: 1500000 }] });
-    const nuevo = withIncomeSchedule(viejo, { amountCents: 323077, frequency: 'weekly', startDate: '2026-12-18' });
-    expect(nuevo).toEqual({ amountCents: 323077, frequency: 'weekly', startDate: '2026-12-18', payDays: undefined, amountChanges: [] });
+    const nuevo = withIncomeSchedule(viejo, { amountCents: 321978, frequency: 'weekly', startDate: '2026-12-18' });
+    expect(nuevo).toEqual({ amountCents: 321978, frequency: 'weekly', startDate: '2026-12-18', payDays: undefined, amountChanges: [] });
     // Entró el 11 de diciembre y le pagan los viernes: en diciembre solo llegan 2 pagos, no $14,000 cerrados.
     const s = { ...viejo, ...nuevo };
     expect(payDatesInRange(s, periodOf('2026-12-15', MONTHLY))).toEqual(['2026-12-18', '2026-12-25']);
-    expect(periodIncome([s], [], periodOf('2026-12-15', MONTHLY), MONTHLY).projected).toBe(2 * 323077);
+    expect(periodIncome([s], [], periodOf('2026-12-15', MONTHLY), MONTHLY).projected).toBe(2 * 321978);
   });
   it('quincenal conserva o propone sus días de pago', () => {
     expect(withIncomeSchedule(inc(), { amountCents: 1, frequency: 'semimonthly', startDate: '2026-12-15' }).payDays).toEqual([15, 31]);

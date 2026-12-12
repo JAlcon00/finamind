@@ -14,20 +14,36 @@ export const PAYS_PER_YEAR: Record<IncomeFrequency, number> = {
   once: 0,
 };
 
+/** Días de un año en promedio contando los bisiestos (calendario gregoriano: 97 bisiestos cada 400 años). */
+export const DAYS_PER_YEAR = 365.2425;
+
+/** Cada cuántos días llega un pago semanal o catorcenal. */
+const DAYS_BETWEEN_PAYS: Partial<Record<IncomeFrequency, number>> = { weekly: 7, biweekly: 14 };
+
+/**
+ * Pagos al año en promedio. Semanal y catorcenal se cuentan por días: un año tiene 52 semanas y 1 día
+ * (2 si es bisiesto), así que algunos años traen 53 viernes de pago; en promedio son 52.18.
+ */
+function averagePaysPerYear(frequency: IncomeFrequency): number {
+  const every = DAYS_BETWEEN_PAYS[frequency];
+  return every ? DAYS_PER_YEAR / every : PAYS_PER_YEAR[frequency];
+}
+
 /**
  * Lo que te llega en cada pago si ganas `monthlyCents` al mes, proporcional al año (lo eligió Jesús,
- * dic 2026): $14,000 al mes pagados cada semana = $14,000 × 12 ÷ 52 = $3,230.77. Así al año suma
- * exacto 12 meses de sueldo. Anual = el sueldo de 12 meses; único = el monto tal cual.
+ * dic 2026), contando los bisiestos: $14,000 al mes pagados cada semana = $14,000 × 12 ÷ 52.18 = $3,219.78.
+ * Así, con los años de 53 pagos, a la larga suma exacto 12 meses de sueldo por año.
+ * Anual = el sueldo de 12 meses; único = el monto tal cual.
  */
 export function perPayFromMonthly(monthlyCents: Cents, frequency: IncomeFrequency): Cents {
   if (frequency === 'once') return monthlyCents;
-  return Math.round((monthlyCents * 12) / PAYS_PER_YEAR[frequency]);
+  return Math.round((monthlyCents * 12) / averagePaysPerYear(frequency));
 }
 
 /** Al revés: cuánto es al mes, en promedio, un pago que llega con esa frecuencia. */
 export function monthlyFromPerPay(perPayCents: Cents, frequency: IncomeFrequency): Cents {
   if (frequency === 'once') return perPayCents;
-  return Math.round((perPayCents * PAYS_PER_YEAR[frequency]) / 12);
+  return Math.round((perPayCents * averagePaysPerYear(frequency)) / 12);
 }
 
 /**
