@@ -27,12 +27,16 @@ function SplitBar({ plan, height = 10 }: { plan: PaycheckPlan; height?: number }
   );
 }
 
-function PaycheckLarge({ plan, warn }: { plan: PaycheckPlan; warn: string | null }) {
+interface Note {
+  text: string;
+  color: string;
+}
+
+function PaycheckLarge({ plan, note }: { plan: PaycheckPlan; note: Note | null }) {
   const box = useWidgetBox();
   const dark = useIsDark();
-  const colors = usePalette();
   const sharesHeight = plan.shares.length * 24;
-  const dueRows = Math.max(0, Math.floor((bodyHeight(box, 34 + 10 + sharesHeight + 26 + (warn ? 20 : 0)) - 40) / 22));
+  const dueRows = Math.max(0, Math.floor((bodyHeight(box, 34 + 10 + sharesHeight + 26 + (note ? 20 : 0)) - 40) / 22));
   return (
     <View className="flex-1 gap-2.5">
       <Money cents={plan.payday.amountCents} size={28} className="text-ink dark:text-ink-dark" />
@@ -63,31 +67,37 @@ function PaycheckLarge({ plan, warn }: { plan: PaycheckPlan; warn: string | null
           ))}
         </View>
       ) : null}
-      {warn ? (
-        <Text className="text-xs font-medium" style={{ color: plan.shortCents > 0 ? colors.danger : colors.warning }} numberOfLines={2}>
-          {warn}
+      {note ? (
+        <Text className="text-xs font-medium" style={{ color: note.color }} numberOfLines={2}>
+          {note.text}
         </Text>
       ) : null}
     </View>
   );
 }
 
-export function PaycheckWidget({ plan, size }: { plan: PaycheckPlan | null; size: WidgetSize }) {
+export function PaycheckWidget({ plan, size, goalAskCents = 0 }: { plan: PaycheckPlan | null; size: WidgetSize; goalAskCents?: number }) {
   const colors = usePalette();
   const dark = useIsDark();
   if (!plan) return <Empty k="paycheck" icon="banknote.fill" title="De tu pago" detail="Agrega tu sueldo para saber cuánto apartar cada vez que te pagan." />;
-  const label = `Tu pago del ${shortDate(plan.payday.date)}, ${formatMXN(plan.payday.amountCents)}. Apártalo así: ${plan.shares.map((s) => `${s.label} ${formatMXN(s.amountCents)}`).join(', ')}. Abre el detalle`;
+  const label = `Tu pago del ${shortDate(plan.payday.date)}, ${formatMXN(plan.payday.amountCents)}. Apártalo así: ${plan.shares.map((s) => `${s.label} ${formatMXN(s.amountCents)}`).join(', ')}.${goalAskCents > 0 ? ` Puedes mandar ${formatMXN(goalAskCents)} a tu meta.` : ''} Abre el detalle`;
   const warn =
     plan.shortCents > 0
       ? `Faltan ${formatMXN(plan.shortCents)} para lo que vence. Toca para ver qué hacer`
       : plan.raisedCents > 0
         ? 'Aparté más para pagos fijos: vence algo pronto'
         : null;
+  const ask = goalAskCents > 0 ? `¿Mando ${formatMXN(goalAskCents)} de ahorro a tu meta? Toca aquí` : null;
+  const note: Note | null = warn
+    ? { text: warn, color: plan.shortCents > 0 ? colors.danger : colors.warning }
+    : ask
+      ? { text: ask, color: colors.link }
+      : null;
   const shell = { accentKey: 'paycheck', icon: 'banknote.fill' as IconName, onPress: () => router.push('/reparto'), label };
   if (size === 'l')
     return (
       <WidgetShell {...shell} title={`Tu pago del ${shortDate(plan.payday.date)}`} help="deTuPago">
-        <PaycheckLarge plan={plan} warn={warn} />
+        <PaycheckLarge plan={plan} note={note} />
       </WidgetShell>
     );
   if (size === 's') {
@@ -111,9 +121,9 @@ export function PaycheckWidget({ plan, size }: { plan: PaycheckPlan | null; size
     <WidgetShell {...shell} title={`De tu pago del ${shortDate(plan.payday.date)} · ${formatMXN(plan.payday.amountCents)}`} help="deTuPago">
       <View className="flex-1 justify-between gap-2">
         <Figures items={plan.shares.slice(-4).map((s) => ({ label: s.label, cents: s.amountCents, dot: bucketGradient(s.key, false, dark)[0] }))} />
-        {warn ? (
-          <Text className="text-xs font-medium" style={{ color: plan.shortCents > 0 ? colors.danger : colors.warning }} numberOfLines={2}>
-            {warn}
+        {note ? (
+          <Text className="text-xs font-medium" style={{ color: note.color }} numberOfLines={2}>
+            {note.text}
           </Text>
         ) : (
           <SplitBar plan={plan} height={6} />
