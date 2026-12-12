@@ -15,7 +15,7 @@ export const PAYS_PER_YEAR: Record<IncomeFrequency, number> = {
 };
 
 /** Días de un año en promedio contando los bisiestos (calendario gregoriano: 97 bisiestos cada 400 años). */
-export const DAYS_PER_YEAR = 365.2425;
+export const AVERAGE_DAYS_PER_YEAR = 365.2425;
 
 /** Cada cuántos días llega un pago semanal o catorcenal. */
 const DAYS_BETWEEN_PAYS: Partial<Record<IncomeFrequency, number>> = { weekly: 7, biweekly: 14 };
@@ -26,7 +26,7 @@ const DAYS_BETWEEN_PAYS: Partial<Record<IncomeFrequency, number>> = { weekly: 7,
  */
 function averagePaysPerYear(frequency: IncomeFrequency): number {
   const every = DAYS_BETWEEN_PAYS[frequency];
-  return every ? DAYS_PER_YEAR / every : PAYS_PER_YEAR[frequency];
+  return every ? AVERAGE_DAYS_PER_YEAR / every : PAYS_PER_YEAR[frequency];
 }
 
 /**
