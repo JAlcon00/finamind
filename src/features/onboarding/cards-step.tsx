@@ -1,8 +1,9 @@
 import { useState } from 'react';
 
 import { CardForm } from '@/components/card-form';
-import { DateField, Field, FormScreen, MoneyField, PrimaryButton, TextField, moneyValue } from '@/components/form';
-import { cardStatus, cardStatusIn, fixedSource, formatDate, formatMXN, msiAsFixedExpense, todayISO } from '@/domain';
+import { Text } from '@/components/text';
+import { DateField, Field, FormScreen, MoneyField, PrimaryButton, Segmented, TextField, moneyValue } from '@/components/form';
+import { cardStatus, cardStatusIn, fixedSource, formatDate, formatMXN, msiAsFixedExpense, msiMonthlyCents, todayISO, type MsiAmountMode } from '@/domain';
 import { confirmNotDuplicate } from '@/features/debts/confirm-not-duplicate';
 import { useFinance } from '@/state/finance-store';
 
@@ -12,9 +13,11 @@ function MsiForm({ cardId }: { cardId: string }) {
   const state = useFinance((f) => f.state);
   const mutate = useFinance((f) => f.mutate);
   const [name, setName] = useState('');
-  const [monthly, setMonthly] = useState('');
+  const [amount, setAmount] = useState('');
+  const [mode, setMode] = useState<MsiAmountMode>('left');
   const [months, setMonths] = useState(6);
-  const cents = moneyValue(monthly);
+  const entered = moneyValue(amount);
+  const cents = entered ? msiMonthlyCents(entered, months, mode) : 0;
   const card = state.cards.find((c) => c.id === cardId);
   // La siguiente mensualidad entra en el próximo estado de cuenta; se paga en la fecha límite que sigue.
   // Si ya la adelantaste, eliges la fecha del siguiente pago que de verdad falta.
@@ -31,7 +34,7 @@ function MsiForm({ cardId }: { cardId: string }) {
     if (!(await confirmNotDuplicate(state, { name: name.trim(), amountCents: cents, cardId: card.id }))) return;
     await mutate((r) => r.addFixedExpense(msiAsFixedExpense(name.trim() || `Compra a meses ${card.name}`, cents, months, due, 'otros', card.id)));
     setName('');
-    setMonthly('');
+    setAmount('');
     setFirstDue(null);
   };
 
@@ -40,13 +43,30 @@ function MsiForm({ cardId }: { cardId: string }) {
       <Field label="Qué compraste">
         <TextField value={name} onChangeText={setName} placeholder="Qué compraste" label="Qué compraste" />
       </Field>
-      <MoneyField value={monthly} onChange={setMonthly} accessibilityLabel="Mensualidad" />
+      <Segmented
+        options={[
+          { value: 'left', label: 'Lo que me falta' },
+          { value: 'monthly', label: 'Cada mensualidad' },
+        ]}
+        value={mode}
+        onChange={setMode}
+      />
+      <Field
+        label={mode === 'left' ? '¿Cuánto te falta por pagar de esta compra?' : '¿De cuánto es cada mensualidad?'}
+        hint={mode === 'left' ? 'Lo que te queda por pagar de esa compra, no lo que debes en toda la tarjeta.' : undefined}>
+        <MoneyField value={amount} onChange={setAmount} accessibilityLabel={mode === 'left' ? 'Lo que te falta por pagar' : 'Mensualidad'} />
+      </Field>
       <Field label="¿Cuántos pagos te faltan?">
         <Stepper value={months} onChange={setMonths} min={1} max={48} label="Pagos que te faltan" />
       </Field>
       <Field label="¿Cuándo pagas la siguiente?" hint="Si ya adelantaste mensualidades, pon la fecha de la siguiente que te falta y cuenta solo las que faltan.">
         <DateField value={due} onChange={setFirstDue} />
       </Field>
+      {cents ? (
+        <Text className="text-sm text-ink2 dark:text-ink2-dark">
+          {months} {months === 1 ? 'pago' : 'pagos'} de {formatMXN(cents)} al mes. Eso es lo que aparto cada mes, no la compra completa.
+        </Text>
+      ) : null}
       <PrimaryButton label="Agregar compra a meses" tone="plain" onPress={add} disabled={!cents} />
     </SubForm>
   );

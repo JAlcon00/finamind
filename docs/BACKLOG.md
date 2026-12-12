@@ -422,6 +422,15 @@ Formato Dado / Cuando / Entonces. Cada historia también cumple la Definición d
 - Migración 0016: quien tenía semana o quincena pasa a mes una sola vez, con esos montos convertidos.
 - En el Inicio, "Puedes gastar" tiene un botón Mes | Semana. Semana = lo que me quedaba de "Para gastar" al empezar la semana repartido entre los días que faltan del mes, menos lo que ya gasté esta semana. Si gasto de menos, la siguiente semana me toca más.
 
+**FM-50 Un cargo automático cuenta como gasto cuando llega** (pedido del 12/12/2026)
+
+- Dado que el gym (día 3), iCloud (20) y una mensualidad a meses (25) se cobran solos a mi tarjeta, el día 12 "Gastaste" y lo usado de Pagos fijos solo incluyen el gym; los demás cuentan al llegar su día.
+
+**FM-51 Compras a meses con lo que te falta pagar** (pedido del 12/12/2026)
+
+- Dado que en el onboarding anoto mi iPhone con "Lo que me falta" = $24,595.92 y 2 pagos, entonces se aparta $12,297.96 al mes, no $24,595.92. También puedo anotar "Cada mensualidad" y antes de guardar veo "2 pagos de $X al mes".
+- Dado que capturo "¿Cuánto debes hoy?" después del último día para pagar (el 12, con pago el 1), entonces la tarjeta no sale vencida: ese saldo es del ciclo en curso y entra al siguiente estado de cuenta, junto con las mensualidades que se cobran en él.
+
 ## 6. Definición de Listo (para empezar una historia)
 
 - Tiene RF y RN enlazados, criterios de aceptación y CC estimada.

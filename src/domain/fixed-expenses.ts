@@ -93,3 +93,15 @@ export function msiAsFixedExpense(name: string, monthlyCents: number, remainingM
     source: 'msi',
   };
 }
+
+/** Cómo capturaste una compra a meses: lo que te falta pagar de ella o cada mensualidad. */
+export type MsiAmountMode = 'left' | 'monthly';
+
+/**
+ * Mensualidad de una compra a meses. Si anotas lo que te falta pagar, se reparte entre los pagos que
+ * faltan ($24,595.92 en 2 pagos → $12,297.96). Así no se aparta la deuda completa como si fuera de un mes.
+ */
+export function msiMonthlyCents(amountCents: number, remainingMonths: number, mode: MsiAmountMode): number {
+  if (mode === 'monthly') return amountCents;
+  return Math.round(amountCents / Math.max(1, Math.floor(remainingMonths)));
+}

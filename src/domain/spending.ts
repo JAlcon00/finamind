@@ -1,5 +1,5 @@
-import { inCapturedBalance, linkedToCapturedCharge, txsIncludedUntil } from './captured-balance';
-import { lastCutoffOn, paymentDueAfter } from './card-cycle';
+import { inCapturedBalance, installmentsIncludedUntil, linkedToCapturedCharge, txsIncludedUntil } from './captured-balance';
+import { lastCutoffOn } from './card-cycle';
 import { inRange } from './dates';
 import { dueDatesInRange, fixedSource } from './fixed-expenses';
 import { sum } from './money';
@@ -128,9 +128,10 @@ export function cardDebtLedger(card: CreditCard, src: LedgerSource, today: ISODa
   const charges = mine.filter((t) => t.type === 'expense' && (t.date <= cutoff || linkedToCapturedCharge(card, t))).map((t) => ({ date: t.date, amountCents: signedAmount(t) }));
   // Un cargo entra al estado si es del ciclo; una mensualidad, si vence en su fecha límite. El cargo de un
   // pago fijo cobrado hasta el día en que capturaste el saldo ya viene en él (y ya gastó Pagos fijos).
-  const due = paymentDueAfter(cutoff, card.paymentDay);
-  for (const c of autoCharges(src, { start: '0000-01-01', end: due })) {
-    if (c.cardId === card.id && (c.installment || c.date <= cutoff || inCapturedBalance(card, c))) charges.push({ date: c.date, amountCents: c.amountCents });
+  const due = installmentsIncludedUntil(card, cutoff);
+  for (const c of autoCharges(src, { start: '0000-01-01', end: due && due > cutoff ? due : cutoff })) {
+    const included = c.installment ? !!due && c.date <= due : c.date <= cutoff || inCapturedBalance(card, c);
+    if (c.cardId === card.id && included) charges.push({ date: c.date, amountCents: c.amountCents });
   }
   const payments = mine.filter((t) => t.type === 'card_payment').sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
   const paidToCutoff = sum(payments.filter((p) => p.date <= cutoff).map((p) => p.amountCents));

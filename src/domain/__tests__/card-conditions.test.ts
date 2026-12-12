@@ -51,17 +51,28 @@ describe('volver a capturar lo que debes hoy', () => {
     expect(s.currentPeriodChargesCents).toBe(50000);
   });
 
+  // Se capturó el 12, después de la fecha límite del 10: el estado del corte de noviembre ya se pagó y lo que
+  // marca el banco son compras del ciclo en curso (van al corte del 20), no un saldo vencido.
   it('lo registrado antes de hoy ya viene en lo que capturaste', () => {
     const s = cardStatusIn(edited, st, TODAY);
-    expect(s.pendingToPayCents).toBe(80000);
-    expect(s.currentPeriodChargesCents).toBe(0);
+    expect(s.pendingToPayCents).toBe(0);
+    expect(s.state).toBe('paid');
+    expect(s.currentPeriodChargesCents).toBe(80000);
   });
 
   it('lo que anotes después sí se suma o se resta', () => {
     const later = stateWith({ cards: [edited], transactions: [...txs, tx('b', '2026-12-15', 20000), tx('q', '2026-12-16', 30000, 'card_payment')] });
     const s = cardStatusIn(edited, later, '2026-12-18');
-    expect(s.pendingToPayCents).toBe(50000);
-    expect(s.currentPeriodChargesCents).toBe(20000);
+    expect(s.pendingToPayCents).toBe(0);
+    expect(s.currentPeriodChargesCents).toBe(70000);
+    expect(cardStatusIn(edited, later, '2026-12-22').statementCents).toBe(70000);
+  });
+
+  it('capturado antes de la fecha límite sí es lo que hay que pagar', () => {
+    const early: CreditCard = { ...card, ...cardConditionsPatch(card, { creditLimitCents: 1000000, cutoffDay: 20, paymentDay: 10, owedTodayCents: 80000 }, '2026-12-05') };
+    const s = cardStatusIn(early, stateWith({ cards: [early] }), '2026-12-05');
+    expect(s.pendingToPayCents).toBe(80000);
+    expect(s.currentPeriodChargesCents).toBe(0);
   });
 
   it('al siguiente corte parte de lo capturado, sin volver a contar lo de antes', () => {
