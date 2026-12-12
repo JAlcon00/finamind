@@ -1,5 +1,5 @@
 import { lastCutoffOn, paymentDueAfter } from './card-cycle';
-import { inCapturedBalance, linkedToCapturedCharge, txsIncludedUntil } from './captured-balance';
+import { capturedAfterDue, inCapturedBalance, linkedToCapturedCharge, txsIncludedUntil } from './captured-balance';
 import { addDays, addMonths, daysBetween, dateOf, ymOf } from './dates';
 import { sum } from './money';
 import { msiPlanAsFixedExpense, msiTransactionIds } from './msi';
@@ -36,7 +36,7 @@ export interface CardStatus {
 export const CARD_SOON_DAYS = 5;
 
 export { lastCutoffOn, paymentDueAfter };
-export { balanceIncludesUntil, inCapturedBalance, linkedToCapturedCharge, txsIncludedUntil } from './captured-balance';
+export { balanceIncludesUntil, capturedAfterDue, inCapturedBalance, installmentsIncludedUntil, linkedToCapturedCharge, txsIncludedUntil } from './captured-balance';
 
 function stateOf(pending: number, daysToPayment: number): CardState {
   if (pending <= 0) return 'paid';
@@ -119,14 +119,18 @@ export function cardStatus(card: CreditCard, txs: Transaction[], today: ISODate,
   const paymentDue = paymentDueAfter(lastCutoff, card.paymentDay);
   const msiTx = msiTransactionIds(auto.msiPlans);
   const cardTxs = txs.filter((t) => t.cardId === card.id && !msiTx.has(t.id) && !linkedToCapturedCharge(card, t));
-  const statementCents = rolledStatement(card, cardTxs, lastCutoff, auto);
+  // Capturado después de la fecha límite de este corte: es lo del ciclo en curso, no un saldo vencido.
+  const current = card.statementCutoff === lastCutoff && capturedAfterDue(card);
+  const statementCents = current ? 0 : rolledStatement(card, cardTxs, lastCutoff, auto);
   // Si capturaste «¿Cuánto debes hoy?» después del corte, lo anotado antes de ese día ya viene en el saldo.
   // (Así, lo que pagar incluye las compras de antes de la captura: el banco las marca juntas.)
   const countFrom = maxDate(lastCutoff, txsIncludedUntil(card));
   const mine = cardTxs.filter((t) => t.date > countFrom && t.date <= today);
   const paidSinceCutoffCents = sum(mine.filter((t) => t.type === 'card_payment').map((t) => t.amountCents));
   const autoSinceCutoff = cardAutoCharges(auto, card, { start: addDays(lastCutoff, 1), end: today }).filter((c) => !c.installment);
-  const currentPeriodChargesCents = sum(mine.filter((t) => t.type === 'expense').map(signed)) + sum(autoSinceCutoff.map((c) => c.amountCents));
+  const charged = sum(mine.filter((t) => t.type === 'expense').map(signed)) + sum(autoSinceCutoff.map((c) => c.amountCents));
+  // Si lo capturado es del ciclo en curso, tus pagos de después lo bajan (no hay estado de cuenta que pagar).
+  const currentPeriodChargesCents = current ? Math.max(0, charged + card.statementBalanceCents - paidSinceCutoffCents) : charged;
   const pendingToPayCents = Math.max(0, statementCents - paidSinceCutoffCents);
   const msiPendingCents = installmentsAfter(auto, card, paymentDue);
   const daysToPayment = daysBetween(today, paymentDue);

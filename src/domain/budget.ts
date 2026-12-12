@@ -1,5 +1,5 @@
 import { addDays } from './dates';
-import { activeFixedExpenses, fixedReserveForPeriod } from './fixed-expenses';
+import { activeFixedExpenses, dueDatesInRange, fixedReserveForPeriod, isOneTimePayment } from './fixed-expenses';
 import { periodIncome } from './income';
 import { cardCommitments } from './links';
 import { formatMXN, sum } from './money';
@@ -7,7 +7,7 @@ import { fundedWindow } from './month-funding';
 import { allFixedExpenses } from './msi';
 import { shiftPeriod, thisPeriod } from './period';
 import { bucketSpending } from './spending';
-import type { BucketConfig, BucketKey, DateRange, FinanceState, ISODate } from './types';
+import type { BucketConfig, BucketKey, DateRange, FinanceState, FixedExpense, ISODate } from './types';
 
 /** Nombre del apartado que recibe lo que sobra (antes "Libre"). */
 export const FREE_LABEL = 'Para gastar';
@@ -58,9 +58,21 @@ export function cardPaymentsDue(state: FinanceState, range: DateRange, today: IS
   return sum(cardCommitments(state, cardDueWindow(state, range), today).map((c) => c.amountCents));
 }
 
+/**
+ * Gastos fijos que el periodo aparta. Por mes, uno con fin (MSI, préstamo) solo se aparta en los meses
+ * que pagan alguna de sus mensualidades: la del 1 de febrero sale de enero, así que febrero ya no la aparta
+ * (un iPhone a 2 pagos se aparta 2 veces, no 3).
+ */
+function reservedFixedExpenses(state: FinanceState, range: DateRange): FixedExpense[] {
+  const all = allFixedExpenses(state);
+  if (state.settings.period !== 'monthly') return all;
+  const window = fundedWindow(state, range);
+  return all.filter((fe) => !fe.endDate || isOneTimePayment(fe) || dueDatesInRange(fe, window).length > 0);
+}
+
 /** Compromisos fijos del periodo: reserva de gastos fijos y mensualidades MSI + pagos de tarjeta que vencen en él. */
 export function fixedCommitments(state: FinanceState, range: DateRange, today: ISODate): number {
-  return fixedReserveForPeriod(allFixedExpenses(state), range, state.settings) + cardPaymentsDue(state, range, today);
+  return fixedReserveForPeriod(reservedFixedExpenses(state, range), range, state.settings) + cardPaymentsDue(state, range, today);
 }
 
 /** Lo que pide una cubeta en el periodo: su monto fijo o su % del ingreso. */
