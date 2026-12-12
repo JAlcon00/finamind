@@ -6,7 +6,7 @@
 import { computeBudget } from '../budget';
 import { cardCommitments, cardUnbudgetedDebt } from '../links';
 import { periodOf } from '../period';
-import { bucketSpending, cardDebtLedger, periodTotals } from '../spending';
+import { bucketSpending, cardDebtLedger, cardPaymentDebtById, periodTotals } from '../spending';
 import { monthStatement } from '../statement';
 import type { CreditCard, Transaction } from '../types';
 import { inc, MONTHLY, stateWith } from './helpers';
@@ -47,6 +47,13 @@ describe('FM-47: pago de tarjeta como gasto', () => {
     const s = base([compra('x', '2026-12-13', 300000), pago('p1', '2026-12-15', 1100000)]);
     const [p] = cardDebtLedger(nu, s, '2026-12-16').payments;
     expect(p.debtCents).toBe(800000);
+    expect(cardPaymentDebtById(s, '2026-12-16').get('p1')).toBe(800000);
+    // Dos pagos el mismo día se reparten en orden fijo.
+    const dos = base([pago('b', '2026-12-15', 500000), pago('a', '2026-12-15', 500000)]);
+    expect(cardDebtLedger(nu, dos, '2026-12-16').payments.map((x) => [x.txId, x.debtCents])).toEqual([
+      ['a', 500000],
+      ['b', 300000],
+    ]);
     expect(periodTotals(s.transactions, DEC, s).expenseCents).toBe(1100000);
   });
 
@@ -87,5 +94,7 @@ describe('FM-47: pago de tarjeta como gasto', () => {
     const st2 = monthStatement(paid, '2026-12-09', '2026-12-09');
     expect(st2.expenseCents).toBe(800000);
     expect(st2.pendingExpenseCents).toBe(0);
+    // El último día del mes ya no queda nada por venir.
+    expect(monthStatement(s, '2026-12-31', '2026-12-31').pendingExpenseCents).toBe(0);
   });
 });

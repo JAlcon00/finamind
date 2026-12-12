@@ -74,12 +74,9 @@ function upcomingFixedCents(state: FinanceState, from: ISODate, to: ISODate): nu
  */
 function upcomingCardDebtCents(state: FinanceState, from: ISODate, to: ISODate): number {
   if (from >= to) return 0;
-  const byId = new Map(state.cards.map((c) => [c.id, c]));
+  const due = cardCommitments(state, { start: addDays(from, 1), end: to }, from);
   return sum(
-    cardCommitments(state, { start: addDays(from, 1), end: to }, from).map((c) => {
-      const card = byId.get(c.cardId);
-      return card ? Math.max(0, Math.min(c.plannedCents, cardUnbudgetedDebt(card, state, from)) - c.linkedCents) : 0;
-    }),
+    state.cards.flatMap((card) => due.filter((c) => c.cardId === card.id).map((c) => Math.max(0, Math.min(c.plannedCents, cardUnbudgetedDebt(card, state, from)) - c.linkedCents))),
   );
 }
 

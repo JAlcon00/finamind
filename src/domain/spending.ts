@@ -148,10 +148,9 @@ export function cardDebtLedger(card: CreditCard, src: LedgerSource, today: ISODa
 }
 
 /** Pagos de tarjeta del rango que cubren deuda sin presupuestar (la parte que cuenta como gasto). */
-export function cardDebtPayments(src: AutoSource, range: DateRange): CardPaymentDebt[] {
-  const transactions = src.transactions;
-  if (!src.cards?.length || !transactions) return [];
-  return src.cards.flatMap((c) => cardDebtLedger(c, { ...src, transactions }, range.end).payments.filter((p) => p.debtCents > 0 && inRange(p.date, range.start, range.end)));
+export function cardDebtPayments(src: LedgerSource & { cards?: CreditCard[] }, range: DateRange): CardPaymentDebt[] {
+  if (!src.cards?.length) return [];
+  return src.cards.flatMap((c) => cardDebtLedger(c, src, range.end).payments.filter((p) => p.debtCents > 0 && inRange(p.date, range.start, range.end)));
 }
 
 /** Parte de cada pago de tarjeta que cuenta como gasto, por id del movimiento. */
@@ -241,14 +240,14 @@ export interface PeriodTotals {
  * y, si `auto` trae las tarjetas, la parte de cada pago de tarjeta que cubre deuda sin presupuestar (FM-47).
  */
 export function periodTotals(txs: Transaction[], range: DateRange, auto: AutoSource = { msiPlans: [], fixedExpenses: [] }): PeriodTotals {
-  auto = { ...auto, transactions: auto.transactions ?? txs };
+  const src = { ...auto, transactions: auto.transactions ?? txs };
   const out: PeriodTotals = { incomeCents: 0, expenseCents: 0, savingCents: 0 };
-  for (const t of countedTxs(txs, auto.msiPlans, range)) {
+  for (const t of countedTxs(txs, src.msiPlans, range)) {
     if (t.type === 'income') out.incomeCents += t.amountCents;
     else if (t.type === 'expense') out.expenseCents += signedAmount(t);
     else if (t.type === 'saving') out.savingCents += t.amountCents;
     else if (t.type === 'goal_withdrawal') out.savingCents -= t.amountCents;
   }
-  out.expenseCents += sumAuto(autoCharges(auto, range)) + sumDebt(cardDebtPayments(auto, range));
+  out.expenseCents += sumAuto(autoCharges(src, range)) + sumDebt(cardDebtPayments(src, range));
   return out;
 }
