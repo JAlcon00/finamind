@@ -14,6 +14,39 @@ export const PAYS_PER_YEAR: Record<IncomeFrequency, number> = {
   once: 0,
 };
 
+/**
+ * Lo que te llega en cada pago si ganas `monthlyCents` al mes, proporcional al año (lo eligió Jesús,
+ * dic 2026): $14,000 al mes pagados cada semana = $14,000 × 12 ÷ 52 = $3,230.77. Así al año suma
+ * exacto 12 meses de sueldo. Anual = el sueldo de 12 meses; único = el monto tal cual.
+ */
+export function perPayFromMonthly(monthlyCents: Cents, frequency: IncomeFrequency): Cents {
+  if (frequency === 'once') return monthlyCents;
+  return Math.round((monthlyCents * 12) / PAYS_PER_YEAR[frequency]);
+}
+
+/** Al revés: cuánto es al mes, en promedio, un pago que llega con esa frecuencia. */
+export function monthlyFromPerPay(perPayCents: Cents, frequency: IncomeFrequency): Cents {
+  if (frequency === 'once') return perPayCents;
+  return Math.round((perPayCents * PAYS_PER_YEAR[frequency]) / 12);
+}
+
+/**
+ * Corregir tu sueldo (no es un aumento): nuevo monto de cada pago, cada cuánto te pagan y cuándo.
+ * Reemplaza todo el calendario, también los cambios de monto que tenía.
+ */
+export function withIncomeSchedule(
+  inc: Income,
+  next: Pick<Income, 'amountCents' | 'frequency' | 'startDate'> & { payDays?: number[] },
+): Pick<Income, 'amountCents' | 'frequency' | 'startDate' | 'payDays' | 'amountChanges'> {
+  return {
+    amountCents: Math.max(0, Math.round(next.amountCents)),
+    frequency: next.frequency,
+    startDate: next.startDate,
+    payDays: next.frequency === 'semimonthly' ? (next.payDays?.length ? next.payDays : inc.payDays?.length ? inc.payDays : DEFAULT_PAY_DAYS) : undefined,
+    amountChanges: [],
+  };
+}
+
 /** Quincenal por defecto: el 15 y el último día del mes (RN-02). */
 export const DEFAULT_PAY_DAYS = [15, 31];
 

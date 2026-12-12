@@ -6,7 +6,7 @@ import { AccountChips } from '@/components/account-chips';
 import { FormScreen, LinkButton } from '@/components/form';
 import { Card } from '@/components/screen';
 import { amountOn, formatDate, formatMXN, incomeAccount, incomeForwardAccount, todayISO, type Account, type Income } from '@/domain';
-import { INCOME_FREQS } from '@/features/onboarding/incomes-step';
+import { INCOME_FREQS } from '@/features/incomes/income-amount-fields';
 import { confirm } from '@/services/confirm';
 import { useFinance } from '@/state/finance-store';
 
@@ -52,7 +52,7 @@ export default function IncomesScreen() {
   return (
     <FormScreen>
       <Text className="px-1 text-sm text-ink2 dark:text-ink2-dark">
-        Si te suben el sueldo, cámbialo aquí y dime desde qué pago. Elige también dónde te depositan cada ingreso y, si lo mueves a otra cuenta en cuanto llega, a cuál. Las tarjetas de crédito no aparecen: un ingreso solo llega a efectivo, débito o banco.
+        Si anotaste mal tu sueldo o cada cuánto te pagan, corrígelo aquí. Si te suben el sueldo, dime desde qué pago. Elige también dónde te depositan cada ingreso y, si lo mueves a otra cuenta en cuanto llega, a cuál. Las tarjetas de crédito no aparecen: un ingreso solo llega a efectivo, débito o banco.
       </Text>
       {incomes.length === 0 ? <Text className="px-1 text-base text-ink dark:text-ink-dark">Aún no anotas tu sueldo ni otros pagos que llegan siempre.</Text> : null}
       {incomes.map((i) => (
@@ -66,6 +66,7 @@ export default function IncomesScreen() {
             </Text>
             {changeNote(i, today) ? <Text className="text-sm text-ink2 dark:text-ink2-dark">{changeNote(i, today)}</Text> : null}
           </View>
+          <LinkButton label="Corregir cuánto y cada cuánto me pagan" onPress={() => router.push({ pathname: '/ingreso-editar', params: { id: i.id } })} />
           <LinkButton label="Me subieron o bajaron lo que me pagan" onPress={() => router.push({ pathname: '/ingreso-cambio', params: { id: i.id } })} />
           {accounts.length ? (
             <>

@@ -120,6 +120,13 @@
       "when": 1797101514770,
       "tag": "0016_monthly_budget",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "6",
+      "when": 1797106018175,
+      "tag": "0017_period_start_day",
+      "breakpoints": true
     }
   ]
 }

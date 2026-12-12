@@ -532,6 +532,19 @@ export function createFinanceRepository(db: DB) {
       await db.update(s.settings).set({ budgetPeriod: period, weekStartsOn }).where(eq(s.settings.id, 1));
     },
 
+    /** Cuándo empieza tu semana y, en mensual o quincenal, qué día del mes empieza tu periodo. */
+    async setPeriodStart(weekStartsOn: Weekday, startDay: number): Promise<void> {
+      await db.update(s.settings).set({ weekStartsOn, periodStartDay: startDay }).where(eq(s.settings.id, 1));
+    },
+
+    /** Corrige un ingreso: monto de cada pago, cada cuánto y cuándo te pagan (withIncomeSchedule). */
+    async updateIncomeSchedule(id: string, next: Pick<Income, 'amountCents' | 'frequency' | 'startDate' | 'payDays' | 'amountChanges'>): Promise<void> {
+      await db
+        .update(s.incomes)
+        .set({ amountCents: next.amountCents, frequency: next.frequency, startDate: next.startDate, payDays: next.payDays ?? null, amountChanges: null, updatedAt: now() })
+        .where(eq(s.incomes.id, id));
+    },
+
     /** Cambia el periodo del presupuesto y guarda los montos ya convertidos (periodSwitch) en una sola transacción. */
     async switchPeriod(period: BudgetPeriod, weekStartsOn: Weekday, change: PeriodSwitch): Promise<void> {
       db.transaction((t) => {
