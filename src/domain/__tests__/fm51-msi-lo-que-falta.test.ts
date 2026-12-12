@@ -89,3 +89,32 @@ describe('FM-51: compra a meses capturada con lo que te falta pagar', () => {
     expect(cardPaymentsDue(state, month, '2026-12-22')).toBe(220_347);
   });
 });
+
+describe('FM-51: cada mensualidad se aparta una sola vez por mes', () => {
+  // Sueldo el 12; iPhone a 2 pagos (1 ene y 1 feb) y lentes a 5 pagos (1 ene a 1 may).
+  const iphone: FixedExpense = { id: 'iphone', ...msiAsFixedExpense('iPhone', 1_229_796, 2, '2027-01-01', 'otros', 'mp') };
+  const lentes: FixedExpense = { id: 'lentes', ...msiAsFixedExpense('Lentes', 84_559, 5, '2027-01-01', 'otros', 'mp') };
+  const state = stateWith({
+    settings: MONTHLY,
+    incomes: [inc({ amountCents: 1_400_000, startDate: '2026-12-12' })],
+    fixedExpenses: [iphone, lentes],
+    transactions: [{ id: 't', type: 'income', amountCents: 1_400_000, date: '2026-12-12', note: '' } as never],
+  });
+  const reserve = (day: string) => fixedCommitments(state, periodOf(day, MONTHLY), day);
+
+  it('diciembre aparta lo del 1 de enero y enero lo del 1 de febrero', () => {
+    expect(reserve('2026-12-15')).toBe(1_229_796 + 84_559);
+    expect(reserve('2027-01-15')).toBe(1_229_796 + 84_559);
+  });
+
+  it('febrero ya no aparta el iPhone: su último pago (1 feb) salió de enero', () => {
+    expect(reserve('2027-02-15')).toBe(84_559);
+    expect(reserve('2027-04-15')).toBe(84_559);
+    expect(reserve('2027-05-15')).toBe(0);
+  });
+
+  it('por semana se sigue apartando cada semana hasta que termina', () => {
+    const weekly = { ...state, settings: { ...MONTHLY, period: 'weekly' as const } };
+    expect(fixedCommitments(weekly, periodOf('2027-01-20', weekly.settings), '2027-01-20')).toBeGreaterThan(0);
+  });
+});

@@ -429,6 +429,7 @@ Formato Dado / Cuando / Entonces. Cada historia también cumple la Definición d
 **FM-51 Compras a meses con lo que te falta pagar** (pedido del 12/12/2026)
 
 - Dado que en el onboarding anoto mi iPhone con "Lo que me falta" = $24,595.92 y 2 pagos, entonces se aparta $12,297.96 al mes, no $24,595.92. También puedo anotar "Cada mensualidad" y antes de guardar veo "2 pagos de $X al mes".
+- Dado que presupuesto por mes y me pagan el 12, la mensualidad del 1 de febrero se aparta en enero y febrero ya no la aparta: un iPhone a 2 pagos se aparta en 2 meses, no en 3.
 - Dado que capturo "¿Cuánto debes hoy?" después del último día para pagar (el 12, con pago el 1), entonces la tarjeta no sale vencida: ese saldo es del ciclo en curso y entra al siguiente estado de cuenta, junto con las mensualidades que se cobran en él.
 
 ## 6. Definición de Listo (para empezar una historia)
