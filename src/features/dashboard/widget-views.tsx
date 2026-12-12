@@ -4,6 +4,7 @@ import { AccountsWidget } from './widgets/accounts';
 import { BucketsWidget } from './widgets/buckets';
 import { CardsWidget } from './widgets/cards';
 import { DonutWidget } from './widgets/donut';
+import { GoalsWidget } from './widgets/goals';
 import { HealthWidget } from './widgets/health';
 import { KpisWidget } from './widgets/kpis';
 import { PaycheckWidget } from './widgets/paycheck';
@@ -45,7 +46,7 @@ export function WidgetView({ k, size, data }: { k: DashboardCardKey; size: Widge
     case 'buckets':
       return <BucketsWidget d={data.d} size={size} />;
     case 'trend':
-      return <TrendWidget trend={data.trend} size={size} />;
+      return <TrendWidget trend={data.trend} statement={data.statement} size={size} />;
     case 'upcoming':
       return <UpcomingWidget state={data.state} today={data.today} size={size} />;
     case 'cards':
@@ -54,6 +55,8 @@ export function WidgetView({ k, size, data }: { k: DashboardCardKey; size: Widge
       return <DonutWidget d={data.d} size={size} />;
     case 'accounts':
       return <AccountsWidget state={data.state} size={size} />;
+    case 'goals':
+      return <GoalsWidget state={data.state} today={data.today} size={size} />;
     case 'streak':
       return <StreakWidget state={data.state} today={data.today} size={size} />;
   }

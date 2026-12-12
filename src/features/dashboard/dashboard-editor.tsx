@@ -19,6 +19,7 @@ export const CARD_META: Record<DashboardCardKey, { label: string; icon: IconName
   statement: { label: 'Lo que entró y salió', icon: 'list.bullet.rectangle' },
   health: { label: '¿Cómo vas?', icon: 'heart.text.square.fill' },
   buckets: { label: 'Tus apartados', icon: 'tray.2.fill' },
+  goals: { label: 'Tus metas', icon: 'flag.fill' },
   trend: { label: 'Últimos 6 meses', icon: 'chart.bar.fill' },
   upcoming: { label: 'Próximos pagos', icon: 'calendar' },
   cards: { label: 'Tarjetas', icon: 'creditcard.fill' },

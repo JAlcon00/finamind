@@ -15,7 +15,11 @@ import { bodyHeight, RowTile, rowsThatFit, useWidgetBox, WidgetShell } from '../
 export function UpcomingWidget({ state, today, size }: { state: FinanceState; today: ISODate; size: WidgetSize }) {
   const colors = usePalette();
   const box = useWidgetBox();
-  const week = upcomingEvents(state, today, 7).filter((e) => e.date <= addDays(today, 7));
+  const all = upcomingEvents(state, today);
+  const thisWeek = all.filter((e) => e.date <= addDays(today, 7));
+  // Sin nada esta semana se ve lo siguiente del mes (tu próximo pago, corte o ingreso) en vez de un widget vacío.
+  const week = thisWeek.length ? thisWeek : all;
+  const later = !thisWeek.length;
   const shell = { accentKey: 'upcoming', icon: 'calendar' as IconName, onPress: () => router.push('/calendario') };
   if (!week.length) {
     return (
@@ -36,7 +40,7 @@ export function UpcomingWidget({ state, today, size }: { state: FinanceState; to
             {e.title}
           </Text>
           {e.amountCents ? <Text className="text-sm text-ink2 tabular-nums dark:text-ink2-dark">{formatMXN(e.amountCents)}</Text> : null}
-          {week.length > 1 ? <Text className="text-xs text-ink2 dark:text-ink2-dark">+{week.length - 1} más esta semana</Text> : null}
+          {week.length > 1 && !later ? <Text className="text-xs text-ink2 dark:text-ink2-dark">+{week.length - 1} más esta semana</Text> : null}
         </View>
       </WidgetShell>
     );
@@ -44,7 +48,7 @@ export function UpcomingWidget({ state, today, size }: { state: FinanceState; to
   const rowH = size === 'l' ? 40 : 28;
   const fit = rowsThatFit(bodyHeight(box), rowH);
   return (
-    <WidgetShell {...shell} title="Próximos 7 días" label="Próximos 7 días. Ver calendario">
+    <WidgetShell {...shell} title={later ? 'Lo que sigue' : 'Próximos 7 días'} label={`${later ? 'Lo que sigue' : 'Próximos 7 días'}. Ver calendario`}>
       <View className="flex-1">
         {week.slice(0, fit).map((e) => (
           <View key={`${e.kind}${e.date}${e.title}`} style={{ height: rowH }} className="flex-row items-center gap-2.5">
