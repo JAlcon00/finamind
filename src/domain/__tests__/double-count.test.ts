@@ -25,9 +25,14 @@ describe('Sin doble conteo con tarjeta de crédito', () => {
     const s = base([compra, pago]);
     expect(comida(s)).toBe(50000);
     const b = computeBudget(s, DEC, '2026-12-09');
-    // FM-34: la compra gasta Libre el día que se hace; pagar la tarjeta no vuelve a gastar nada.
+    // FM-34: la compra gasta Libre el día que se hace; pagar la tarjeta no la vuelve a gastar.
     expect(b.free.spentCents).toBe(50000);
-    expect(b.buckets.find((x) => x.key === 'fixed')?.spentCents).toBe(0);
+    // FM-47: los $3,000 capturados no son compras anotadas (deuda de antes de la app): pagarlos sí gasta Fijos.
+    expect(b.buckets.find((x) => x.key === 'fixed')?.spentCents).toBe(300000);
+    // Si esos $3,000 eran compras que anotaste, el pago no gasta nada.
+    const anotada: Transaction = { id: 'n', date: '2026-11-12', type: 'expense', amountCents: 300000, categoryId: 'ropa', cardId: 'c' };
+    const b2 = computeBudget(base([anotada, compra, pago]), DEC, '2026-12-09');
+    expect(b2.buckets.find((x) => x.key === 'fixed')?.spentCents).toBe(0);
   });
 
   it('pagar la tarjeta es una transferencia: baja tu cuenta y la deuda, no es gasto nuevo', () => {
@@ -37,9 +42,16 @@ describe('Sin doble conteo con tarjeta de crédito', () => {
     expect(st.pendingToPayCents).toBe(0);
     // La compra del 2 de diciembre va al siguiente estado de cuenta, no al que ya capturaste.
     expect(st.currentPeriodChargesCents).toBe(50000);
-    expect(spendingByCategory(s, DEC).reduce((a, c) => a + c.amountCents, 0)).toBe(50000);
-    // El estado de resultados del mes ve $500 de gasto, no $3,500.
+    // FM-47: $500 de la compra + $3,000 de deuda de antes de la app que pagaste (no estaba anotada).
+    expect(spendingByCategory(s, DEC).find((c) => c.categoryId === 'deuda_tarjeta')).toMatchObject({ name: 'Deuda de tarjetas', amountCents: 300000 });
+    expect(spendingByCategory(s, DEC).reduce((a, c) => a + c.amountCents, 0)).toBe(350000);
+    expect(periodTotals(s.transactions, DEC, s).expenseCents).toBe(350000);
+    // Sin las tarjetas (solo movimientos) el pago no cuenta: no hay forma de saber qué pagó.
     expect(periodTotals(s.transactions, DEC).expenseCents).toBe(50000);
+    // Con la compra de $3,000 anotada en noviembre, diciembre solo ve los $500: la compra no se cuenta dos veces.
+    const anotada: Transaction = { id: 'n', date: '2026-11-12', type: 'expense', amountCents: 300000, categoryId: 'ropa', cardId: 'c' };
+    const s2 = base([anotada, compra, pago]);
+    expect(periodTotals(s2.transactions, DEC, s2).expenseCents).toBe(50000);
   });
 
   it('una compra anterior al corte capturado no se suma al saldo (ya viene en él)', () => {

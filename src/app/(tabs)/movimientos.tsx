@@ -13,6 +13,7 @@ import { EmptyState, Reveal, Screen } from '@/components/screen';
 import { StatementCard } from '@/components/statement-card';
 import {
   addMonths,
+  cardPaymentDebtById,
   filterMovements,
   formatDate,
   formatMXN,
@@ -108,13 +109,21 @@ function DeleteAction({ onPress }: { onPress: () => void }) {
   );
 }
 
-function MovementRow({ t, state, onDelete, last }: { t: Transaction; state: FinanceState; onDelete: (t: Transaction) => void; last: boolean }) {
+/** FM-47: qué parte de un pago de tarjeta cuenta como gasto. */
+function cardPaymentNote(t: Transaction, debtCents: number | undefined): string | undefined {
+  if (t.type !== 'card_payment' || debtCents === undefined) return undefined;
+  if (debtCents <= 0) return 'Paga compras ya anotadas';
+  if (debtCents >= t.amountCents) return 'Cuenta como gasto';
+  return `${formatMXN(debtCents)} cuenta como gasto`;
+}
+
+function MovementRow({ t, state, debtCents, onDelete, last }: { t: Transaction; state: FinanceState; debtCents?: number; onDelete: (t: Transaction) => void; last: boolean }) {
   const colors = usePalette();
   const swipe = useRef<SwipeableMethods>(null);
   const d = describe(t, state);
   const card = t.type === 'expense' && t.cardId ? state.cards.find((c) => c.id === t.cardId)?.name : undefined;
   const ic = iconOf(t, state, colors);
-  const meta = [card && `Tarjeta ${card}`, t.isRefund && 'Devolución'].filter(Boolean).join(' · ');
+  const meta = [card && `Tarjeta ${card}`, t.isRefund && 'Devolución', cardPaymentNote(t, debtCents)].filter(Boolean).join(' · ');
   const amount = `${d.sign > 0 ? '+' : '−'}${formatMXN(t.amountCents)}`;
   return (
     <Animated.View exiting={exitFade} layout={layoutSpring}>
@@ -171,6 +180,7 @@ export default function MovementsScreen() {
   const [monthShift, setMonthShift] = useState(0);
   const statement = useMemo(() => monthStatement(state, addMonths(ymOf(todayISO()), monthShift), todayISO()), [state, monthShift]);
 
+  const paymentDebt = useMemo(() => cardPaymentDebtById(state, todayISO()), [state]);
   const groups = useMemo(() => groupByDay(filterMovements(state.transactions, toFilter(kind, value), state.categories)), [state, kind, value]);
   const options = optionsFor(kind, state);
 
@@ -209,7 +219,7 @@ export default function MovementsScreen() {
             <Text className="px-4 text-[13px] font-semibold text-ink2 dark:text-ink2-dark">{formatDate(g.date)}</Text>
             <View className="overflow-hidden rounded-3xl bg-card dark:bg-card-dark">
               {g.items.map((t, i) => (
-                <MovementRow key={t.id} t={t} state={state} onDelete={remove} last={i === g.items.length - 1} />
+                <MovementRow key={t.id} t={t} state={state} debtCents={paymentDebt.get(t.id)} onDelete={remove} last={i === g.items.length - 1} />
               ))}
             </View>
           </View>

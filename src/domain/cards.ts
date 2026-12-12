@@ -1,4 +1,5 @@
 import { lastCutoffOn, paymentDueAfter } from './card-cycle';
+import { inCapturedBalance, linkedToCapturedCharge } from './captured-balance';
 import { addDays, addMonths, daysBetween, dateOf, ymOf } from './dates';
 import { sum } from './money';
 import { msiPlanAsFixedExpense, msiTransactionIds } from './msi';
@@ -35,6 +36,7 @@ export interface CardStatus {
 export const CARD_SOON_DAYS = 5;
 
 export { lastCutoffOn, paymentDueAfter };
+export { balanceIncludesUntil, inCapturedBalance, linkedToCapturedCharge } from './captured-balance';
 
 function stateOf(pending: number, daysToPayment: number): CardState {
   if (pending <= 0) return 'paid';
@@ -56,29 +58,9 @@ function netCharges(txs: Transaction[], from: ISODate, to: ISODate): number {
 type AutoSource = Pick<FinanceState, 'msiPlans' | 'fixedExpenses'> & { transactions?: Transaction[] };
 const NO_AUTO: AutoSource = { msiPlans: [], fixedExpenses: [] };
 
-/** Día hasta el que el saldo capturado ya trae los cargos de pagos fijos: el de la captura o, sin él, su corte. */
-export function balanceIncludesUntil(card: CreditCard): ISODate | undefined {
-  return card.balanceAsOf ?? card.statementCutoff;
-}
-
-/**
- * El cargo de un pago fijo (gym) cobrado hasta el día en que capturaste «¿Cuánto debes hoy?» ya viene
- * en ese saldo: no se suma otra vez. Las mensualidades MSI siguen su propia regla (fecha límite).
- */
-export function inCapturedBalance(card: CreditCard, c: Pick<AutoCharge, 'date' | 'installment'>): boolean {
-  const until = balanceIncludesUntil(card);
-  return !c.installment && !!until && c.date <= until;
-}
-
 /** Cargos automáticos de la tarjeta en el rango que todavía no vienen en el saldo capturado. */
 function cardAutoCharges(auto: AutoSource, card: CreditCard, range: DateRange): AutoCharge[] {
   return autoCharges(auto, range).filter((c) => c.cardId === card.id && !inCapturedBalance(card, c));
-}
-
-/** Un gasto registrado a mano como el cargo de un pago fijo que ya venía en el saldo capturado. */
-export function linkedToCapturedCharge(card: CreditCard, t: Transaction): boolean {
-  const date = t.autoChargeKey?.split('@')[1];
-  return !!date && inCapturedBalance(card, { date, installment: false });
 }
 
 /**
