@@ -4,6 +4,7 @@ import { Text } from '@/components/text';
 
 import { AccountsCard } from '@/components/accounts-card';
 import { askBackupPassword, askExportChoice } from '@/features/backup/backup-password';
+import { BudgetPeriodSettings } from '@/features/budget/period-settings';
 import { DailyNudgeSettings } from '@/features/reminders/daily-nudge-settings';
 import { Segmented } from '@/components/form';
 import { Screen } from '@/components/screen';
@@ -253,6 +254,7 @@ export default function SettingsScreen() {
         />
       </SettingsGroup>
       <AccountsCard state={state} onPressAccount={accountMenu} />
+      <BudgetPeriodSettings />
       <SettingsGroup title="Tu dinero">
         <SettingsRow icon="building.columns.fill" tint={tiles.blue} label="Nueva cuenta" onPress={() => router.push('/cuenta-nueva')} />
         <SettingsRow icon="banknote.fill" tint={tiles.teal} label="Ingresos" detail="Cuánto te pagan y dónde te deposita" onPress={() => router.push('/ingresos')} />

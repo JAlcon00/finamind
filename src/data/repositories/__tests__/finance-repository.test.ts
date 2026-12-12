@@ -395,3 +395,17 @@ describe('P6: carga rápida de movimientos', () => {
     expect(Object.keys(first).sort()).toEqual(fields.sort());
   });
 });
+
+describe('periodo del presupuesto', () => {
+  it('cambiar a semana guarda los montos convertidos junto con el periodo', async () => {
+    const goalId = await repo.addGoal({ name: 'Viaje', targetCents: 1000000, initialCents: 0, color: '#000', contributionCents: 52000 });
+    const st = await repo.loadState();
+    expect(st.settings.period).toBe('monthly');
+    const buckets = st.budget.buckets.map((b) => (b.key === 'fixed' ? { ...b, amountCents: 50000 } : b));
+    await repo.switchPeriod('weekly', 1, { buckets, goals: [{ id: goalId, contributionCents: 12000 }] });
+    const after = await repo.loadState();
+    expect(after.settings).toEqual({ period: 'weekly', weekStartsOn: 1 });
+    expect(after.budget.buckets.find((b) => b.key === 'fixed')?.amountCents).toBe(50000);
+    expect(after.goals[0].contributionCents).toBe(12000);
+  });
+});

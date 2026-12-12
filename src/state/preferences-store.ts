@@ -9,6 +9,9 @@ export const DEFAULT_NUDGE_HOUR = 20;
 
 export type ThemePreference = 'light' | 'dark' | 'system';
 
+/** Presupuesto por mes: qué muestra "Puedes gastar" en el Inicio, lo del mes o tu parte de esta semana. */
+export type SpendView = 'month' | 'week';
+
 interface PreferencesState {
   theme: ThemePreference;
   setTheme: (theme: ThemePreference) => void;
@@ -33,6 +36,8 @@ interface PreferencesState {
   /** Versión de los Términos y del Aviso de privacidad que aceptó (LEGAL_VERSION) y cuándo; nulo = aún no. */
   legalAccepted: { version: string; at: string } | null;
   acceptLegal: (version: string) => void;
+  spendView: SpendView;
+  setSpendView: (view: SpendView) => void;
 }
 
 /** Preferencias de la app guardadas en el teléfono (RF-73). */
@@ -55,6 +60,8 @@ export const usePreferences = create<PreferencesState>()(
       setDashboard: (dashboard) => set({ dashboard }),
       legalAccepted: null,
       acceptLegal: (version) => set({ legalAccepted: { version, at: new Date().toISOString() } }),
+      spendView: 'month',
+      setSpendView: (spendView) => set({ spendView }),
     }),
     { name: 'finamind-preferences', storage: createJSONStorage(() => Storage) },
   ),

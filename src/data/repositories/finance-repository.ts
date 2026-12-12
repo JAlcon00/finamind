@@ -10,6 +10,7 @@ import type {
   CreditCard,
   MsiPlan,
   PeriodClose,
+  PeriodSwitch,
   FinanceState,
   FixedExpense,
   Goal,
@@ -529,6 +530,15 @@ export function createFinanceRepository(db: DB) {
 
     async setPeriod(period: BudgetPeriod, weekStartsOn: Weekday): Promise<void> {
       await db.update(s.settings).set({ budgetPeriod: period, weekStartsOn }).where(eq(s.settings.id, 1));
+    },
+
+    /** Cambia el periodo del presupuesto y guarda los montos ya convertidos (periodSwitch) en una sola transacción. */
+    async switchPeriod(period: BudgetPeriod, weekStartsOn: Weekday, change: PeriodSwitch): Promise<void> {
+      db.transaction((t) => {
+        for (const b of change.buckets) t.update(s.buckets).set({ amountCents: b.amountCents ?? null }).where(eq(s.buckets.key, b.key)).run();
+        for (const g of change.goals) t.update(s.goals).set({ contributionCents: g.contributionCents, updatedAt: now() }).where(eq(s.goals.id, g.id)).run();
+        t.update(s.settings).set({ budgetPeriod: period, weekStartsOn }).where(eq(s.settings.id, 1)).run();
+      });
     },
 
     async getOnboarding(): Promise<OnboardingStatus> {
