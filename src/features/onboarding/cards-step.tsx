@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 import { CardForm } from '@/components/card-form';
 import { Field, FormScreen, MoneyField, PrimaryButton, TextField, moneyValue } from '@/components/form';
-import { cardStatus, cardStatusIn, fixedSource, formatMXN, msiAsFixedExpense, todayISO } from '@/domain';
+import { cardStatus, cardStatusIn, fixedSource, formatDate, formatMXN, msiAsFixedExpense, todayISO } from '@/domain';
 import { confirmNotDuplicate } from '@/features/debts/confirm-not-duplicate';
 import { useFinance } from '@/state/finance-store';
 
@@ -58,7 +58,7 @@ export function CardsStep({ next }: StepProps) {
             title: c.name,
             detail: `Cierra el ${c.cutoffDay} · pagas a más tardar el ${c.paymentDay} · debes ${formatMXN(c.statementBalanceCents)}`,
           })),
-          ...msi.map((m) => ({ id: m.id, title: m.name, detail: `A meses: ${formatMXN(m.amountCents)} al mes hasta ${m.endDate}` })),
+          ...msi.map((m) => ({ id: m.id, title: m.name, detail: `A meses: ${formatMXN(m.amountCents)} al mes hasta el ${formatDate(m.endDate as string)}` })),
         ]}
         onRemove={(id) => mutate((r) => (cards.some((c) => c.id === id) ? r.deleteCard(id) : r.deleteFixedExpense(id)))}
       />

@@ -113,7 +113,7 @@ function spentOf(key: BucketKey, spent: ReturnType<typeof bucketSpending>): numb
 function allocate(state: FinanceState, range: DateRange, today: ISODate) {
   const income = periodIncome(state.incomes, state.transactions, range, state.settings).total;
   const commitments = fixedCommitments(state, range, today);
-  const spent = bucketSpending(state, range);
+  const spent = bucketSpending(state, range, today);
   const active = enabledBuckets(state.budget.buckets);
   let remaining = income;
   const buckets = active.map((b): BucketAllocation => {

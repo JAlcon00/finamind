@@ -33,7 +33,7 @@ export function buildDashboard(state: FinanceState, range: DateRange, today: ISO
     range,
     budget,
     health: healthScore(state, range, today),
-    totals: periodTotals(state.transactions, range, state),
+    totals: periodTotals(state.transactions, range, state, today),
     incomeCents: budget.incomeCents,
     freeAvailableCents: Math.max(0, budget.freeAvailableCents),
     byCategory,

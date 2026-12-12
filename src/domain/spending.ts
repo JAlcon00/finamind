@@ -82,6 +82,11 @@ export function autoCharges(src: AutoSource, range: DateRange): AutoCharge[] {
 
 const sumAuto = (list: AutoCharge[]) => list.reduce((a, c) => a + c.amountCents, 0);
 
+/** Cargos automáticos del rango que ya llegaron: uno que vence después de `asOf` todavía no es gasto. */
+function autoChargesUntil(src: AutoSource, range: DateRange, asOf?: ISODate): AutoCharge[] {
+  return autoCharges(src, asOf && asOf < range.end ? { start: range.start, end: asOf } : range);
+}
+
 /**
  * FM-47: un pago de tarjeta es gasto solo por la parte que cubre deuda que nunca anotaste como compra
  * (lo que debías antes de usar la app, intereses y comisiones). Lo que paga compras ya anotadas es una
@@ -171,11 +176,12 @@ function countedTxs(txs: Transaction[], plans: MsiPlan[], range: DateRange): Tra
  * RN-06 (FM-34, criterio único): consumo de cada cubeta en el periodo.
  * - Toda compra consume la cubeta de su categoría el día que se hace, con cuenta o con tarjeta.
  * - Una compra a MSI y los gastos fijos que pagas con tarjeta consumen Fijos solos, en su fecha (cargos automáticos).
+ *   Con `asOf` (hoy), los que vencen después todavía no cuentan: la mensualidad del 25 no es gasto el día 12.
  * - Pagar la tarjeta es una transferencia: no consume ninguna cubeta (la compra ya contó), salvo la parte
  *   que cubre deuda sin presupuestar (de antes de la app, intereses, comisiones): esa gasta Fijos (FM-47).
  * - Ahorro: aportaciones a metas menos retiros.
  */
-export function bucketSpending(state: FinanceState, range: DateRange): BucketSpending {
+export function bucketSpending(state: FinanceState, range: DateRange, asOf?: ISODate): BucketSpending {
   const cats = new Map(state.categories.map((c) => [c.id, c]));
   const out: BucketSpending = { fixed: 0, free: 0, savings: 0, extra: {} };
   for (const t of countedTxs(state.transactions, state.msiPlans, range)) {
@@ -185,7 +191,7 @@ export function bucketSpending(state: FinanceState, range: DateRange): BucketSpe
     if (key === 'fixed' || key === 'free' || key === 'savings') out[key] += amount;
     else out.extra[key] = (out.extra[key] ?? 0) + amount;
   }
-  out.fixed += sumAuto(autoCharges(state, range)) + sumDebt(cardDebtPayments(state, range));
+  out.fixed += sumAuto(autoChargesUntil(state, range, asOf)) + sumDebt(cardDebtPayments(state, range));
   return out;
 }
 
@@ -238,9 +244,9 @@ export interface PeriodTotals {
 
 /**
  * Totales registrados en el periodo. El gasto incluye compras con tarjeta, los cargos automáticos que vencen
- * y, si `auto` trae las tarjetas, la parte de cada pago de tarjeta que cubre deuda sin presupuestar (FM-47).
+ * (con `asOf`, solo los que ya llegaron) y, si `auto` trae las tarjetas, la parte de cada pago de tarjeta que cubre deuda sin presupuestar (FM-47).
  */
-export function periodTotals(txs: Transaction[], range: DateRange, auto: AutoSource = { msiPlans: [], fixedExpenses: [] }): PeriodTotals {
+export function periodTotals(txs: Transaction[], range: DateRange, auto: AutoSource = { msiPlans: [], fixedExpenses: [] }, asOf?: ISODate): PeriodTotals {
   const src = { ...auto, transactions: auto.transactions ?? txs };
   const out: PeriodTotals = { incomeCents: 0, expenseCents: 0, savingCents: 0 };
   for (const t of countedTxs(txs, src.msiPlans, range)) {
@@ -249,6 +255,6 @@ export function periodTotals(txs: Transaction[], range: DateRange, auto: AutoSou
     else if (t.type === 'saving') out.savingCents += t.amountCents;
     else if (t.type === 'goal_withdrawal') out.savingCents -= t.amountCents;
   }
-  out.expenseCents += sumAuto(autoCharges(src, range)) + sumDebt(cardDebtPayments(src, range));
+  out.expenseCents += sumAuto(autoChargesUntil(src, range, asOf)) + sumDebt(cardDebtPayments(src, range));
   return out;
 }
