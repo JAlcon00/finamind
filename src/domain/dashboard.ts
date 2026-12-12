@@ -1,6 +1,7 @@
 import { computeBudget, type BudgetResult } from './budget';
 import { healthScore, type HealthResult } from './health';
 import { periodTotals, spendingByCategory, type CategorySpending, type PeriodTotals } from './spending';
+import { committedByCategory, startingPoint, type StartingPoint } from './starting-point';
 import type { DateRange, FinanceState, ISODate } from './types';
 
 export interface Dashboard {
@@ -15,6 +16,10 @@ export interface Dashboard {
   /** RF-61: gasto por categoría (solo positivos) y top 5. */
   byCategory: CategorySpending[];
   top5: CategorySpending[];
+  /** Cifras del onboarding (cuentas, deudas, metas) para que el Inicio no salga en $0 al empezar. */
+  start: StartingPoint;
+  /** Pagos fijos del periodo por categoría: lo que muestra la dona mientras no hay gastos. */
+  committed: CategorySpending[];
 }
 
 /** FM-13: todo lo que muestra el dashboard en una sola pasada. */
@@ -30,5 +35,7 @@ export function buildDashboard(state: FinanceState, range: DateRange, today: ISO
     freeAvailableCents: Math.max(0, budget.freeAvailableCents),
     byCategory,
     top5: byCategory.slice(0, 5),
+    start: startingPoint(state, range, today),
+    committed: committedByCategory(state, range),
   };
 }

@@ -23,6 +23,7 @@ export * from './period';
 export * from './period-close';
 export * from './schedule';
 export * from './spending';
+export * from './starting-point';
 export * from './types';
 export * from './links';
 export * from './lock';
