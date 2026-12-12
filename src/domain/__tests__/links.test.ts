@@ -60,9 +60,12 @@ describe('Tarjetas de crédito como gasto fijo', () => {
     // Los pagos se aplican primero a la deuda sin presupuestar.
     const pago = { id: 'p', date: '2026-11-25', type: 'card_payment' as const, amountCents: 150000, cardId: 'c' };
     expect(cardUnbudgetedDebt(tdc, { ...s, transactions: [compra, pago] }, '2026-12-01')).toBe(50000);
-    // Un pago antes del corte ya pagó compras registradas: lo que queda del saldo es deuda sin presupuestar.
-    const pagoViejo = { ...pago, id: 'pv', date: '2026-11-10', amountCents: 100000 };
+    // Un pago antes del corte, después de la compra, ya pagó esa compra: lo que queda del saldo es deuda sin presupuestar.
+    const pagoViejo = { ...pago, id: 'pv', date: '2026-11-18', amountCents: 100000 };
     expect(cardUnbudgetedDebt(tdc, { ...s, transactions: [compra, pagoViejo] }, '2026-12-01')).toBe(300000);
+    // FM-47: si pagaste antes de la compra, ese pago solo pudo ir a la deuda vieja.
+    const pagoAntes = { ...pagoViejo, date: '2026-11-10' };
+    expect(cardUnbudgetedDebt(tdc, { ...s, transactions: [compra, pagoAntes] }, '2026-12-01')).toBe(200000);
     // Si todo el saldo son compras registradas, la tarjeta no aparta nada en Fijos.
     expect(cardCommitments(stateWith({ cards: [tdc], transactions: [{ ...compra, amountCents: 300000 }] }), DEC, '2026-12-01')).toEqual([]);
   });

@@ -398,7 +398,15 @@ Formato Dado / Cuando / Entonces. Cada historia también cumple la Definición d
 - Lo que ya guardé desde el día del pago hasta antes del siguiente se descuenta; si ya está todo, no pregunta. Tampoco pregunta si aún no me pagan o no tengo metas sin cumplir.
 - El widget "De tu pago" en Inicio avisa "¿Mando $X de ahorro a tu meta? Toca aquí" cuando falta mandarlo.
 
-**FM-47 Pasar dinero entre mis cuentas** (pedido del 12/12/2026)
+**FM-47 Que el pago de mi tarjeta cuente como gasto sin contar doble** (pedido del 12/12/2026)
+
+- Dado que pago la tarjeta, la parte del pago que cubre deuda que nunca anoté como compra (lo que debía antes de usar la app, intereses y comisiones) cuenta como gasto: en el estado del mes, en gastos por categoría («Deuda de tarjetas»), en Pagos fijos y en el semáforo.
+- Lo que paga compras que ya anoté no se vuelve a contar: esas compras contaron el día que las hice.
+- Un pago antes del corte paga primero las compras anotadas que ya existían; uno después del corte va primero a la deuda sin anotar. Nunca cuenta como gasto más que esa deuda.
+- Al guardar el siguiente estado de cuenta, la deuda vieja que ya pagué no se vuelve a apartar en Pagos fijos (antes se apartaba otra vez).
+- En Movimientos, cada pago de tarjeta dice «Cuenta como gasto», «$X cuenta como gasto» o «Paga compras ya anotadas».
+
+**FM-48 Pasar dinero entre mis cuentas** (pedido del 12/12/2026)
 
 - Dado que me pagan en BanBajío (nómina) y lo paso todo a Nu, cuando anoto "Entre cuentas" de BanBajío a Nu por $15,000, entonces BanBajío baja $15,000 y Nu sube $15,000; no es gasto, no es otro ingreso, no gasta lo apartado y no cambia mi calificación.
 - En Ajustes > Ingresos puedo decir "¿Lo pasas a otra cuenta en cuanto llega?" para cada ingreso fijo. Al anotar ese ingreso aparece "Ya lo pasé a Nu" encendido y se guarda también el paso a Nu con el mismo día y monto.
