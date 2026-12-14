@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Switch, View } from 'react-native';
 import { Text } from '@/components/text';
@@ -7,6 +7,7 @@ import { CardLookFields, emptyLookDraft } from '@/components/card-look-fields';
 import { Field, FormScreen, MoneyField, PrimaryButton, Segmented, TextField } from '@/components/form';
 import { cardLookFromInput, nextDesignKey, parseMXN, type AccountType } from '@/domain';
 import { useFinance } from '@/state/finance-store';
+import { goBack } from '@/services/navigation';
 
 export const ACCOUNT_TYPES: { value: AccountType; label: string }[] = [
   { value: 'cash', label: 'Efectivo' },
@@ -35,7 +36,7 @@ export default function NewAccountScreen() {
   const save = async () => {
     if (balanceCents === null) return;
     await mutate((r) => r.addAccount({ name: label, type, initialBalanceCents: balanceCents, isDefault, ...(isDebit ? cardLookFromInput(look) : {}) }));
-    router.back();
+    goBack();
   };
 
   return (

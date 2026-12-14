@@ -1,4 +1,4 @@
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 
 import { CardLookFields, lookDraftFrom } from '@/components/card-look-fields';
@@ -6,6 +6,7 @@ import { FormScreen, PrimaryButton } from '@/components/form';
 import { cardDesign, cardLookFromInput } from '@/domain';
 import { confirm } from '@/services/confirm';
 import { useFinance } from '@/state/finance-store';
+import { goBack } from '@/services/navigation';
 
 /** Cambiar nombre, etiqueta, últimos 4, red y color de una tarjeta de crédito (`card`) o de débito (`account`). */
 export default function CustomizeCardScreen() {
@@ -21,7 +22,7 @@ export default function CustomizeCardScreen() {
     if (!valid || !(await confirm({ title: '¿Guardar los cambios?', message: `${look.name.trim()} se verá como en la vista previa.`, confirmLabel: 'Guardar' }))) return;
     const patch = { name: look.name.trim(), ...cardLookFromInput(look) };
     await mutate((r) => (kind === 'card' ? r.updateCard(item.id, patch) : r.updateAccount(item.id, patch)));
-    router.back();
+    goBack();
   };
 
   return (

@@ -1,4 +1,4 @@
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 
 import { Field, FormScreen, MoneyField, PrimaryButton, moneyText } from '@/components/form';
@@ -7,6 +7,7 @@ import { Text } from '@/components/text';
 import { accountBalance, formatMXN, initialBalanceFor, parseMXN } from '@/domain';
 import { confirm } from '@/services/confirm';
 import { useFinance } from '@/state/finance-store';
+import { goBack } from '@/services/navigation';
 
 /** Corregir el saldo de una cuenta con lo que marca hoy la app del banco. */
 export default function AccountBalanceScreen() {
@@ -28,7 +29,7 @@ export default function AccountBalanceScreen() {
     });
     if (!ok) return;
     await mutate((r) => r.updateAccount(account.id, { initialBalanceCents: initialBalanceFor(account, state.transactions, cents) }));
-    router.back();
+    goBack();
   };
 
   return (

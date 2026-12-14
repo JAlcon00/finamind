@@ -1,5 +1,5 @@
 import * as Haptics from 'expo-haptics';
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { Stack, useLocalSearchParams } from 'expo-router';
 import { useMemo } from 'react';
 import { View } from 'react-native';
 import { Text } from '@/components/text';
@@ -9,6 +9,7 @@ import { Card, CardTitle } from '@/components/screen';
 import { cardDebt, formatDate, formatMXN, payoffAsFixedExpenses, payoffPlanForCard, todayISO } from '@/domain';
 import { EstimateNote } from '@/features/legal/estimate-note';
 import { useFinance } from '@/state/finance-store';
+import { goBack } from '@/services/navigation';
 
 /** FM-15: "quiero pagar todo lo que debo" (RF-44, RN-09). */
 export default function PayoffScreen() {
@@ -24,7 +25,7 @@ export default function PayoffScreen() {
   const accept = async () => {
     await mutate((r) => r.acceptPayoffPlan(card.id, plan.debtCents, payoffAsFixedExpenses(plan, card, 'otros')));
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    router.back();
+    goBack();
   };
 
   return (
