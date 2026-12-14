@@ -420,7 +420,7 @@ Formato Dado / Cuando / Entonces. Cada historia también cumple la Definición d
 - En Movimientos, "Te falta pagar" y "Al final del mes" incluyen lo que vence antes de mi primer sueldo del mes siguiente.
 - El presupuesto es por mes de entrada: el onboarding ya no pregunta el periodo (cada cuánto me pagan se pregunta en cada ingreso). En Ajustes › Presupuesto por puedo elegir mes, quincena o semana; al cambiar, lo que aparté en pesos y las aportaciones elegidas a metas se convierten para valer lo mismo.
 - Migración 0016: quien tenía semana o quincena pasa a mes una sola vez, con esos montos convertidos.
-- En el Inicio, "Puedes gastar" tiene un botón Mes | Semana. Semana = lo que me quedaba de "Para gastar" al empezar la semana repartido entre los días que faltan del mes, menos lo que ya gasté esta semana. Si gasto de menos, la siguiente semana me toca más.
+- En el Inicio, "Puedes gastar" tiene un botón Mes | Semana. Semana = lo que me quedaba de "Para gastar" al empezar la semana repartido entre los días que faltan del mes, menos lo que ya gasté esta semana. Si gasto de menos, la siguiente semana me toca más. (Reemplazado por FM-53.)
 
 **FM-50 Un cargo automático cuenta como gasto cuando llega** (pedido del 12/12/2026)
 
@@ -439,6 +439,13 @@ Formato Dado / Cuando / Entonces. Cada historia también cumple la Definición d
 - Corregir no es un aumento: reemplaza monto, frecuencia y fecha del primer pago y borra los cambios de monto anteriores. Lo que ya anoté como recibido no cambia.
 - En Ajustes › Presupuesto por elijo el día en que empieza mi semana (si cortan el jueves, empieza el viernes) y, si presupuesto por mes o quincena, el día del mes en que empieza (mes: 1 a 28, el 5 = del 5 al 4; quincena: 1 a 13 y la otra 15 días después). Pide confirmación.
 - Migración 0017: `settings.period_start_day` (1 por omisión).
+
+**FM-53 Ver solo la planeación del mes, la quincena o la semana** (pedido del 14/12/2026)
+
+- Arriba del Inicio hay un filtro Mes | Quincena | Semana. Lo que elijo cambia todo el Inicio a la vez: las fechas de arriba, "Puedes gastar", "Te entra", "Gastaste", ¿Cómo vas?, los apartados y la dona. Nada del mes se mezcla con lo de la semana (antes "Puedes gastar" tenía su propio botón Mes | Semana y la semana mostraba "Queda del mes").
+- Dado que presupuesto por mes y gano $24,000 al mes, en Semana "Te entra" es $5,538 ($24,000 × 12 ÷ 52) y solo cuenta lo que gasté esta semana; en Quincena es la mitad del mes.
+- Lo que aparté en pesos y las aportaciones a metas se ven convertidas al periodo elegido, sin cambiar mis Ajustes. Si mi mes empieza el 20, mis quincenas van del 5 al 19 y del 20 al 4.
+- Al abrir la app sale el periodo de Ajustes › Presupuesto por; si elijo otro, la app lo recuerda. "Lo que entró y salió" y la tendencia siguen siendo por mes.
 
 ## 6. Definición de Listo (para empezar una historia)
 

@@ -5,7 +5,8 @@ import { Text } from '@/components/text';
 
 import { AddMovementButton } from '@/components/add-button';
 import { Screen } from '@/components/screen';
-import { buildDashboard, currentPaycheck, formatDate, monthStatement, monthlyTrend, normalizeLayout, periodOf, todayISO, type DashboardLayout } from '@/domain';
+import { Segmented } from '@/components/form';
+import { buildDashboard, currentPaycheck, formatDate, monthStatement, monthlyTrend, normalizeLayout, periodOf, todayISO, viewAs, type BudgetPeriod, type DashboardLayout } from '@/domain';
 import { CARD_META, DashboardEditor } from '@/features/dashboard/dashboard-editor';
 import { WidgetGrid } from '@/features/dashboard/widget-grid';
 import { WidgetView, type WidgetData } from '@/features/dashboard/widget-views';
@@ -20,6 +21,12 @@ function updateLayout(fn: (layout: DashboardLayout) => DashboardLayout) {
   const { dashboard, setDashboard } = usePreferences.getState();
   setDashboard(fn(normalizeLayout(dashboard)));
 }
+
+const PERIOD_OPTIONS: { value: BudgetPeriod; label: string }[] = [
+  { value: 'monthly', label: 'Mes' },
+  { value: 'semimonthly', label: 'Quincena' },
+  { value: 'weekly', label: 'Semana' },
+];
 
 function EditToggle({ editing, onPress }: { editing: boolean; onPress: () => void }) {
   const colors = usePalette();
@@ -49,7 +56,14 @@ export default function HomeScreen() {
   const layout = useMemo(() => normalizeLayout(saved), [saved]);
   const [editing, setEditing] = useState(false);
   const today = todayISO();
-  const d = useMemo(() => buildDashboard(state, periodOf(today, state.settings), today), [state, today]);
+  // Filtro Mes | Quincena | Semana: todo el Inicio se cuenta por ese periodo, sin mezclar uno con otro.
+  const chosen = usePreferences((p) => p.spendView);
+  const setView = usePreferences((p) => p.setSpendView);
+  const view = chosen ?? state.settings.period;
+  const d = useMemo(() => {
+    const seen = viewAs(state, view);
+    return buildDashboard(seen, periodOf(today, seen.settings), today);
+  }, [state, view, today]);
   const trend = useMemo(() => monthlyTrend(state.transactions, today, 6, state), [state, today]);
   const statement = useMemo(() => monthStatement(state, today, today), [state, today]);
   const paycheck = useMemo(() => currentPaycheck(state, today), [state, today]);
@@ -74,6 +88,16 @@ export default function HomeScreen() {
           {editing ? null : <AddMovementButton />}
         </View>
       }>
+      {editing ? null : (
+        <View className="mb-3">
+          <Segmented
+            options={PERIOD_OPTIONS}
+            value={view}
+            // Elegir el periodo de Ajustes vuelve a seguirlo si después lo cambias ahí.
+            onChange={(v) => setView(v === state.settings.period ? null : v)}
+          />
+        </View>
+      )}
       <WidgetGrid
         layout={layout}
         editing={editing}

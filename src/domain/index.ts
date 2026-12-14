@@ -33,7 +33,6 @@ export * from './transfers';
 export * from './trend';
 export * from './reorder';
 export * from './widgets';
-export * from './week-view';
 export * from './statement';
 export * from './paycheck';
 export * from './paycheck-goals';

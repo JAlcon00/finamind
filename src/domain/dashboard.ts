@@ -2,8 +2,7 @@ import { computeBudget, type BudgetResult } from './budget';
 import { healthScore, type HealthResult } from './health';
 import { periodTotals, spendingByCategory, type CategorySpending, type PeriodTotals } from './spending';
 import { committedByCategory, startingPoint, type StartingPoint } from './starting-point';
-import type { DateRange, FinanceState, ISODate } from './types';
-import { weekView, type WeekView } from './week-view';
+import type { BudgetPeriod, DateRange, FinanceState, ISODate } from './types';
 
 export interface Dashboard {
   range: DateRange;
@@ -21,8 +20,8 @@ export interface Dashboard {
   start: StartingPoint;
   /** Pagos fijos del periodo por categoría: lo que muestra la dona mientras no hay gastos. */
   committed: CategorySpending[];
-  /** Presupuesto por mes: tu parte de "Para gastar" de esta semana. Null si presupuestas por semana o quincena. */
-  week: WeekView | null;
+  /** Periodo con el que se cuenta todo: mes, quincena o semana (el filtro del Inicio). */
+  period: BudgetPeriod;
 }
 
 /** FM-13: todo lo que muestra el dashboard en una sola pasada. */
@@ -40,6 +39,6 @@ export function buildDashboard(state: FinanceState, range: DateRange, today: ISO
     top5: byCategory.slice(0, 5),
     start: startingPoint(state, range, today),
     committed: committedByCategory(state, range),
-    week: state.settings.period === 'monthly' ? weekView(state, budget, today) : null,
+    period: state.settings.period,
   };
 }

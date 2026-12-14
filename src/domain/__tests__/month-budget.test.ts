@@ -9,7 +9,6 @@ import { convertPerPeriod, periodOf } from '../period';
 import { DEFAULT_PERIOD, periodSwitch } from '../period-switch';
 import { monthStatement } from '../statement';
 import type { CreditCard, FinanceState, Transaction } from '../types';
-import { weekView } from '../week-view';
 import { inc, MONTHLY, SEMI, stateWith, WEEKLY } from './helpers';
 
 const DEC = periodOf('2026-12-01', MONTHLY);
@@ -103,32 +102,5 @@ describe('cambiar de periodo', () => {
     expect(r.buckets[1]).toEqual(s.budget.buckets[1]);
     expect(r.goals).toEqual([{ id: 'a', contributionCents: 52000 }]);
     expect(convertPerPeriod(500, 'monthly', 'monthly')).toBe(500);
-  });
-});
-
-describe('vista de la semana dentro del mes', () => {
-  it('reparte lo que queda de "Para gastar" entre los días que faltan del mes', () => {
-    const s = base({ incomes: [inc({ amountCents: 3100000, startDate: '2026-12-01' })], cards: [], transactions: [gasto('a', '2026-12-02', 100000), gasto('b', '2026-12-08', 20000)] });
-    const month = computeBudget(s, DEC, '2026-12-09');
-    // Del 7 al 13: 7 de los 25 días que faltaban al empezar la semana.
-    const w = weekView(s, month, '2026-12-09');
-    expect(w.range).toEqual({ start: '2026-12-07', end: '2026-12-13' });
-    const left = month.free.allocatedCents - 100000;
-    expect(w.allowanceCents).toBe(Math.round((left * 7) / 25));
-    expect(w.spentCents).toBe(20000);
-    expect(w.availableCents).toBe(w.allowanceCents - 20000);
-  });
-  it('la semana que cruza el mes se corta el último día', () => {
-    const s = base({ cards: [], transactions: [] });
-    const month = computeBudget(s, DEC, '2026-12-29');
-    const w = weekView(s, month, '2026-12-29');
-    expect(w.range).toEqual({ start: '2026-12-28', end: '2026-12-31' });
-    // Es lo último del mes: le toca todo lo que queda.
-    expect(w.allowanceCents).toBe(month.free.allocatedCents);
-    // La primera semana empieza el día 1 aunque sea martes.
-    expect(weekView(s, month, '2026-12-01').range.start).toBe('2026-12-01');
-    // Si ya te pasaste en el mes, no te toca nada.
-    const pasado = base({ cards: [], transactions: [gasto('x', '2026-12-01', 9000000)] });
-    expect(weekView(pasado, computeBudget(pasado, DEC, '2026-12-15'), '2026-12-15').allowanceCents).toBe(0);
   });
 });
