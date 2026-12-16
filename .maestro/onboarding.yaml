@@ -1,7 +1,7 @@
 appId: com.jalcon00.finamind
 name: onboarding
 ---
-# Onboarding de 3 pasos (FM-54): lo que te pagan, pagos fijos al mes y cuánto puedes gastar.
+# Onboarding de 3 pasos (FM-55): lo que te pagan, pagos fijos al mes y cuánto puedes gastar.
 # Montos: el campo escribe desde la derecha como en las apps de bancos ('500000' = $5,000.00).
 # Sin hideKeyboard: el teclado numérico no tiene botón para cerrarse; se cierra tocando un texto fijo que quede
 # arriba del teclado (las etiquetas de los campos se ven en MAYÚSCULAS).

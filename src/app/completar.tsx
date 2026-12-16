@@ -1,10 +1,11 @@
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { Stack, useLocalSearchParams } from 'expo-router';
 
 import { PROFILE_TASKS, type ProfileTask } from '@/domain';
 import { AccountsStep } from '@/features/onboarding/accounts-step';
 import { CardsStep } from '@/features/onboarding/cards-step';
 import { FixedStep } from '@/features/onboarding/fixed-step';
 import { GoalsStep } from '@/features/onboarding/goals-step';
+import { goBack } from '@/services/navigation';
 
 const TITLE: Record<ProfileTask, string> = {
   cards: 'Tarjetas de crédito',
@@ -13,11 +14,11 @@ const TITLE: Record<ProfileTask, string> = {
   goals: 'Tus metas',
 };
 
-/** FM-54: lo que el onboarding ya no pregunta, con los mismos pasos de antes, abierto desde «Completa tu perfil». */
+/** FM-55: lo que el onboarding ya no pregunta, con los mismos pasos de antes, abierto desde «Completa tu perfil». */
 export default function CompleteProfileScreen() {
   const { que } = useLocalSearchParams<{ que?: string }>();
   const task: ProfileTask = PROFILE_TASKS.includes(que as ProfileTask) ? (que as ProfileTask) : 'cards';
-  const done = () => router.back();
+  const done = () => goBack();
   return (
     <>
       <Stack.Screen options={{ title: TITLE[task] }} />

@@ -19,7 +19,7 @@ export function starterBuckets(buckets: BucketConfig[], fixedCents: number, inco
 }
 
 /**
- * FM-54, paso 2 de 3: un solo número con todo lo que pagas fijo al mes. El desglose (renta, luz,
+ * FM-55, paso 2 de 3: un solo número con todo lo que pagas fijo al mes. El desglose (renta, luz,
  * tarjetas a meses) se agrega después desde el Inicio para recibir avisos de cada pago.
  */
 export function FixedTotalStep({ next }: StepProps) {

@@ -2,15 +2,20 @@ import Storage from 'expo-sqlite/kv-store';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
-import { DEFAULT_LAYOUT, type DashboardLayout } from '@/domain';
+import { DEFAULT_LAYOUT, type BudgetPeriod, type DashboardLayout } from '@/domain';
 
 /** FM-43: 8:00 pm, cuando ya pasó casi todo el gasto del día. */
 export const DEFAULT_NUDGE_HOUR = 20;
 
 export type ThemePreference = 'light' | 'dark' | 'system';
 
-/** Presupuesto por mes: qué muestra "Puedes gastar" en el Inicio, lo del mes o tu parte de esta semana. */
-export type SpendView = 'month' | 'week';
+/** Filtro del Inicio: ver la planeación del mes, la quincena o la semana. Nulo = como presupuestas en Ajustes. */
+export type SpendView = BudgetPeriod | null;
+
+/** Antes el botón de "Puedes gastar" guardaba 'month' o 'week'. */
+function migrateSpendView(old: unknown): SpendView {
+  return old === 'week' ? 'weekly' : null;
+}
 
 interface PreferencesState {
   theme: ThemePreference;
@@ -38,7 +43,7 @@ interface PreferencesState {
   acceptLegal: (version: string) => void;
   spendView: SpendView;
   setSpendView: (view: SpendView) => void;
-  /** FM-54: sugerencias de «Completa tu perfil» que tocaste «Ahora no». */
+  /** FM-55: sugerencias de «Completa tu perfil» que tocaste «Ahora no». */
   profileDismissed: string[];
   dismissProfileTask: (task: string) => void;
 }
@@ -63,11 +68,19 @@ export const usePreferences = create<PreferencesState>()(
       setDashboard: (dashboard) => set({ dashboard }),
       legalAccepted: null,
       acceptLegal: (version) => set({ legalAccepted: { version, at: new Date().toISOString() } }),
-      spendView: 'month',
+      spendView: null,
       setSpendView: (spendView) => set({ spendView }),
       profileDismissed: [],
       dismissProfileTask: (task) => set((p) => ({ profileDismissed: [...(p.profileDismissed ?? []), task] })),
     }),
-    { name: 'finamind-preferences', storage: createJSONStorage(() => Storage) },
+    {
+      name: 'finamind-preferences',
+      storage: createJSONStorage(() => Storage),
+      version: 1,
+      migrate: (persisted, version) => {
+        const p = (persisted ?? {}) as Partial<PreferencesState>;
+        return (version < 1 ? { ...p, spendView: migrateSpendView(p.spendView) } : p) as PreferencesState;
+      },
+    },
   ),
 );

@@ -1,5 +1,5 @@
 import * as Haptics from 'expo-haptics';
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Alert, View } from 'react-native';
 import { Text } from '@/components/text';
@@ -27,6 +27,7 @@ import { announce } from '@/services/a11y';
 import { confirm } from '@/services/confirm';
 import { useFinance } from '@/state/finance-store';
 import { usePalette } from '@/theme/use-theme-sync';
+import { goBack } from '@/services/navigation';
 
 /** RF-52: aportar manualmente; al cruzar 25/50/75/100% la barra sube de nivel con vibración. */
 export default function GoalScreen() {
@@ -92,7 +93,7 @@ export default function GoalScreen() {
         style: 'destructive',
         onPress: async () => {
           await mutate((r) => r.deleteGoal(goal.id));
-          router.back();
+          goBack();
         },
       },
     ]);

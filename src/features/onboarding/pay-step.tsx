@@ -21,7 +21,7 @@ const FREQ_LABEL = Object.fromEntries(FREQS.map((f) => [f.value, f.label.toLower
 export const STARTER_ACCOUNT = 'Mi dinero';
 
 /**
- * FM-54, paso 1 de 3: bienvenida, cuánto te llega y cada cuánto. Sin cuentas que capturar: se crea
+ * FM-55, paso 1 de 3: bienvenida, cuánto te llega y cada cuánto. Sin cuentas que capturar: se crea
  * "Mi dinero" y ahí cae tu sueldo. Otros ingresos, cuentas y el día en que empieza tu semana van en Ajustes.
  */
 export function PayStep({ next }: StepProps) {

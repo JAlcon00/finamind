@@ -2,7 +2,7 @@ import { fixedSource } from './fixed-expenses';
 import type { FinanceState } from './types';
 
 /**
- * FM-54: lo que el onboarding ya no pregunta y se completa después desde el Inicio, una cosa a la vez.
+ * FM-55: lo que el onboarding ya no pregunta y se completa después desde el Inicio, una cosa a la vez.
  * Orden: lo que más cambia tus cifras primero (tarjetas y pagos fijos), luego cuentas y metas.
  */
 export type ProfileTask = 'cards' | 'fixed' | 'accounts' | 'goals';

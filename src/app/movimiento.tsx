@@ -1,5 +1,5 @@
 import * as Haptics from 'expo-haptics';
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Alert } from 'react-native';
 import { Text } from '@/components/text';
@@ -22,6 +22,7 @@ import {
   type SetForm,
 } from '@/features/movement/movement-form';
 import { announce } from '@/services/a11y';
+import { goBack } from '@/services/navigation';
 import { useFinance } from '@/state/finance-store';
 import { useToast } from '@/state/toast-store';
 
@@ -89,7 +90,7 @@ export default function MovementScreen() {
       const undo = () => mutate((r) => r.updateTransaction(txId, { ...tx, autoChargeKey: undefined, categoryId: joined.categoryId })).then(() => undefined);
       showToast(`Lo junté con el cargo de ${joined.name} para no contarlo dos veces`, undo);
     } else announce(editing ? 'Cambios guardados' : `${KIND_LABEL[f.kind]} guardado`);
-    router.back();
+    goBack();
   };
 
   const remove = () =>
@@ -102,7 +103,7 @@ export default function MovementScreen() {
         onPress: async () => {
           await mutate((r) => r.deleteTransaction(editing.id));
           announce('Movimiento borrado');
-          router.back();
+          goBack();
         },
       },
     ]);

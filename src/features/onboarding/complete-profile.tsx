@@ -18,7 +18,7 @@ const COPY: Record<ProfileTask, { icon: IconName; title: string; detail: string;
 };
 
 /**
- * FM-54: lo que el onboarding ya no pregunta se sugiere aquí, una cosa a la vez.
+ * FM-55: lo que el onboarding ya no pregunta se sugiere aquí, una cosa a la vez.
  * Desaparece cuando ya hay datos de ese tipo o cuando tocas «Ahora no».
  */
 export function CompleteProfileCard({ state }: { state: FinanceState }) {

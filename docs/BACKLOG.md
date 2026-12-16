@@ -420,7 +420,7 @@ Formato Dado / Cuando / Entonces. Cada historia también cumple la Definición d
 - En Movimientos, "Te falta pagar" y "Al final del mes" incluyen lo que vence antes de mi primer sueldo del mes siguiente.
 - El presupuesto es por mes de entrada: el onboarding ya no pregunta el periodo (cada cuánto me pagan se pregunta en cada ingreso). En Ajustes › Presupuesto por puedo elegir mes, quincena o semana; al cambiar, lo que aparté en pesos y las aportaciones elegidas a metas se convierten para valer lo mismo.
 - Migración 0016: quien tenía semana o quincena pasa a mes una sola vez, con esos montos convertidos.
-- En el Inicio, "Puedes gastar" tiene un botón Mes | Semana. Semana = lo que me quedaba de "Para gastar" al empezar la semana repartido entre los días que faltan del mes, menos lo que ya gasté esta semana. Si gasto de menos, la siguiente semana me toca más.
+- En el Inicio, "Puedes gastar" tiene un botón Mes | Semana. Semana = lo que me quedaba de "Para gastar" al empezar la semana repartido entre los días que faltan del mes, menos lo que ya gasté esta semana. Si gasto de menos, la siguiente semana me toca más. (Reemplazado por FM-53.)
 
 **FM-50 Un cargo automático cuenta como gasto cuando llega** (pedido del 12/12/2026)
 
@@ -440,7 +440,14 @@ Formato Dado / Cuando / Entonces. Cada historia también cumple la Definición d
 - En Ajustes › Presupuesto por elijo el día en que empieza mi semana (si cortan el jueves, empieza el viernes) y, si presupuesto por mes o quincena, el día del mes en que empieza (mes: 1 a 28, el 5 = del 5 al 4; quincena: 1 a 13 y la otra 15 días después). Pide confirmación.
 - Migración 0017: `settings.period_start_day` (1 por omisión).
 
-**FM-53 Anotar un gasto en 3 toques** (pedido del 16/12/2026, estrategia «FinaMind: estrategia para hacerla sencilla»)
+**FM-53 Ver solo la planeación del mes, la quincena o la semana** (pedido del 14/12/2026)
+
+- Arriba del Inicio hay un filtro Mes | Quincena | Semana. Lo que elijo cambia todo el Inicio a la vez: las fechas de arriba, "Puedes gastar", "Te entra", "Gastaste", ¿Cómo vas?, los apartados y la dona. Nada del mes se mezcla con lo de la semana (antes "Puedes gastar" tenía su propio botón Mes | Semana y la semana mostraba "Queda del mes").
+- Dado que presupuesto por mes y gano $24,000 al mes, en Semana "Te entra" es $5,538 ($24,000 × 12 ÷ 52) y solo cuenta lo que gasté esta semana; en Quincena es la mitad del mes.
+- Lo que aparté en pesos y las aportaciones a metas se ven convertidas al periodo elegido, sin cambiar mis Ajustes. Si mi mes empieza el 20, mis quincenas van del 5 al 19 y del 20 al 4.
+- Al abrir la app sale el periodo de Ajustes › Presupuesto por; si elijo otro, la app lo recuerda. "Lo que entró y salió" y la tendencia siguen siendo por mes.
+
+**FM-54 Anotar un gasto en 3 toques** (pedido del 16/12/2026, estrategia «FinaMind: estrategia para hacerla sencilla»)
 
 - Dado que toco «+», arriba solo elijo Gasto o Ingreso; escribo el monto, toco la categoría y Guardar. Fecha (hoy), nota y «Es una devolución» van en «Más opciones», que se abre solo si el movimiento ya tiene otra fecha, nota o es devolución.
 - «Pagar con» solo aparece si tengo más de una cuenta o una tarjeta. Con tarjeta veo una sola fila «De contado · 3 · 6 · 9 · 12 · 18 · 24 meses» (sin interruptor).
@@ -448,11 +455,11 @@ Formato Dado / Cuando / Entonces. Cada historia también cumple la Definición d
 - Pago de tarjeta se abre desde la tarjeta («Registrar pago») y Mover dinero desde el widget Cuentas o Ajustes › cuenta › «Mover dinero a otra cuenta». Editar uno ya guardado sigue igual.
 - Si un gasto con tarjeta parece un cargo que se cobra solo, se junta sin preguntar y aparece «Lo junté con el cargo de X · Deshacer»; al deshacer vuelve la categoría que elegí.
 
-**FM-54 Onboarding de 3 pasos y «Completa tu perfil»** (pedido del 16/12/2026)
+**FM-55 Onboarding de 3 pasos y «Completa tu perfil»** (pedido del 16/12/2026)
 
 - Dado que abro la app por primera vez, en el paso 1 elijo cada cuánto me pagan (Semanal, Catorcenal, Quincenal, Mensual), cuánto me llega cada vez y mi próximo pago, y acepto los Términos. La app crea sola la cuenta «Mi dinero» y ahí cae mi sueldo. La semana empieza en lunes (se cambia en Ajustes).
 - En el paso 2 escribo un solo número con lo que pago fijo al mes, o toco «No tengo pagos fijos». Pagos fijos va primero y se guarda 10 % de ahorro sin preguntarme porcentajes ni prioridades.
-- En el paso 3 veo «Este mes puedes gastar $X» y lo que me toca por semana, y toco «Empezar».
+- En el paso 3 veo «Este mes puedes gastar $X» y toco «Empezar».
 - En el Inicio aparece una tarjeta «Completa tu perfil» con una sugerencia a la vez: tarjeta de crédito, pagos fijos uno por uno, otras cuentas y metas. Abre los mismos formularios de antes. Se quita cuando ya tengo datos de ese tipo o toco «Ahora no».
 - Quien ya terminó el onboarding no ve cambios en sus datos.
 

@@ -1,5 +1,4 @@
 import * as Haptics from 'expo-haptics';
-import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { Text } from '@/components/text';
@@ -9,6 +8,7 @@ import { HelpButton } from '@/components/help-button';
 import { Card } from '@/components/screen';
 import { closeToSavingsTx, formatDate, formatMXN, pendingPeriodClose, todayISO } from '@/domain';
 import { useFinance } from '@/state/finance-store';
+import { goBack } from '@/services/navigation';
 
 /** FM-16: "¿Lo guardo en Ahorro o lo dejo para gastar?" (RF-33, RN-12). */
 export default function PeriodCloseScreen() {
@@ -29,7 +29,7 @@ export default function PeriodCloseScreen() {
     };
     await mutate((r) => r.closePeriod(base, destination === 'savings' ? closeToSavingsTx(pending, goal) : null));
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    router.back();
+    goBack();
   };
 
   return (

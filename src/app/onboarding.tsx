@@ -14,7 +14,7 @@ const STEPS: ((p: StepProps) => React.JSX.Element)[] = [PayStep, FixedTotalStep]
 const TOTAL = STEPS.length + 1;
 
 /**
- * FM-08 + FM-54: onboarding obligatorio en 3 pasos: cuánto te pagan, cuánto pagas fijo al mes y
+ * FM-08 + FM-55: onboarding obligatorio en 3 pasos: cuánto te pagan, cuánto pagas fijo al mes y
  * cuánto puedes gastar. Cuentas, tarjetas, pagos fijos uno por uno y metas se completan después desde
  * el Inicio («Completa tu perfil»). Cada paso se guarda en SQLite: si cierras la app continúas donde te quedaste.
  */
