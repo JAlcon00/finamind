@@ -139,6 +139,7 @@ export default function RootLayout() {
             {/* S1: con la app bloqueada se cierran las hojas abiertas y ningún enlace finamind:// puede abrirlas. */}
             <Stack.Protected guard={!locked}>
               <Stack.Screen name="movimiento" options={{ ...modal, title: 'Movimiento' }} />
+              <Stack.Screen name="completar" options={{ ...modal, title: 'Completa tu perfil' }} />
               <Stack.Screen name="meta-nueva" options={{ ...modal, title: 'Nueva meta' }} />
               <Stack.Screen name="meta/[id]" options={{ ...modal, title: 'Meta' }} />
               <Stack.Screen name="cuenta-nueva" options={{ ...modal, title: 'Nueva cuenta' }} />
@@ -159,7 +160,7 @@ export default function RootLayout() {
               <Stack.Screen name="logros" options={{ ...modal, title: 'Mis logros' }} />
             </Stack.Protected>
           </Stack.Protected>
-          {/* El paso 5 del onboarding abre Préstamos, y la ayuda abre el glosario: existen antes de terminarlo. */}
+          {/* Pagos fijos (en Completa tu perfil) abre Préstamos, y la ayuda abre el glosario: existen antes de terminarlo. */}
           <Stack.Protected guard={!locked}>
             <Stack.Screen name="prestamos" options={{ ...modal, title: 'Préstamos' }} />
             <Stack.Screen name="prestamo" options={{ ...modal, title: 'Préstamo' }} />

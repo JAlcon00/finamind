@@ -10,6 +10,7 @@ import { CARD_META, DashboardEditor } from '@/features/dashboard/dashboard-edito
 import { WidgetGrid } from '@/features/dashboard/widget-grid';
 import { WidgetView, type WidgetData } from '@/features/dashboard/widget-views';
 import { EstimateNote } from '@/features/legal/estimate-note';
+import { CompleteProfileCard } from '@/features/onboarding/complete-profile';
 import { haptic } from '@/services/haptics';
 import { useFinance } from '@/state/finance-store';
 import { usePreferences } from '@/state/preferences-store';
@@ -74,6 +75,7 @@ export default function HomeScreen() {
           {editing ? null : <AddMovementButton />}
         </View>
       }>
+      {editing ? null : <CompleteProfileCard state={state} />}
       <WidgetGrid
         layout={layout}
         editing={editing}

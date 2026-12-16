@@ -448,6 +448,14 @@ Formato Dado / Cuando / Entonces. Cada historia también cumple la Definición d
 - Pago de tarjeta se abre desde la tarjeta («Registrar pago») y Mover dinero desde el widget Cuentas o Ajustes › cuenta › «Mover dinero a otra cuenta». Editar uno ya guardado sigue igual.
 - Si un gasto con tarjeta parece un cargo que se cobra solo, se junta sin preguntar y aparece «Lo junté con el cargo de X · Deshacer»; al deshacer vuelve la categoría que elegí.
 
+**FM-54 Onboarding de 3 pasos y «Completa tu perfil»** (pedido del 16/12/2026)
+
+- Dado que abro la app por primera vez, en el paso 1 elijo cada cuánto me pagan (Semanal, Catorcenal, Quincenal, Mensual), cuánto me llega cada vez y mi próximo pago, y acepto los Términos. La app crea sola la cuenta «Mi dinero» y ahí cae mi sueldo. La semana empieza en lunes (se cambia en Ajustes).
+- En el paso 2 escribo un solo número con lo que pago fijo al mes, o toco «No tengo pagos fijos». Pagos fijos va primero y se guarda 10 % de ahorro sin preguntarme porcentajes ni prioridades.
+- En el paso 3 veo «Este mes puedes gastar $X» y lo que me toca por semana, y toco «Empezar».
+- En el Inicio aparece una tarjeta «Completa tu perfil» con una sugerencia a la vez: tarjeta de crédito, pagos fijos uno por uno, otras cuentas y metas. Abre los mismos formularios de antes. Se quita cuando ya tengo datos de ese tipo o toco «Ahora no».
+- Quien ya terminó el onboarding no ve cambios en sus datos.
+
 ## 6. Definición de Listo (para empezar una historia)
 
 - Tiene RF y RN enlazados, criterios de aceptación y CC estimada.

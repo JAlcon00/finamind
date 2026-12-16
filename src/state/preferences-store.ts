@@ -38,6 +38,9 @@ interface PreferencesState {
   acceptLegal: (version: string) => void;
   spendView: SpendView;
   setSpendView: (view: SpendView) => void;
+  /** FM-54: sugerencias de «Completa tu perfil» que tocaste «Ahora no». */
+  profileDismissed: string[];
+  dismissProfileTask: (task: string) => void;
 }
 
 /** Preferencias de la app guardadas en el teléfono (RF-73). */
@@ -62,6 +65,8 @@ export const usePreferences = create<PreferencesState>()(
       acceptLegal: (version) => set({ legalAccepted: { version, at: new Date().toISOString() } }),
       spendView: 'month',
       setSpendView: (spendView) => set({ spendView }),
+      profileDismissed: [],
+      dismissProfileTask: (task) => set((p) => ({ profileDismissed: [...(p.profileDismissed ?? []), task] })),
     }),
     { name: 'finamind-preferences', storage: createJSONStorage(() => Storage) },
   ),

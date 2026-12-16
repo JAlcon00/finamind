@@ -3,25 +3,20 @@ import { Text } from '@/components/text';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/icon';
-import { AccountsStep } from '@/features/onboarding/accounts-step';
-import { BucketsStep } from '@/features/onboarding/buckets-step';
-import { CardsStep } from '@/features/onboarding/cards-step';
-import { FixedStep } from '@/features/onboarding/fixed-step';
-import { GoalsStep } from '@/features/onboarding/goals-step';
-import { IncomesStep } from '@/features/onboarding/incomes-step';
-import { PeriodStep } from '@/features/onboarding/period-step';
+import { FixedTotalStep } from '@/features/onboarding/fixed-total-step';
+import { PayStep } from '@/features/onboarding/pay-step';
+import { ReadyStep } from '@/features/onboarding/ready-step';
 import type { StepProps } from '@/features/onboarding/shared';
 import { useFinance } from '@/state/finance-store';
 import { usePalette } from '@/theme/use-theme-sync';
 
-const STEPS: ((p: StepProps) => React.JSX.Element)[] = [PeriodStep, AccountsStep, CardsStep, IncomesStep, FixedStep, BucketsStep];
+const STEPS: ((p: StepProps) => React.JSX.Element)[] = [PayStep, FixedTotalStep];
 const TOTAL = STEPS.length + 1;
 
 /**
- * FM-08: onboarding obligatorio (RF-01 a RF-08).
- * Orden (FM-32): primero dónde está tu dinero (cuentas y tarjetas), luego ingresos y gastos fijos
- * para ligarlos a esa cuenta o tarjeta, y al final el reparto con los compromisos ya completos.
- * Cada paso se guarda en SQLite, así que si cierras la app continúas donde te quedaste.
+ * FM-08 + FM-54: onboarding obligatorio en 3 pasos: cuánto te pagan, cuánto pagas fijo al mes y
+ * cuánto puedes gastar. Cuentas, tarjetas, pagos fijos uno por uno y metas se completan después desde
+ * el Inicio («Completa tu perfil»). Cada paso se guarda en SQLite: si cierras la app continúas donde te quedaste.
  */
 export default function OnboardingScreen() {
   const colors = usePalette();
@@ -51,7 +46,7 @@ export default function OnboardingScreen() {
           <View className="h-1.5 rounded-full bg-brand dark:bg-brand-dark" style={{ width: `${((step + 1) / TOTAL) * 100}%` }} />
         </View>
       </View>
-      {Step ? <Step next={() => go(step + 1)} /> : <GoalsStep finish={finish} />}
+      {Step ? <Step next={() => go(step + 1)} /> : <ReadyStep finish={finish} />}
     </SafeAreaView>
   );
 }
