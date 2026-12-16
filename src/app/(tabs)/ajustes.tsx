@@ -214,6 +214,7 @@ export default function SettingsScreen() {
     if (!acc) return;
     Alert.alert(acc.name, undefined, [
       ...(acc.type === 'debit' ? [{ text: 'Personalizar tarjeta', onPress: () => router.push({ pathname: '/personalizar', params: { kind: 'account', id } }) }] : []),
+      ...(state.accounts.length > 1 ? [{ text: 'Mover dinero a otra cuenta', onPress: () => router.push({ pathname: '/movimiento', params: { kind: 'transfer', from: id } }) }] : []),
       { text: 'Corregir saldo', onPress: () => router.push({ pathname: '/cuenta-saldo', params: { id } }) },
       { text: 'Usar por defecto', onPress: () => confirmDefaultAccount(id, acc.name) },
       { text: 'Eliminar', style: 'destructive', onPress: () => confirmDeleteAccount(id, acc.name) },

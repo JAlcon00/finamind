@@ -7,7 +7,7 @@ import { DateField, Field, FormScreen, PrimaryButton } from '@/components/form';
 import { Text } from '@/components/text';
 import { amountOn, formatDate, formatMXN, todayISO, withIncomeSchedule, type Income } from '@/domain';
 import { INCOME_FREQS, IncomeAmountFields, useIncomeAmount } from '@/features/incomes/income-amount-fields';
-import { payDateHint } from '@/features/onboarding/incomes-step';
+import { payDateHint } from '@/features/incomes/pay-date-hint';
 import { announce } from '@/services/a11y';
 import { confirm } from '@/services/confirm';
 import { useFinance } from '@/state/finance-store';

@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { View } from 'react-native';
 
 import { Text } from '@/components/text';
@@ -22,9 +23,11 @@ export function AccountsWidget({ state, size }: { state: FinanceState; size: Wid
   if (!rows.length) return <Empty k="accounts" icon="building.columns.fill" title="Cuentas" detail="Agrega tus cuentas en Ajustes." />;
   const total = rows.reduce((a, r) => a + r.balanceCents, 0);
   const tone = total < 0 ? 'text-danger dark:text-danger-dark' : 'text-ink dark:text-ink-dark';
+  // Con dos cuentas o más, tocar el widget abre "Mover dinero" (antes era un tipo más en Nuevo movimiento).
+  const move = rows.length > 1 ? { onPress: () => router.push({ pathname: '/movimiento', params: { kind: 'transfer' } }), label: `Cuentas, saldo total ${formatMXN(total)}. Toca para mover dinero entre tus cuentas` } : {};
   if (size === 's') {
     return (
-      <WidgetShell accentKey="accounts" icon="building.columns.fill" title="Cuentas">
+      <WidgetShell accentKey="accounts" icon="building.columns.fill" title="Cuentas" {...move}>
         <View accessible accessibilityLabel={`Saldo total en ${rows.length} cuentas: ${formatMXN(total)}`} className="flex-1">
           <Caption>Saldo total</Caption>
           <Money cents={total} size={20} className={tone} />
@@ -39,7 +42,7 @@ export function AccountsWidget({ state, size }: { state: FinanceState; size: Wid
   const rowH = large ? 40 : 26;
   const fit = rowsThatFit(bodyHeight(box, large ? 46 : 0), rowH);
   return (
-    <WidgetShell accentKey="accounts" icon="building.columns.fill" title={large ? 'Cuentas' : `Cuentas · ${formatMXN(total)}`} help="saldo">
+    <WidgetShell accentKey="accounts" icon="building.columns.fill" title={large ? 'Cuentas' : `Cuentas · ${formatMXN(total)}`} help="saldo" {...move}>
       {large ? (
         <View className="mb-2">
           <Caption>Saldo total</Caption>

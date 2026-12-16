@@ -447,6 +447,22 @@ Formato Dado / Cuando / Entonces. Cada historia también cumple la Definición d
 - Lo que aparté en pesos y las aportaciones a metas se ven convertidas al periodo elegido, sin cambiar mis Ajustes. Si mi mes empieza el 20, mis quincenas van del 5 al 19 y del 20 al 4.
 - Al abrir la app sale el periodo de Ajustes › Presupuesto por; si elijo otro, la app lo recuerda. "Lo que entró y salió" y la tendencia siguen siendo por mes.
 
+**FM-54 Anotar un gasto en 3 toques** (pedido del 16/12/2026, estrategia «FinaMind: estrategia para hacerla sencilla»)
+
+- Dado que toco «+», arriba solo elijo Gasto o Ingreso; escribo el monto, toco la categoría y Guardar. Fecha (hoy), nota y «Es una devolución» van en «Más opciones», que se abre solo si el movimiento ya tiene otra fecha, nota o es devolución.
+- «Pagar con» solo aparece si tengo más de una cuenta o una tarjeta. Con tarjeta veo una sola fila «De contado · 3 · 6 · 9 · 12 · 18 · 24 meses» (sin interruptor).
+- En un ingreso, «¿Qué te pagaron?» solo sale si tengo ingresos fijos y «¿A qué cuenta?» si tengo más de una. Si configuré pasarlo a otra cuenta, se anota solo y puedo tocar «Esta vez no».
+- Pago de tarjeta se abre desde la tarjeta («Registrar pago») y Mover dinero desde el widget Cuentas o Ajustes › cuenta › «Mover dinero a otra cuenta». Editar uno ya guardado sigue igual.
+- Si un gasto con tarjeta parece un cargo que se cobra solo, se junta sin preguntar y aparece «Lo junté con el cargo de X · Deshacer»; al deshacer vuelve la categoría que elegí.
+
+**FM-55 Onboarding de 3 pasos y «Completa tu perfil»** (pedido del 16/12/2026)
+
+- Dado que abro la app por primera vez, en el paso 1 elijo cada cuánto me pagan (Semanal, Catorcenal, Quincenal, Mensual), cuánto me llega cada vez y mi próximo pago, y acepto los Términos. La app crea sola la cuenta «Mi dinero» y ahí cae mi sueldo. La semana empieza en lunes (se cambia en Ajustes).
+- En el paso 2 escribo un solo número con lo que pago fijo al mes, o toco «No tengo pagos fijos». Pagos fijos va primero y se guarda 10 % de ahorro sin preguntarme porcentajes ni prioridades.
+- En el paso 3 veo «Este mes puedes gastar $X» y toco «Empezar».
+- En el Inicio aparece una tarjeta «Completa tu perfil» con una sugerencia a la vez: tarjeta de crédito, pagos fijos uno por uno, otras cuentas y metas. Abre los mismos formularios de antes. Se quita cuando ya tengo datos de ese tipo o toco «Ahora no».
+- Quien ya terminó el onboarding no ve cambios en sus datos.
+
 ## 6. Definición de Listo (para empezar una historia)
 
 - Tiene RF y RN enlazados, criterios de aceptación y CC estimada.

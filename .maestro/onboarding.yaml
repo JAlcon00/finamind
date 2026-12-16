@@ -1,34 +1,34 @@
 appId: com.jalcon00.finamind
 name: onboarding
 ---
-# Textos al día con el onboarding de 7 pasos: periodo, cuentas, tarjetas, ingresos, pagos fijos, reparto y metas.
+# Onboarding de 3 pasos (FM-55): lo que te pagan, pagos fijos al mes y cuánto puedes gastar.
 # Montos: el campo escribe desde la derecha como en las apps de bancos ('500000' = $5,000.00).
 # Sin hideKeyboard: el teclado numérico no tiene botón para cerrarse; se cierra tocando un texto fijo que quede
 # arriba del teclado (las etiquetas de los campos se ven en MAYÚSCULAS).
 - launchApp:
     clearState: true
-# 1. Periodo
-- assertVisible: '¡Bienvenido a FinaMind!'
-- tapOn: Continuar
-# 2. Cuentas: efectivo con $5,000
-- assertVisible: ¿Dónde está tu dinero?
-- tapOn: Efectivo
+# 1. Lo que te pagan: $15,000 cada quincena
+- assertVisible: ¿Cuánto te pagan?
+- tapOn: Quincenal
+- tapOn: Lo que te llega en cada pago
+- inputText: '1500000'
+- tapOn: ¿CADA CUÁNTO?
 - scrollUntilVisible:
-    element: Saldo actual
-    centerElement: true
-- tapOn: Saldo actual
-- inputText: '500000'
-# Tocar un texto fijo cierra el teclado numérico (no tiene botón para cerrarse).
-- tapOn: Anota dónde guardas tu dinero.*
-- scrollUntilVisible:
-    element:
-      text: Agregar cuenta
-      below: Saldo actual
-- tapOn:
-    text: Agregar cuenta
-    below: Saldo actual
+    element: Leí y acepto los Términos y el Aviso de privacidad
+- tapOn: Leí y acepto los Términos y el Aviso de privacidad
 - tapOn: Continuar
-# 3. Tarjetas: "Banco Prueba" con límite de $20,000 y $3,000 por pagar
+# 2. Pagos fijos al mes: $8,000
+- assertVisible: ¿Cuánto pagas de cosas fijas al mes?
+- inputText: '800000'
+- tapOn: AL MES
+- tapOn: Continuar
+# 3. Listo
+- assertVisible: Este mes puedes gastar
+- tapOn: Empezar
+# Inicio
+- assertVisible: Anotar un gasto o un ingreso
+- tapOn: Agregar tarjeta
+# Completa tu perfil: tarjeta "Banco Prueba" con límite de $20,000 y $3,000 por pagar
 - assertVisible: Tarjetas de crédito
 - scrollUntilVisible:
     element: Nombre de la tarjeta
@@ -56,35 +56,4 @@ name: onboarding
     element: Banco Prueba
     direction: UP
 - tapOn: Continuar
-# 4. Ingresos
-- assertVisible: ¿Cuánto te pagan?
-- scrollUntilVisible:
-    element: Nombre del ingreso
-- tapOn: Nombre del ingreso
-- inputText: Sueldo
-- pressKey: Enter
-- scrollUntilVisible:
-    element: Monto de cada pago
-    centerElement: true
-- tapOn: Monto de cada pago
-- inputText: '1500000'
-- tapOn: NOMBRE
-- scrollUntilVisible:
-    element:
-      text: Agregar ingreso
-      below: Monto de cada pago
-- tapOn:
-    text: Agregar ingreso
-    below: Monto de cada pago
-- tapOn: Continuar
-# 5. Pagos fijos
-- assertVisible: Tus pagos fijos
-- tapOn: No tengo pagos fijos
-# 6. Reparto
-- assertVisible: Divide tu dinero
-- tapOn: Continuar
-# 7. Metas
-- assertVisible: Tus metas
-- tapOn: Terminar
-# Inicio
 - assertVisible: Anotar un gasto o un ingreso
