@@ -1,5 +1,5 @@
 import * as Haptics from 'expo-haptics';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
@@ -11,6 +11,7 @@ import { payDateHint } from '@/features/onboarding/incomes-step';
 import { announce } from '@/services/a11y';
 import { confirm } from '@/services/confirm';
 import { useFinance } from '@/state/finance-store';
+import { goBack } from '@/services/navigation';
 
 const FREQ_LABEL = Object.fromEntries(INCOME_FREQS.map((f) => [f.value, f.label.toLowerCase()]));
 
@@ -50,7 +51,7 @@ function IncomeEditForm({ income }: { income: Income }) {
     await mutate((r) => r.updateIncomeSchedule(income.id, withIncomeSchedule(income, { amountCents: cents, frequency: pay.frequency, startDate })));
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     announce(`Listo: ${income.name} ahora es ${formatMXN(cents)} ${FREQ_LABEL[pay.frequency]}`);
-    router.back();
+    goBack();
   };
 
   return (

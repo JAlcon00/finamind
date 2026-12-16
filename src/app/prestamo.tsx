@@ -1,5 +1,5 @@
 import * as Haptics from 'expo-haptics';
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Text } from '@/components/text';
 
@@ -24,6 +24,7 @@ import {
 import { announce } from '@/services/a11y';
 import { confirm } from '@/services/confirm';
 import { useFinance } from '@/state/finance-store';
+import { goBack } from '@/services/navigation';
 
 const KINDS = (Object.keys(LOAN_KIND_LABEL) as LoanKind[]).map((k) => ({ value: k, label: LOAN_KIND_LABEL[k] }));
 
@@ -133,7 +134,7 @@ export default function LoanScreen() {
     await mutate((r) => r.saveLoan(loan, replaces));
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     announce('Préstamo guardado');
-    router.back();
+    goBack();
   };
 
   const remove = async () => {
@@ -147,7 +148,7 @@ export default function LoanScreen() {
     if (!ok) return;
     await mutate((r) => r.deleteLoan(editing.id));
     announce('Préstamo borrado');
-    router.back();
+    goBack();
   };
 
   return (

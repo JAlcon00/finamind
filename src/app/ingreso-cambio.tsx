@@ -1,5 +1,5 @@
 import * as Haptics from 'expo-haptics';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { Text } from '@/components/text';
@@ -10,6 +10,7 @@ import { amountOn, formatDate, formatMXN, payDateChoices, shortDate, todayISO, t
 import { INCOME_FREQS } from '@/features/incomes/income-amount-fields';
 import { announce } from '@/services/a11y';
 import { useFinance } from '@/state/finance-store';
+import { goBack } from '@/services/navigation';
 
 const OTHER = 'otro';
 const FREQ_LABEL = Object.fromEntries(INCOME_FREQS.map((f) => [f.value, f.label.toLowerCase()]));
@@ -68,7 +69,7 @@ export default function IncomeChangeScreen() {
     await mutate((r) => r.changeIncomeAmount(income.id, once ? income.startDate : from, cents));
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     announce(`Listo: ${income.name} ahora es ${formatMXN(cents)}`);
-    router.back();
+    goBack();
   };
 
   return (

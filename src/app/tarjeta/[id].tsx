@@ -11,6 +11,7 @@ import { CardConditions } from '@/features/cards/card-conditions';
 import { CardFixedLink } from '@/features/cards/card-fixed-link';
 import { confirm } from '@/services/confirm';
 import { useFinance } from '@/state/finance-store';
+import { goBack } from '@/services/navigation';
 
 /** Detalle de tarjeta: ciclo (RF-41), pago (RF-42), MSI (RF-43) y plan para pagar todo (RF-44). */
 export default function CardScreen() {
@@ -34,7 +35,7 @@ export default function CardScreen() {
         style: 'destructive',
         onPress: async () => {
           await mutate((r) => r.deleteCard(card.id));
-          router.back();
+          goBack();
         },
       },
     ]);

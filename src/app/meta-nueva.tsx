@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { useState } from 'react';
 import { Switch, View } from 'react-native';
 
@@ -6,6 +5,7 @@ import { Chips, DateField, Field, FormScreen, MoneyField, PrimaryButton, TextFie
 import { addDays, parseMXN, todayISO } from '@/domain';
 import { YieldFields, yieldRateBp, yieldValid, type YieldInput } from '@/features/goals/yield-fields';
 import { useFinance } from '@/state/finance-store';
+import { goBack } from '@/services/navigation';
 
 export const GOAL_COLORS = ['#22c55e', '#0ea5e9', '#6366f1', '#a855f7', '#ec4899', '#f59e0b', '#ef4444', '#14b8a6'];
 
@@ -38,7 +38,7 @@ export default function NewGoalScreen() {
         yieldSince: annualRateBp ? todayISO() : undefined,
       }),
     );
-    router.back();
+    goBack();
   };
 
   return (

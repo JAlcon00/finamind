@@ -1,5 +1,5 @@
 import * as Haptics from 'expo-haptics';
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Switch, View } from 'react-native';
 import { Text } from '@/components/text';
@@ -27,6 +27,7 @@ import {
 import { announce } from '@/services/a11y';
 import { confirm } from '@/services/confirm';
 import { useFinance } from '@/state/finance-store';
+import { goBack } from '@/services/navigation';
 
 type Kind = Extract<TxType, 'expense' | 'income' | 'card_payment' | 'transfer'>;
 
@@ -371,7 +372,7 @@ export default function MovementScreen() {
     });
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     announce(editing ? 'Cambios guardados' : `${KINDS.find((k) => k.value === f.kind)?.label ?? 'Movimiento'} guardado`);
-    router.back();
+    goBack();
   };
 
   const remove = () =>
@@ -384,7 +385,7 @@ export default function MovementScreen() {
         onPress: async () => {
           await mutate((r) => r.deleteTransaction(editing.id));
           announce('Movimiento borrado');
-          router.back();
+          goBack();
         },
       },
     ]);

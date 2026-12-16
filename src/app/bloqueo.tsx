@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
@@ -8,6 +7,7 @@ import { PinPad } from '@/features/lock/pin-pad';
 import { biometricLabel, savePin } from '@/services/lock';
 import { useLock } from '@/state/lock-store';
 import { usePreferences } from '@/state/preferences-store';
+import { goBack } from '@/services/navigation';
 
 const PROBLEM: Record<PinProblem, string> = {
   length: 'Usa solo números.',
@@ -68,7 +68,7 @@ export default function SetupLockScreen() {
     setLock(true);
     const bio = await biometricLabel().catch(() => null);
     setMsg(bio ? `Listo. Al abrir FinaMind se pedirá ${bio} y, si falla, este código.` : 'Listo. Al abrir FinaMind se pedirá este código.');
-    setTimeout(() => router.back(), 1200);
+    setTimeout(() => goBack(), 1200);
   };
 
   return (
