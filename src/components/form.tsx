@@ -5,7 +5,7 @@ import { Text, TextInput } from '@/components/text';
 
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 
-import { formatCentsInput, formatDate, parseISO, parseMXN, toISO, typeCents, type ISODate } from '@/domain';
+import { formatDate, parseISO, toISO, typeCents, type ISODate } from '@/domain';
 import type { HelpTopic } from '@/features/help/glossary';
 import { haptic } from '@/services/haptics';
 import { type IconName } from '@/theme/icons';
@@ -104,16 +104,7 @@ export function MoneyField({
   );
 }
 
-/** Convierte el texto del campo de monto a centavos positivos (o null). */
-export function moneyValue(text: string): number | null {
-  const c = parseMXN(text);
-  return c !== null && c > 0 ? c : null;
-}
-
-/** Texto para precargar el campo de monto (vacío si es cero). */
-export function moneyText(cents: number): string {
-  return cents ? formatCentsInput(cents) : '';
-}
+export { moneyText, moneyValue } from './money-input';
 
 export interface Option<T extends string> {
   value: T;

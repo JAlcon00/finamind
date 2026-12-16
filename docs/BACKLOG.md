@@ -440,6 +440,14 @@ Formato Dado / Cuando / Entonces. Cada historia también cumple la Definición d
 - En Ajustes › Presupuesto por elijo el día en que empieza mi semana (si cortan el jueves, empieza el viernes) y, si presupuesto por mes o quincena, el día del mes en que empieza (mes: 1 a 28, el 5 = del 5 al 4; quincena: 1 a 13 y la otra 15 días después). Pide confirmación.
 - Migración 0017: `settings.period_start_day` (1 por omisión).
 
+**FM-53 Anotar un gasto en 3 toques** (pedido del 16/12/2026, estrategia «FinaMind: estrategia para hacerla sencilla»)
+
+- Dado que toco «+», arriba solo elijo Gasto o Ingreso; escribo el monto, toco la categoría y Guardar. Fecha (hoy), nota y «Es una devolución» van en «Más opciones», que se abre solo si el movimiento ya tiene otra fecha, nota o es devolución.
+- «Pagar con» solo aparece si tengo más de una cuenta o una tarjeta. Con tarjeta veo una sola fila «De contado · 3 · 6 · 9 · 12 · 18 · 24 meses» (sin interruptor).
+- En un ingreso, «¿Qué te pagaron?» solo sale si tengo ingresos fijos y «¿A qué cuenta?» si tengo más de una. Si configuré pasarlo a otra cuenta, se anota solo y puedo tocar «Esta vez no».
+- Pago de tarjeta se abre desde la tarjeta («Registrar pago») y Mover dinero desde el widget Cuentas o Ajustes › cuenta › «Mover dinero a otra cuenta». Editar uno ya guardado sigue igual.
+- Si un gasto con tarjeta parece un cargo que se cobra solo, se junta sin preguntar y aparece «Lo junté con el cargo de X · Deshacer»; al deshacer vuelve la categoría que elegí.
+
 ## 6. Definición de Listo (para empezar una historia)
 
 - Tiene RF y RN enlazados, criterios de aceptación y CC estimada.
